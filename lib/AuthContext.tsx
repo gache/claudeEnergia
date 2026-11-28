@@ -19,6 +19,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const auth = getAuth_();
     let unsubscribe: (() => void) | null = null;
 
+    // Sin Firebase configurado: modo local, no bloquear la UI
+    if (!auth) {
+      setLoading(false);
+      return;
+    }
+
     const initAuth = async () => {
       try {
         // Sign in anonymously if not already signed in

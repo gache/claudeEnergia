@@ -57,6 +57,10 @@ export function EnergyProvider({ children }: { children: ReactNode }) {
     const initializeFirestore = async () => {
       try {
         const db = getDb();
+        if (!db) {
+          setSyncStatus("error");
+          return;
+        }
         const docRef = doc(db, "familias", "hogar", "data", "profile");
         const snap = await getDoc(docRef);
 
@@ -125,6 +129,7 @@ export function EnergyProvider({ children }: { children: ReactNode }) {
     saveTimeoutRef.current = setTimeout(async () => {
       try {
         const db = getDb();
+        if (!db) return;
         const docRef = doc(db, "familias", "hogar", "data", "profile");
         await setDoc(docRef, {
           registros,
