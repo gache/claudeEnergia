@@ -67,13 +67,14 @@ describe('ComparativaPage', () => {
 
     it('shows summary KPI labels', () => {
       render(<ComparativaPage />)
-      expect(screen.getByText('Variación media consumo')).toBeInTheDocument()
-      expect(screen.getByText('Variación media coste')).toBeInTheDocument()
+      expect(screen.getByText('Var. media consumo')).toBeInTheDocument()
+      expect(screen.getByText('Var. media coste')).toBeInTheDocument()
     })
   })
 
-  it('shows "Sin datos suficientes" when no paired data', () => {
+  it('shows zero compared months and no best/worst month when no paired data', () => {
     render(<ComparativaPage />)
-    expect(screen.getByText(/sin datos suficientes/i)).toBeInTheDocument()
+    expect(screen.getByText('0 meses comparados')).toBeInTheDocument()
+    expect(screen.getAllByText('Sin datos')).toHaveLength(2)
   })
 })

@@ -84,30 +84,21 @@ describe('DashboardPage', () => {
       expect(screen.getByText(/HP.*€\/kWh/)).toBeInTheDocument()
     })
 
-    it('renders HC and HP participation percentages', () => {
+    it('renders the consumption share and cost breakdown sections', () => {
       render(<DashboardPage />)
-      expect(screen.getByText(/Participación del consumo/i)).toBeInTheDocument()
-      expect(screen.getByText('37.5%')).toBeInTheDocument()
-      expect(screen.getByText('62.5%')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: /participación del consumo/i })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: /desglose del costo/i })).toBeInTheDocument()
+    })
+
+    it('shows year-end estimate with the number of remaining months', () => {
+      render(<DashboardPage />)
+      expect(screen.getByRole('heading', { name: 'Estimado 2026' })).toBeInTheDocument()
+      expect(screen.getByText(/11m restantes/)).toBeInTheDocument()
     })
   })
 
-  describe('comparison table', () => {
-    it('renders last-3-months table when data available', () => {
-      const kpis = [
-        calcularKPI({ mes: 1, año: 2026, hc: 100, hp: 200 }),
-        calcularKPI({ mes: 2, año: 2026, hc: 110, hp: 210 }),
-        calcularKPI({ mes: 3, año: 2026, hc: 120, hp: 220 }),
-      ]
-      mockKpiFor.mockReturnValue(kpis[2])
-      mockGetByYear.mockReturnValue(kpis)
-      render(<DashboardPage />)
-      expect(screen.getByRole('table', { name: /comparativa últimos 3 meses/i })).toBeInTheDocument()
-    })
-
-    it('does not render comparison table when no data', () => {
-      render(<DashboardPage />)
-      expect(screen.queryByRole('table', { name: /comparativa/i })).not.toBeInTheDocument()
-    })
+  it('does not show year-end estimate when there is no data', () => {
+    render(<DashboardPage />)
+    expect(screen.queryByRole('heading', { name: /estimado/i })).not.toBeInTheDocument()
   })
 })

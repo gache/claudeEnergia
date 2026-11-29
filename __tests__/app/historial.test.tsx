@@ -72,11 +72,6 @@ describe('HistorialPage', () => {
       expect(screen.getByRole('button', { name: /exportar csv/i })).toBeInTheDocument()
     })
 
-    it('shows year-end projection section when < 12 months', () => {
-      render(<HistorialPage />)
-      expect(screen.getByText(/proyección fin de año/i)).toBeInTheDocument()
-    })
-
     it('shows HP dominance alert when >50% months have HP advantage', () => {
       // both kpi1 and kpi2 have hp > hc → ventajaHC=false → hpDomina=2/2 > 50%
       render(<HistorialPage />)
@@ -132,21 +127,6 @@ describe('HistorialPage', () => {
     mockGetByYear.mockReturnValue([kpi1])
     render(<HistorialPage />)
     expect(screen.getByText('1 mes')).toBeInTheDocument()
-  })
-
-  it('projection badge shows "1 mes" singular when 1 month of data', () => {
-    mockGetByYear.mockReturnValue([kpi1])
-    render(<HistorialPage />)
-    expect(screen.getByText(/basado en 1 mes\b/i)).toBeInTheDocument()
-  })
-
-  it('does not show projection when all 12 months present', () => {
-    const allMonths = Array.from({ length: 12 }, (_, i) =>
-      calcularKPI({ mes: i + 1, año: 2026, hc: 100, hp: 200 })
-    )
-    mockGetByYear.mockReturnValue(allMonths)
-    render(<HistorialPage />)
-    expect(screen.queryByText(/proyección fin de año/i)).not.toBeInTheDocument()
   })
 
   it('shows HC advantage badge when ventajaMeses > 0', () => {
