@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  calcularKPI, calcularTotales, fmt, fmtNum,
+  calcularKPI, calcularTotales, acumularKPIs, fmt, fmtNum,
   TARIFA_HC, TARIFA_HP,
 } from '@/lib/data'
 
@@ -96,5 +96,39 @@ describe('fmtNum', () => {
 
   it('rounds to specified decimal places', () => {
     expect(fmtNum(1.23456, 2)).toBe(1.23)
+  })
+})
+
+describe('acumularKPIs', () => {
+  const ene = calcularKPI({ mes: 1, año: 2026, hc: 100, hp: 300 }, { hc: 0.1, hp: 0.2 })
+  const feb = calcularKPI({ mes: 2, año: 2026, hc: 200, hp: 100 }, { hc: 0.2, hp: 0.3 })
+
+  it('sums kWh and costs, keeping each month at its own tariff', () => {
+    const acc = acumularKPIs([ene, feb])
+    expect(acc.hc).toBe(300)
+    expect(acc.hp).toBe(400)
+    expect(acc.total).toBe(700)
+    expect(acc.costoHC).toBeCloseTo(100 * 0.1 + 200 * 0.2)
+    expect(acc.costoHP).toBeCloseTo(300 * 0.2 + 100 * 0.3)
+    expect(acc.costoTotal).toBeCloseTo(50 + 90)
+  })
+
+  it('derives shares, difference and advantage with the same rule as calcularKPI', () => {
+    const acc = acumularKPIs([ene, feb])
+    expect(acc.pctHC).toBeCloseTo((300 / 700) * 100)
+    expect(acc.pctHP).toBeCloseTo((400 / 700) * 100)
+    expect(acc.difHCHP).toBe(100)
+    expect(acc.ventajaHC).toBe(false)
+  })
+
+  it('reports HC advantage when HC >= HP, like a single month', () => {
+    const acc = acumularKPIs([feb])
+    expect(acc.ventajaHC).toBe(true)
+    expect(acc.ventajaHC).toBe(feb.ventajaHC)
+  })
+
+  it('returns zeros and no advantage for an empty list', () => {
+    const acc = acumularKPIs([])
+    expect(acc).toMatchObject({ hc: 0, hp: 0, total: 0, costoTotal: 0, pctHC: 0, pctHP: 0, ventajaHC: false })
   })
 })

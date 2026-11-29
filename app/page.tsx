@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useState, useEffect, useRef } from "react";
 import { Zap, TrendingDown, TrendingUp, Minus, BarChart3, PenLine, Wallet, ArrowLeftRight, AlertTriangle, Leaf, DollarSign } from "lucide-react";
 import { useEnergy } from "@/lib/EnergyContext";
-import { MESES } from "@/lib/data";
+import { MESES, acumularKPIs } from "@/lib/data";
 
 const ConsumoHCHPChart = dynamic(() => import("@/components/ConsumoHCHPChart"), { ssr: false });
 const CostoEvolucionChart = dynamic(() => import("@/components/CostoEvolucionChart"), { ssr: false });
@@ -141,30 +141,6 @@ function KpiCard({
 
     </div>
   );
-}
-
-/* ── Accum helper ─────────────────────────────────────────────────── */
-type AccumFields = {
-  hc: number; hp: number; total: number;
-  costoHC: number; costoHP: number; costoTotal: number;
-  pctHC: number; pctHP: number;
-  difHCHP: number; ventajaHC: boolean;
-};
-
-function sumKpis(kpis: AccumFields[]): AccumFields {
-  const hc  = kpis.reduce((s, k) => s + k.hc, 0);
-  const hp  = kpis.reduce((s, k) => s + k.hp, 0);
-  const total = hc + hp;
-  const costoHC  = kpis.reduce((s, k) => s + k.costoHC, 0);
-  const costoHP  = kpis.reduce((s, k) => s + k.costoHP, 0);
-  const costoTotal = costoHC + costoHP;
-  return {
-    hc, hp, total, costoHC, costoHP, costoTotal,
-    pctHC: total ? (hc / total) * 100 : 0,
-    pctHP: total ? (hp / total) * 100 : 0,
-    difHCHP: hp - hc,
-    ventajaHC: hc < hp,
-  };
 }
 
 /* ── MetricRow ───────────────────────────────────────────────────── */
@@ -338,11 +314,11 @@ export default function DashboardPage() {
   const kpisForAccum     = kpisYear.filter(k => k.mes <= selectedMonth);
   const kpisPrevForAccum = kpisPrevYear.filter(k => k.mes <= selectedMonth);
 
-  const display     = mode === "mes" ? actual : { ...actual, ...sumKpis(kpisForAccum) };
+  const display     = mode === "mes" ? actual : { ...actual, ...acumularKPIs(kpisForAccum) };
   const displayPrev = mode === "mes"
     ? anterior
     : kpisPrevForAccum.length > 0
-      ? { ...actual, ...sumKpis(kpisPrevForAccum) }
+      ? { ...actual, ...acumularKPIs(kpisPrevForAccum) }
       : anterior;
 
   // ── Variances ──────────────────────────────────────────────────

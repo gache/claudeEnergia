@@ -38,22 +38,41 @@ export type KPIMensual = RegistroMensual & {
   tarifaHP: number;
 };
 
+/** Reparto HC/HP de un consumo: la única definición de %, diferencia y ventaja. */
+function repartoHCHP(hc: number, hp: number) {
+  const total = hc + hp;
+  return {
+    total,
+    pctHC:     total > 0 ? (hc / total) * 100 : 0,
+    pctHP:     total > 0 ? (hp / total) * 100 : 0,
+    difHCHP:   hp - hc,               // positivo = HP domina; negativo = HC domina
+    ventajaHC: total > 0 && hc >= hp,
+  };
+}
+
 export function calcularKPI(
   r: RegistroMensual,
   tarifa: { hc: number; hp: number } = { hc: TARIFA_HC, hp: TARIFA_HP }
 ): KPIMensual {
-  const total     = r.hc + r.hp;
-  const costoHC   = r.hc * tarifa.hc;
-  const costoHP   = r.hp * tarifa.hp;
-  const costoTotal = costoHC + costoHP;
-  const pctHC     = total > 0 ? (r.hc / total) * 100 : 0;
-  const pctHP     = total > 0 ? (r.hp / total) * 100 : 0;
-  const difHCHP   = r.hp - r.hc;      // positivo = HP domina; negativo = HC domina
-  const ventajaHC = total > 0 && r.hc >= r.hp;
+  const costoHC = r.hc * tarifa.hc;
+  const costoHP = r.hp * tarifa.hp;
   return {
-    ...r, total, costoHC, costoHP, costoTotal, pctHC, pctHP, difHCHP, ventajaHC,
+    ...r, ...repartoHCHP(r.hc, r.hp),
+    costoHC, costoHP, costoTotal: costoHC + costoHP,
     tarifaHC: tarifa.hc, tarifaHP: tarifa.hp,
   };
+}
+
+/** KPIs de varios meses sumados; cada mes conserva el coste de su propia tarifa. */
+export type KPIAcumulado = Omit<KPIMensual, "mes" | "año" | "tarifaHC" | "tarifaHP">;
+
+export function acumularKPIs(kpis: KPIMensual[]): KPIAcumulado {
+  const sum = (f: (k: KPIMensual) => number) => kpis.reduce((s, k) => s + f(k), 0);
+  const hc = sum(k => k.hc);
+  const hp = sum(k => k.hp);
+  const costoHC = sum(k => k.costoHC);
+  const costoHP = sum(k => k.costoHP);
+  return { hc, hp, ...repartoHCHP(hc, hp), costoHC, costoHP, costoTotal: costoHC + costoHP };
 }
 
 export function fmt(n: number, dec = 3): string {

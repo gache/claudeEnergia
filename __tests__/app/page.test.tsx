@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { calcularKPI } from '@/lib/data'
 import type { EnergyContextType } from '@/lib/EnergyContext'
 import DashboardPage from '@/app/page'
@@ -49,6 +49,13 @@ describe('DashboardPage', () => {
     beforeEach(() => {
       mockKpiFor.mockReturnValue(kpiJan)
       mockGetByYear.mockReturnValue([kpiJan])
+    })
+
+    it.each(['Mes', 'Acumulado'])('says HP dominates when HP > HC in %s mode', (modo) => {
+      render(<DashboardPage />)
+      fireEvent.click(screen.getByRole('button', { name: modo }))
+      expect(screen.getByText('Domina HP')).toBeInTheDocument()
+      expect(screen.queryByText('Ventaja HC')).not.toBeInTheDocument()
     })
 
     it('renders "Dashboard Energético" heading', () => {
