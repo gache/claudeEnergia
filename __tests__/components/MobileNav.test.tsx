@@ -51,12 +51,12 @@ describe('MobileNav', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('active link has brand-600 class when pathname matches', () => {
+  it('marks the link for the current pathname as the current page', () => {
     mockPathname.mockReturnValue('/')
     render(<MobileNav />)
     fireEvent.click(screen.getByRole('button', { name: /abrir menú/i }))
-    const dashLink = screen.getByRole('link', { name: /dashboard/i })
-    expect(dashLink.className).toContain('bg-brand-600')
+    expect(screen.getByRole('link', { name: /dashboard/i })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: /historial/i })).not.toHaveAttribute('aria-current')
   })
 
   it('closes drawer when a nav link is clicked', () => {

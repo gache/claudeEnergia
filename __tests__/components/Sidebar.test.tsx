@@ -43,17 +43,17 @@ describe('Sidebar', () => {
     expect(screen.getByRole('link', { name: /registrar/i })).toBeInTheDocument()
   })
 
-  it('active link has brand-600 background class when pathname matches', () => {
+  it('marks the link for the current pathname as the current page', () => {
     render(<Sidebar />)
     const dashLink = screen.getByRole('link', { name: /dashboard/i })
-    expect(dashLink.className).toContain('bg-brand-600')
+    expect(dashLink).toHaveAttribute('aria-current', 'page')
   })
 
-  it('inactive link does not have brand-600 background class', () => {
+  it('does not mark links for other pages as current', () => {
     mockPathname.mockReturnValue('/historial')
     render(<Sidebar />)
-    const dashLink = screen.getByRole('link', { name: /dashboard/i })
-    expect(dashLink.className).not.toContain('bg-brand-600')
+    expect(screen.getByRole('link', { name: /dashboard/i })).not.toHaveAttribute('aria-current')
+    expect(screen.getByRole('link', { name: /historial/i })).toHaveAttribute('aria-current', 'page')
   })
 
   it('shows current tariff HC and HP values in widget', () => {

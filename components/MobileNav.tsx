@@ -53,6 +53,7 @@ export default function MobileNav() {
                   <Link
                     key={href}
                     href={href}
+                    aria-current={active ? "page" : undefined}
                     onClick={() => setOpen(false)}
                     className={`group flex items-center gap-3 px-5 py-2.5 text-sm font-medium transition-colors min-h-[44px] ${
                       active
