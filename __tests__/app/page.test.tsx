@@ -103,6 +103,13 @@ describe('DashboardPage', () => {
       expect(screen.getByRole('heading', { name: 'Estimado 2026' })).toBeInTheDocument()
       expect(screen.getByText(/11m restantes/)).toBeInTheDocument()
     })
+
+    it('estimates HC and HP for the year from the monthly average', () => {
+      render(<DashboardPage />)
+      // Jan: HC 150, HP 250 → 11 more months at the same average
+      expect(screen.getByText('150 + ~1650')).toBeInTheDocument()
+      expect(screen.getByText('250 + ~2750')).toBeInTheDocument()
+    })
   })
 
   it('does not show year-end estimate when there is no data', () => {

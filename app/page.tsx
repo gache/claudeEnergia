@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import { Zap, TrendingDown, TrendingUp, Minus, BarChart3, PenLine, Wallet, ArrowLeftRight, AlertTriangle, Leaf, DollarSign } from "lucide-react";
 import { useEnergy } from "@/lib/EnergyContext";
 import { MESES, acumularKPIs } from "@/lib/data";
+import { variacionPct, proyectarAño } from "@/lib/proyeccion";
 
 const ConsumoHCHPChart = dynamic(() => import("@/components/ConsumoHCHPChart"), { ssr: false });
 const CostoEvolucionChart = dynamic(() => import("@/components/CostoEvolucionChart"), { ssr: false });
@@ -322,18 +323,13 @@ export default function DashboardPage() {
       : anterior;
 
   // ── Variances ──────────────────────────────────────────────────
-  const varTotalHC = displayPrev && displayPrev.hc !== 0
-    ? Math.round(((display.hc - displayPrev.hc) / displayPrev.hc) * 100) : undefined;
-  const varTotalHP = displayPrev && displayPrev.hp !== 0
-    ? Math.round(((display.hp - displayPrev.hp) / displayPrev.hp) * 100) : undefined;
-  const varTotal = displayPrev && displayPrev.total !== 0
-    ? Math.round(((display.total - displayPrev.total) / displayPrev.total) * 100) : undefined;
-  const varCosto = displayPrev && displayPrev.costoTotal !== 0
-    ? Math.round(((display.costoTotal - displayPrev.costoTotal) / displayPrev.costoTotal) * 100) : undefined;
+  const varTotalHC = variacionPct(display.hc, displayPrev?.hc);
+  const varTotalHP = variacionPct(display.hp, displayPrev?.hp);
+  const varTotal   = variacionPct(display.total, displayPrev?.total);
+  const varCosto   = variacionPct(display.costoTotal, displayPrev?.costoTotal);
   const difActual   = Math.abs(display.difHCHP);
   const difAnterior = displayPrev ? Math.abs(displayPrev.difHCHP) : 0;
-  const varDif = displayPrev && difAnterior !== 0
-    ? Math.round(((difActual - difAnterior) / difAnterior) * 100) : undefined;
+  const varDif      = variacionPct(difActual, difAnterior);
 
   const pctCostoHC = display.costoTotal > 0 ? (display.costoHC / display.costoTotal) * 100 : 0;
   const pctCostoHP = display.costoTotal > 0 ? (display.costoHP / display.costoTotal) * 100 : 0;
@@ -349,39 +345,14 @@ export default function DashboardPage() {
   const projCosto = projFactor ? actual.costoTotal * projFactor : null;
 
   // ── Ahorro acumulado (always vs prev year, Jan–selectedMonth) ──
-  const accumCurr = kpisYear.filter(k => k.mes <= selectedMonth);
-  const accumPrev = kpisPrevYear.filter(k => k.mes <= selectedMonth);
-  const hasAhorro = accumPrev.length > 0;
-  const ahorroKwh = accumPrev.reduce((s, k) => s + k.total, 0) - accumCurr.reduce((s, k) => s + k.total, 0);
-  const ahorroEur = accumPrev.reduce((s, k) => s + k.costoTotal, 0) - accumCurr.reduce((s, k) => s + k.costoTotal, 0);
+  const hasAhorro = kpisPrevForAccum.length > 0;
+  const accumCurr = acumularKPIs(kpisForAccum);
+  const accumPrev = acumularKPIs(kpisPrevForAccum);
+  const ahorroKwh = accumPrev.total - accumCurr.total;
+  const ahorroEur = accumPrev.costoTotal - accumCurr.costoTotal;
 
   // ── Proyección fin de año ─────────────────────────────────────
-  const remainingMonthNums = Array.from({ length: 12 - selectedMonth }, (_, i) => selectedMonth + 1 + i);
-  const showYearProj   = kpisYear.length > 0 && remainingMonthNums.length > 0;
-  const accumCurrKwh   = kpisForAccum.reduce((s, k) => s + k.total, 0);
-  const accumCurrHC    = kpisForAccum.reduce((s, k) => s + k.hc, 0);
-  const accumCurrHP    = kpisForAccum.reduce((s, k) => s + k.hp, 0);
-  const accumCurrCosto = kpisForAccum.reduce((s, k) => s + k.costoTotal, 0);
-  let projRemKwh = 0, projRemHC = 0, projRemHP = 0, projRemCosto = 0, projUsesPrevYear = false;
-  if (showYearProj) {
-    const prevMap  = new Map(kpisPrevYear.map(k => [k.mes, k]));
-    const avgKwh   = kpisForAccum.length > 0 ? accumCurrKwh   / kpisForAccum.length : 0;
-    const avgHC    = kpisForAccum.length > 0 ? accumCurrHC    / kpisForAccum.length : 0;
-    const avgHP    = kpisForAccum.length > 0 ? accumCurrHP    / kpisForAccum.length : 0;
-    const avgCosto = kpisForAccum.length > 0 ? accumCurrCosto / kpisForAccum.length : 0;
-    if (remainingMonthNums.some(m => prevMap.has(m))) projUsesPrevYear = true;
-    remainingMonthNums.forEach(m => {
-      const p = prevMap.get(m);
-      projRemKwh   += p ? p.total      : avgKwh;
-      projRemHC    += p ? p.hc         : avgHC;
-      projRemHP    += p ? p.hp         : avgHP;
-      projRemCosto += p ? p.costoTotal : avgCosto;
-    });
-  }
-  const projYearKwh   = accumCurrKwh   + projRemKwh;
-  const projYearHC    = accumCurrHC    + projRemHC;
-  const projYearHP    = accumCurrHP    + projRemHP;
-  const projYearCosto = accumCurrCosto + projRemCosto;
+  const proyeccion = proyectarAño(kpisForAccum, kpisPrevYear, selectedMonth);
 
   // ── Trend alert threshold ──────────────────────────────────────
   const alertThreshold = 15;
@@ -587,7 +558,7 @@ export default function DashboardPage() {
       )}
 
       {/* ── 5. PROYECCIÓN FIN DE AÑO ── */}
-      {showYearProj && (
+      {proyeccion && (
         <div className="bg-white rounded-2xl border border-slate-100 p-5 animate-slide-up" style={{ animationDelay: "450ms" }}>
           <div className="flex items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-2">
@@ -597,44 +568,44 @@ export default function DashboardPage() {
               </h2>
             </div>
             <span className="text-[10px] font-bold text-slate-400 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-lg">
-              {projUsesPrevYear ? `datos ${selectedYear - 1}` : "promedio"} · {remainingMonthNums.length}m restantes
+              {proyeccion.usaAñoAnterior ? `datos ${selectedYear - 1}` : "promedio"} · {proyeccion.mesesRestantes}m restantes
             </span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="rounded-xl bg-hc-50/50 border border-hc-100 p-4">
               <p className="text-[10px] font-bold uppercase tracking-widest text-hc-500 mb-1.5">HC estimado año</p>
               <p className="text-xl font-black text-hc-700 tabular-nums leading-none">
-                {projYearHC.toFixed(0)}<span className="text-xs font-normal text-hc-400 ml-1">kWh</span>
+                {proyeccion.total.hc.toFixed(0)}<span className="text-xs font-normal text-hc-400 ml-1">kWh</span>
               </p>
               <p className="text-[10px] text-slate-400 font-mono mt-1">
-                {accumCurrHC.toFixed(0)} + ~{projRemHC.toFixed(0)}
+                {proyeccion.acumulado.hc.toFixed(0)} + ~{proyeccion.restante.hc.toFixed(0)}
               </p>
             </div>
             <div className="rounded-xl bg-hp-50/50 border border-hp-100 p-4">
               <p className="text-[10px] font-bold uppercase tracking-widest text-hp-500 mb-1.5">HP estimado año</p>
               <p className="text-xl font-black text-hp-700 tabular-nums leading-none">
-                {projYearHP.toFixed(0)}<span className="text-xs font-normal text-hp-400 ml-1">kWh</span>
+                {proyeccion.total.hp.toFixed(0)}<span className="text-xs font-normal text-hp-400 ml-1">kWh</span>
               </p>
               <p className="text-[10px] text-slate-400 font-mono mt-1">
-                {accumCurrHP.toFixed(0)} + ~{projRemHP.toFixed(0)}
+                {proyeccion.acumulado.hp.toFixed(0)} + ~{proyeccion.restante.hp.toFixed(0)}
               </p>
             </div>
             <div className="rounded-xl bg-white border border-slate-100 p-4">
               <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">Total kWh año</p>
               <p className="text-xl font-black text-indigo-700 tabular-nums leading-none">
-                {projYearKwh.toFixed(0)}<span className="text-xs font-normal text-slate-400 ml-1">kWh</span>
+                {proyeccion.total.kwh.toFixed(0)}<span className="text-xs font-normal text-slate-400 ml-1">kWh</span>
               </p>
               <p className="text-[10px] text-slate-400 font-mono mt-1">
-                {accumCurrKwh.toFixed(0)} + ~{projRemKwh.toFixed(0)}
+                {proyeccion.acumulado.kwh.toFixed(0)} + ~{proyeccion.restante.kwh.toFixed(0)}
               </p>
             </div>
             <div className="rounded-xl bg-white border border-slate-100 p-4">
               <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">€ estimado año</p>
               <p className="text-xl font-black text-emerald-700 tabular-nums leading-none">
-                {projYearCosto.toFixed(2)}<span className="text-xs font-normal text-slate-400 ml-1">€</span>
+                {proyeccion.total.costo.toFixed(2)}<span className="text-xs font-normal text-slate-400 ml-1">€</span>
               </p>
               <p className="text-[10px] text-slate-400 font-mono mt-1">
-                {accumCurrCosto.toFixed(2)} + ~{projRemCosto.toFixed(2)}
+                {proyeccion.acumulado.costo.toFixed(2)} + ~{proyeccion.restante.costo.toFixed(2)}
               </p>
             </div>
           </div>
