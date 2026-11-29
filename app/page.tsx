@@ -33,54 +33,6 @@ function useCountUp(target: number, duration = 500): number {
   return val;
 }
 
-/* ── MiniDonut ───────────────────────────────────────────────────── */
-function MiniDonut({ pct, color }: { pct: number; color: string }) {
-  const r = 20, cx = 24, cy = 24;
-  const circ = 2 * Math.PI * r;
-  const dash = (pct / 100) * circ;
-  return (
-    <svg width={48} height={48} aria-hidden="true">
-      <circle cx={cx} cy={cy} r={r} fill="none" stroke="#f1f5f9" strokeWidth={5} />
-      <circle cx={cx} cy={cy} r={r} fill="none" stroke={color} strokeWidth={5}
-        strokeDasharray={`${dash} ${circ - dash}`} strokeLinecap="round"
-        transform={`rotate(-90 ${cx} ${cy})`} />
-      <text x={cx} y={cy + 4} textAnchor="middle" fontSize={9} fontWeight="bold" fill={color}>
-        {pct.toFixed(1)}%
-      </text>
-    </svg>
-  );
-}
-
-/* ── Sparkline ────────────────────────────────────────────────────── */
-function Sparkline({ values, color }: { values: number[]; color: string }) {
-  if (values.length < 2) return null;
-  const max = Math.max(...values);
-  const min = Math.min(...values);
-  const range = max - min || 1;
-  const W = 56, H = 18;
-  const pts = values.map((v, i) => ({
-    x: (i / (values.length - 1)) * W,
-    y: H - 2 - ((v - min) / range) * (H - 4),
-  }));
-  const line = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-  const area = `${line} L ${pts[pts.length - 1].x.toFixed(1)},${H} L 0,${H} Z`;
-  const gid = `sg${color.replace(/[^a-z0-9]/gi, "")}`;
-  const last = pts[pts.length - 1];
-  return (
-    <svg width={W} height={H} aria-hidden="true">
-      <defs>
-        <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity={0.22} />
-          <stop offset="100%" stopColor={color} stopOpacity={0.01} />
-        </linearGradient>
-      </defs>
-      <path d={area} fill={`url(#${gid})`} />
-      <path d={line} stroke={color} strokeWidth={1.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={last.x} cy={last.y} r={2} fill={color} />
-    </svg>
-  );
-}
-
 /* ── KPI Card ─────────────────────────────────────────────────────── */
 type KpiAccent = "brand" | "hc" | "hp" | "violet" | "indigo" | "emerald";
 
@@ -97,7 +49,7 @@ const accentConfig: Record<KpiAccent, {
 
 function KpiCard({
   label, value, unit, subLabel, trend, trendColor, accent = "brand", icon: Icon, delay = 0,
-  prevMargin, marginUnit, sparkline, sparklineColor, projected, rawValue, decimals: dec = 3,
+  prevMargin, marginUnit, projected, rawValue, decimals: dec = 3,
 }: {
   label: string; value: string; unit?: string; subLabel?: string;
   trend?: number; trendColor?: "green" | "red";
@@ -106,8 +58,6 @@ function KpiCard({
   delay?: number;
   prevMargin?: number;
   marginUnit?: string;
-  sparkline?: number[];
-  sparklineColor?: string;
   projected?: string;
   rawValue?: number;
   decimals?: number;
@@ -422,13 +372,6 @@ export default function DashboardPage() {
   const projTotal = projFactor ? actual.total * projFactor : null;
   const projCosto = projFactor ? actual.costoTotal * projFactor : null;
 
-  // ── Sparklines: last 6 months up to selected ──────────────────
-  const spark6 = kpisYear.filter(k => k.mes <= selectedMonth).slice(-6);
-  const sparkHC    = spark6.map(k => k.hc);
-  const sparkHP    = spark6.map(k => k.hp);
-  const sparkTotal = spark6.map(k => k.total);
-  const sparkCosto = spark6.map(k => k.costoTotal);
-
   // ── Ahorro acumulado (always vs prev year, Jan–selectedMonth) ──
   const accumCurr = kpisYear.filter(k => k.mes <= selectedMonth);
   const accumPrev = kpisPrevYear.filter(k => k.mes <= selectedMonth);
@@ -524,8 +467,6 @@ export default function DashboardPage() {
           trend={varTotalHC}
           prevMargin={displayPrev ? displayPrev.hc - display.hc : undefined}
           marginUnit="kWh"
-          sparkline={sparkHC}
-          sparklineColor="#3b82f6"
           projected={projHC ? `${projHC.toFixed(0)} kWh` : undefined}
           accent="hc"
           icon={Zap}
@@ -539,8 +480,6 @@ export default function DashboardPage() {
           trend={varTotalHP}
           prevMargin={displayPrev ? displayPrev.hp - display.hp : undefined}
           marginUnit="kWh"
-          sparkline={sparkHP}
-          sparklineColor="#dc2626"
           projected={projHP ? `${projHP.toFixed(0)} kWh` : undefined}
           accent="hp"
           icon={Zap}
@@ -554,8 +493,6 @@ export default function DashboardPage() {
           trend={varTotal}
           prevMargin={displayPrev ? displayPrev.total - display.total : undefined}
           marginUnit="kWh"
-          sparkline={sparkTotal}
-          sparklineColor="#6366f1"
           projected={projTotal ? `${projTotal.toFixed(0)} kWh` : undefined}
           accent="indigo"
           icon={BarChart3}
@@ -582,8 +519,6 @@ export default function DashboardPage() {
           trend={varCosto}
           prevMargin={displayPrev ? displayPrev.costoTotal - display.costoTotal : undefined}
           marginUnit="€"
-          sparkline={sparkCosto}
-          sparklineColor="#10b981"
           projected={projCosto ? `${projCosto.toFixed(3)} €` : undefined}
           accent="emerald"
           icon={Wallet}
