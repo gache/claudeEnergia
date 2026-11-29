@@ -1,10 +1,11 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { calcularKPI } from '@/lib/data'
+import type { EnergyContextType } from '@/lib/EnergyContext'
 import ComparativaPage from '@/app/comparativa/page'
 
 const { mockGetByYear, mockRegistros } = vi.hoisted(() => ({
-  mockGetByYear: vi.fn(() => []),
+  mockGetByYear: vi.fn<EnergyContextType['getByYear']>(() => []),
   mockRegistros: { value: [] as { mes: number; año: number; hc: number; hp: number }[] },
 }))
 
@@ -19,7 +20,7 @@ vi.mock('@/lib/EnergyContext', () => ({
     tarifas: [], syncStatus: 'ok' as const,
     addOrUpdate: vi.fn(), removeRegistro: vi.fn(),
     setTarifa: vi.fn(), getTarifa: vi.fn(() => ({ hc: 0.19008, hp: 0.27436 })),
-    kpiFor: vi.fn(() => null),
+    kpiFor: vi.fn<EnergyContextType['kpiFor']>(() => null),
   }),
 }))
 

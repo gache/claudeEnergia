@@ -1,11 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { calcularKPI } from '@/lib/data'
+import type { EnergyContextType } from '@/lib/EnergyContext'
 import DashboardPage from '@/app/page'
 
 const { mockKpiFor, mockGetByYear } = vi.hoisted(() => ({
-  mockKpiFor: vi.fn(() => null),
-  mockGetByYear: vi.fn(() => []),
+  mockKpiFor: vi.fn<EnergyContextType['kpiFor']>(() => null),
+  mockGetByYear: vi.fn<EnergyContextType['getByYear']>(() => []),
 }))
 
 vi.mock('next/dynamic', () => ({

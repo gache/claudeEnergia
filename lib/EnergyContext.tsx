@@ -12,7 +12,7 @@ import { getDb } from "./firebase";
 const KEY_REGISTROS = "energia-registros-v1";
 const KEY_TARIFAS   = "energia-tarifas-v2";
 
-type EnergyContextType = {
+export type EnergyContextType = {
   registros:  RegistroMensual[];
   tarifas:    TarifaMensual[];
   syncStatus: "loading" | "ok" | "error";
