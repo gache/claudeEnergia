@@ -1,9 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Calculator, ArrowRight, Zap, TrendingDown, ChevronDown, RefreshCw } from "lucide-react";
+import { useState } from "react";
+import { Calculator, Zap, ChevronDown, RefreshCw } from "lucide-react";
 import { useEnergy } from "@/lib/EnergyContext";
-import { MESES, ANOS_DISPONIBLES, TARIFA_HC, TARIFA_HP } from "@/lib/data";
+import { MESES, ANOS_DISPONIBLES } from "@/lib/data";
+import { costo } from "@/lib/calculadora";
+import DesplazamientoCarga from "@/components/DesplazamientoCarga";
+import SimuladorTarifas from "@/components/SimuladorTarifas";
 
 function ResultRow({ label, value, unit, highlight }: { label: string; value: string; unit: string; highlight?: "green" | "red" | "blue" }) {
   const colorMap = {
@@ -24,52 +27,34 @@ function ResultRow({ label, value, unit, highlight }: { label: string; value: st
 export default function CalculadoraPage() {
   const { kpiFor, getTarifa } = useEnergy();
 
-  const currentMonth = new Date().getMonth() + 1;
   const [año, setAño]   = useState(new Date().getFullYear());
-  const [mes, setMes]   = useState(currentMonth);
+  const [mes, setMes]   = useState(new Date().getMonth() + 1);
   const [hcStr, setHcStr] = useState("");
   const [hpStr, setHpStr] = useState("");
+  // Vacío = usar la tarifa del mes seleccionado
+  const [simHCRate, setSimHCRate] = useState("");
+  const [simHPRate, setSimHPRate] = useState("");
+  const [shift, setShift] = useState(0);
 
-  // Load existing data when month/year changes
   const existing = kpiFor(mes, año);
   function loadExisting() {
     if (!existing) return;
     setHcStr(String(existing.hc));
-    setHpStr(String(existing.hp));
+    cambiarHP(String(existing.hp));
   }
 
-  // Tariff simulator
+  /** Cambiar el HP invalida el desplazamiento elegido. */
+  function cambiarHP(texto: string) {
+    setHpStr(texto);
+    setShift(0);
+  }
+
   const currentTarifa = getTarifa(año, mes);
-  const [simHCRate, setSimHCRate] = useState(TARIFA_HC.toFixed(5));
-  const [simHPRate, setSimHPRate] = useState(TARIFA_HP.toFixed(5));
-
-  // Load shifting
-  const [shift, setShift] = useState(0);
-
   const hc = Math.max(0, parseFloat(hcStr) || 0);
   const hp = Math.max(0, parseFloat(hpStr) || 0);
-  const total = hc + hp;
-
-  const simHC = Math.max(0, parseFloat(simHCRate) || currentTarifa.hc);
-  const simHP = Math.max(0, parseFloat(simHPRate) || currentTarifa.hp);
-
-  // Reset shift when hp changes
-  useEffect(() => { setShift(0); }, [hpStr]);
-
+  const consumo = { hc, hp };
   const hasValues = hc > 0 || hp > 0;
-
-  // Current cost
-  const costoActual = hc * currentTarifa.hc + hp * currentTarifa.hp;
-
-  // Tariff simulation
-  const costoSimTarifa   = hc * simHC + hp * simHP;
-  const difTarifa        = costoSimTarifa - costoActual;
-
-  // Load shifting
-  const hcShifted   = hc + shift;
-  const hpShifted   = Math.max(0, hp - shift);
-  const costoShifted = hcShifted * currentTarifa.hc + hpShifted * currentTarifa.hp;
-  const ahorro       = costoActual - costoShifted;
+  const costoActual = costo(consumo, currentTarifa);
 
   return (
     <div className="space-y-7 max-w-3xl mx-auto animate-fade-in">
@@ -141,7 +126,7 @@ export default function CalculadoraPage() {
               <input
                 type="number" min="0" step="0.1" placeholder="Ej. 133"
                 value={hpStr}
-                onChange={e => setHpStr(e.target.value)}
+                onChange={e => cambiarHP(e.target.value)}
                 className="input-hp font-mono text-base"
               />
               <p className="text-xs text-hp-400 mt-1.5 font-mono">
@@ -167,148 +152,28 @@ export default function CalculadoraPage() {
             <div className="px-5 py-1">
               <ResultRow label="Consumo HC" value={hc.toFixed(3)} unit="kWh" />
               <ResultRow label="Consumo HP" value={hp.toFixed(3)} unit="kWh" />
-              <ResultRow label="Total" value={total.toFixed(3)} unit="kWh" highlight="blue" />
+              <ResultRow label="Total" value={(hc + hp).toFixed(3)} unit="kWh" highlight="blue" />
               <ResultRow label="Coste HC" value={(hc * currentTarifa.hc).toFixed(3)} unit="€" />
               <ResultRow label="Coste HP" value={(hp * currentTarifa.hp).toFixed(3)} unit="€" highlight="red" />
               <ResultRow label="Coste total" value={costoActual.toFixed(3)} unit="€" highlight="blue" />
             </div>
           </div>
 
-          {/* ── Simulador de desplazamiento de carga ── */}
           {hp > 0 && (
-            <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden animate-slide-up" style={{ animationDelay: "100ms" }}>
-              <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
-                <TrendingDown className="w-4 h-4 text-savings-600" />
-                <h2 className="section-title text-base">Desplazamiento de carga HP → HC</h2>
-              </div>
-              <div className="p-5 space-y-5">
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                      Desplazar de HP a HC
-                    </label>
-                    <span className="text-sm font-bold text-slate-700 tabular-nums font-mono">{shift.toFixed(1)} kWh</span>
-                  </div>
-                  <input
-                    type="range" min={0} max={hp} step={0.5}
-                    value={shift}
-                    onChange={e => setShift(parseFloat(e.target.value))}
-                    className="w-full accent-savings-600 cursor-pointer"
-                  />
-                  <div className="flex justify-between mt-1">
-                    <span className="text-[10px] text-slate-400">0 kWh</span>
-                    <span className="text-[10px] text-slate-400">{hp.toFixed(1)} kWh (todo HP)</span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="rounded-xl bg-hc-50 border border-hc-100 p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-hc-400 mb-1.5">HC resultante</p>
-                    <p className="text-xl font-bold text-hc-700 tabular-nums">
-                      {hcShifted.toFixed(3)} <span className="text-xs font-normal text-hc-400">kWh</span>
-                    </p>
-                  </div>
-                  <div className="rounded-xl bg-hp-50 border border-hp-100 p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-hp-400 mb-1.5">HP resultante</p>
-                    <p className="text-xl font-bold text-hp-700 tabular-nums">
-                      {hpShifted.toFixed(3)} <span className="text-xs font-normal text-hp-400">kWh</span>
-                    </p>
-                  </div>
-                </div>
-
-                <div className={`rounded-xl p-4 border flex items-center justify-between ${
-                  ahorro > 0 ? "bg-savings-50 border-savings-200" : "bg-slate-50 border-slate-200"
-                }`}>
-                  <div>
-                    <p className={`text-[10px] font-bold uppercase tracking-widest mb-1 ${ahorro > 0 ? "text-savings-500" : "text-slate-400"}`}>
-                      {ahorro > 0 ? "Ahorro estimado" : "Sin ahorro"}
-                    </p>
-                    <p className={`text-2xl font-bold tabular-nums ${ahorro > 0 ? "text-savings-700" : "text-slate-400"}`}>
-                      {ahorro > 0 ? "-" : ""}{Math.abs(ahorro).toFixed(3)} €
-                    </p>
-                    <p className="text-xs text-slate-400 mt-1">
-                      Coste con desplazamiento: {costoShifted.toFixed(3)} € vs {costoActual.toFixed(3)} € actual
-                    </p>
-                  </div>
-                  {ahorro > 0 && (
-                    <div className="text-right">
-                      <p className="text-xs text-savings-600 font-semibold">Anual estimado</p>
-                      <p className="text-lg font-bold text-savings-700">{(ahorro * 12).toFixed(2)} €</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
+            <DesplazamientoCarga consumo={consumo} tarifa={currentTarifa} kwh={shift} onChange={setShift} />
           )}
 
-          {/* ── Simulador de tarifas alternativas ── */}
-          <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden animate-slide-up" style={{ animationDelay: "120ms" }}>
-            <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
-              <ArrowRight className="w-4 h-4 text-violet-500" />
-              <h2 className="section-title text-base">Simulador de tarifas alternativas</h2>
-            </div>
-            <div className="p-5 space-y-4">
-              <p className="text-xs text-slate-400">
-                Modifica las tarifas para comparar lo que pagarías con otra comercializadora o contrato.
-              </p>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-hc-600 mb-2">
-                    Tarifa HC simulada (€/kWh)
-                  </label>
-                  <input
-                    type="number" min="0" step="0.00001" placeholder={currentTarifa.hc.toFixed(5)}
-                    value={simHCRate}
-                    onChange={e => setSimHCRate(e.target.value)}
-                    className="input-hc font-mono text-sm"
-                  />
-                  <p className="text-[10px] text-slate-400 mt-1">Actual: {currentTarifa.hc.toFixed(5)} €/kWh</p>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-hp-600 mb-2">
-                    Tarifa HP simulada (€/kWh)
-                  </label>
-                  <input
-                    type="number" min="0" step="0.00001" placeholder={currentTarifa.hp.toFixed(5)}
-                    value={simHPRate}
-                    onChange={e => setSimHPRate(e.target.value)}
-                    className="input-hp font-mono text-sm"
-                  />
-                  <p className="text-[10px] text-slate-400 mt-1">Actual: {currentTarifa.hp.toFixed(5)} €/kWh</p>
-                </div>
-              </div>
-
-              <div className={`rounded-xl p-4 border flex items-center justify-between ${
-                difTarifa < 0 ? "bg-savings-50 border-savings-200" : difTarifa > 0 ? "bg-red-50 border-red-200" : "bg-slate-50 border-slate-200"
-              }`}>
-                <div>
-                  <p className={`text-[10px] font-bold uppercase tracking-widest mb-1 ${
-                    difTarifa < 0 ? "text-savings-500" : difTarifa > 0 ? "text-red-500" : "text-slate-400"
-                  }`}>
-                    {difTarifa < 0 ? "Ahorro con tarifa simulada" : difTarifa > 0 ? "Coste adicional" : "Sin diferencia"}
-                  </p>
-                  <p className={`text-2xl font-bold tabular-nums ${
-                    difTarifa < 0 ? "text-savings-700" : difTarifa > 0 ? "text-red-600" : "text-slate-400"
-                  }`}>
-                    {difTarifa > 0 ? "+" : ""}{difTarifa.toFixed(3)} €
-                  </p>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Coste simulado: {costoSimTarifa.toFixed(3)} € vs {costoActual.toFixed(3)} € actual
-                  </p>
-                </div>
-                {difTarifa !== 0 && (
-                  <div className="text-right">
-                    <p className={`text-xs font-semibold ${difTarifa < 0 ? "text-savings-600" : "text-red-500"}`}>Anual estimado</p>
-                    <p className={`text-lg font-bold ${difTarifa < 0 ? "text-savings-700" : "text-red-600"}`}>
-                      {difTarifa > 0 ? "+" : ""}{(difTarifa * 12).toFixed(2)} €
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
+          <SimuladorTarifas
+            consumo={consumo}
+            actual={currentTarifa}
+            textoHC={simHCRate}
+            textoHP={simHPRate}
+            onChangeHC={setSimHCRate}
+            onChangeHP={setSimHPRate}
+          />
         </>
       )}
+
 
       {!hasValues && (
         <div className="bg-white/70 rounded-2xl border border-slate-100/40 shadow-card p-12 text-center animate-slide-up" style={{ animationDelay: "80ms" }}>

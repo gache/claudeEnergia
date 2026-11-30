@@ -125,6 +125,33 @@ describe('CalculadoraPage', () => {
     expect(screen.getByText(/sin diferencia/i)).toBeInTheDocument()
   })
 
+  it('tariff simulator starts from the selected month tariff, not the default one', () => {
+    mockGetTarifa.mockReturnValue({ hc: 0.15, hp: 0.22 })
+    render(<CalculadoraPage />)
+    fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: '100' } })
+    expect(screen.getByText(/sin diferencia/i)).toBeInTheDocument()
+  })
+
+  it('shift simulator: moving 50 kWh saves 50 × (HP − HC) per month', () => {
+    render(<CalculadoraPage />)
+    fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: '100' } })
+    fireEvent.change(screen.getAllByRole('spinbutton')[1], { target: { value: '200' } })
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '50' } })
+    // 50 × (0.27436 − 0.19008) = 4.214 € → 50.57 €/año
+    expect(screen.getByText('-4.214 €')).toBeInTheDocument()
+    expect(screen.getByText('50.57 €')).toBeInTheDocument()
+    // HC 100 + 50 y HP 200 − 50 → ambos resultantes en 150
+    expect(screen.getAllByText('150.000')).toHaveLength(2)
+  })
+
+  it('tariff simulator shows the signed monthly and yearly difference', () => {
+    render(<CalculadoraPage />)
+    fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: '100' } })
+    fireEvent.change(screen.getAllByRole('spinbutton')[2], { target: { value: '0.29008' } })
+    expect(screen.getByText('+10.000 €')).toBeInTheDocument()
+    expect(screen.getByText('+120.00 €')).toBeInTheDocument()
+  })
+
   it('tariff simulator shows "Ahorro con tarifa simulada" when sim tariff is lower', () => {
     render(<CalculadoraPage />)
     fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: '100' } })
