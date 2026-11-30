@@ -50,21 +50,18 @@ const accentConfig: Record<KpiAccent, {
 
 function KpiCard({
   label, value, unit, subLabel, trend, trendColor, accent = "brand", icon: Icon, delay = 0,
-  prevMargin, marginUnit, projected, rawValue, decimals: dec = 3,
+  prevMargin, marginUnit, decimals: dec = 3,
 }: {
-  label: string; value: string; unit?: string; subLabel?: string;
+  label: string; value: number; unit?: string; subLabel?: string;
   trend?: number; trendColor?: "green" | "red";
   accent?: KpiAccent;
   icon?: React.ElementType;
   delay?: number;
   prevMargin?: number;
   marginUnit?: string;
-  projected?: string;
-  rawValue?: number;
   decimals?: number;
 }) {
-  const animated = useCountUp(rawValue ?? 0);
-  const displayValue = rawValue !== undefined ? animated.toFixed(dec) : value;
+  const displayValue = useCountUp(value).toFixed(dec);
   const cfg = accentConfig[accent];
   const up   = (trend ?? 0) > 0;
   const down = (trend ?? 0) < 0;
@@ -334,16 +331,6 @@ export default function DashboardPage() {
   const pctCostoHC = display.costoTotal > 0 ? (display.costoHC / display.costoTotal) * 100 : 0;
   const pctCostoHP = display.costoTotal > 0 ? (display.costoHP / display.costoTotal) * 100 : 0;
 
-  // ── Projection (only in "mes" mode for current month) ─────────
-  const isCurrentPeriod = mode === "mes" && selectedMonth === currentMonth && selectedYear === thisYear;
-  const currentDay = new Date().getDate();
-  const daysInMonth = new Date(selectedYear, selectedMonth, 0).getDate();
-  const projFactor = isCurrentPeriod && currentDay > 0 && currentDay < daysInMonth ? daysInMonth / currentDay : null;
-  const projHC    = projFactor ? actual.hc * projFactor : null;
-  const projHP    = projFactor ? actual.hp * projFactor : null;
-  const projTotal = projFactor ? actual.total * projFactor : null;
-  const projCosto = projFactor ? actual.costoTotal * projFactor : null;
-
   // ── Ahorro acumulado (always vs prev year, Jan–selectedMonth) ──
   const hasAhorro = kpisPrevForAccum.length > 0;
   const accumCurr = acumularKPIs(kpisForAccum);
@@ -408,46 +395,43 @@ export default function DashboardPage() {
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-4">
         <KpiCard
           label="Consumo HC"
-          value={display.hc.toFixed(3)} rawValue={display.hc}
+          value={display.hc}
           unit="kWh"
           subLabel={`${display.costoHC.toFixed(3)} €`}
           trend={varTotalHC}
           prevMargin={displayPrev ? displayPrev.hc - display.hc : undefined}
           marginUnit="kWh"
-          projected={projHC ? `${projHC.toFixed(0)} kWh` : undefined}
           accent="hc"
           icon={Zap}
           delay={0}
         />
         <KpiCard
           label="Consumo HP"
-          value={display.hp.toFixed(3)} rawValue={display.hp}
+          value={display.hp}
           unit="kWh"
           subLabel={`${display.costoHP.toFixed(3)} €`}
           trend={varTotalHP}
           prevMargin={displayPrev ? displayPrev.hp - display.hp : undefined}
           marginUnit="kWh"
-          projected={projHP ? `${projHP.toFixed(0)} kWh` : undefined}
           accent="hp"
           icon={Zap}
           delay={75}
         />
         <KpiCard
           label="Consumo Total"
-          value={display.total.toFixed(3)} rawValue={display.total}
+          value={display.total}
           unit="kWh"
           subLabel={`${display.costoTotal.toFixed(3)} €`}
           trend={varTotal}
           prevMargin={displayPrev ? displayPrev.total - display.total : undefined}
           marginUnit="kWh"
-          projected={projTotal ? `${projTotal.toFixed(0)} kWh` : undefined}
           accent="indigo"
           icon={BarChart3}
           delay={150}
         />
         <KpiCard
           label="Diferencia"
-          value={difActual.toFixed(3)} rawValue={difActual}
+          value={difActual}
           unit="kWh"
           subLabel={display.ventajaHC ? "Ventaja HC" : "Domina HP"}
           trend={varDif}
@@ -460,13 +444,12 @@ export default function DashboardPage() {
         />
         <KpiCard
           label="Costo Total"
-          value={display.costoTotal.toFixed(3)} rawValue={display.costoTotal}
+          value={display.costoTotal}
           unit="€"
           subLabel={`${display.total.toFixed(3)} kWh`}
           trend={varCosto}
           prevMargin={displayPrev ? displayPrev.costoTotal - display.costoTotal : undefined}
           marginUnit="€"
-          projected={projCosto ? `${projCosto.toFixed(3)} €` : undefined}
           accent="emerald"
           icon={Wallet}
           delay={300}
