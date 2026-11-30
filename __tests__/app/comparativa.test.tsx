@@ -80,6 +80,26 @@ describe('ComparativaPage', () => {
       expect(screen.getByText('600.000')).toBeInTheDocument()
     })
 
+    it('shows the comparison table headers', () => {
+      render(<ComparativaPage />)
+      expect(screen.getAllByRole('columnheader').map(c => c.textContent)).toEqual(
+        ['Mes', 'kWh 2025', 'kWh 2026', 'Var% Total', 'Var% HC', 'Var% HP', '€ 2025', '€ 2026', 'Var% Coste'])
+    })
+
+    it('year pickers are labelled', () => {
+      render(<ComparativaPage />)
+      expect(screen.getByLabelText('Base')).toHaveValue('2025')
+      expect(screen.getByLabelText('Comp.')).toHaveValue('2026')
+    })
+
+    it('shows the accumulated saving card', () => {
+      render(<ComparativaPage />)
+      // coste 2026 > 2025 → gasto extra con "+"
+      expect(screen.getByText(/Ahorro total acumulado/)).toBeInTheDocument()
+      expect(screen.getByText(/^\+\d+\.\d{2} €$/)).toBeInTheDocument()
+      expect(screen.getAllByText('2 meses comparados').length).toBeGreaterThan(0)
+    })
+
     it('shows best and worst month with a signed variation', () => {
       render(<ComparativaPage />)
       expect(screen.getByText('+20.0% vs 2025')).toBeInTheDocument()

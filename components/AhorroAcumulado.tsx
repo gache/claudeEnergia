@@ -2,8 +2,9 @@ import { Leaf, DollarSign } from "lucide-react";
 
 const JAKARTA = { fontFamily: "var(--font-jakarta, sans-serif)" };
 
-function Tarjeta({ icono: Icono, titulo, valor, decimales, unidad, bien, mal }: {
-  icono: React.ElementType; titulo: string; valor: number; decimales: number; unidad: string; bien: string; mal: string;
+/** Tarjeta de ahorro: verde si valor ≥ 0 (se ahorró), roja con "+" si se gastó más. */
+export function TarjetaAhorro({ icono: Icono, titulo, valor, decimales, unidad, nota }: {
+  icono: React.ElementType; titulo: string; valor: number; decimales: number; unidad: string; nota: string;
 }) {
   const ahorra = valor >= 0;
   return (
@@ -16,7 +17,7 @@ function Tarjeta({ icono: Icono, titulo, valor, decimales, unidad, bien, mal }: 
         <p className={`text-xl font-black tabular-nums ${ahorra ? "text-emerald-700" : "text-red-600"}`}>
           {ahorra ? "" : "+"}{Math.abs(valor).toFixed(decimales)} {unidad}
         </p>
-        <p className="text-[11px] text-slate-400 font-medium">{ahorra ? bien : mal}</p>
+        <p className="text-[11px] text-slate-400 font-medium">{nota}</p>
       </div>
     </div>
   );
@@ -32,8 +33,8 @@ export default function AhorroAcumulado({ kwh, eur, añoAnterior, nombreMes }: {
         Ahorro acumulado — Ene–{nombreMes}
       </h2>
       <div className="grid grid-cols-2 gap-4">
-        <Tarjeta icono={Leaf} titulo={`Consumo vs ${añoAnterior}`} valor={kwh} decimales={0} unidad="kWh" bien="menos consumo" mal="más consumo" />
-        <Tarjeta icono={DollarSign} titulo={`Ahorro en € vs ${añoAnterior}`} valor={eur} decimales={2} unidad="€" bien="gastado menos" mal="gastado más" />
+        <TarjetaAhorro icono={Leaf} titulo={`Consumo vs ${añoAnterior}`} valor={kwh} decimales={0} unidad="kWh" nota={kwh >= 0 ? "menos consumo" : "más consumo"} />
+        <TarjetaAhorro icono={DollarSign} titulo={`Ahorro en € vs ${añoAnterior}`} valor={eur} decimales={2} unidad="€" nota={eur >= 0 ? "gastado menos" : "gastado más"} />
       </div>
     </div>
   );

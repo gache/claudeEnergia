@@ -29,3 +29,18 @@ describe('TablaConsumo', () => {
     ).toBeInTheDocument()
   })
 })
+
+describe('TablaConsumo contents', () => {
+  const textos = (role: 'columnheader' | 'cell') => screen.getAllByRole(role).map(c => c.textContent)
+
+  it('shows the column headers and the per-month values', () => {
+    render(<TablaConsumo data={[makeKPI(1), makeKPI(2)]} />)
+    expect(textos('columnheader').slice(0, 8)).toEqual(['Mes', 'HC kWh', 'HP kWh', 'Total kWh', '€ HC', '€ HP', '€ Total', 'HC / HP'])
+    expect(textos('cell')).toEqual(expect.arrayContaining(['100.000', '200.000', '300.000']))
+  })
+
+  it('totals the year in the footer', () => {
+    render(<TablaConsumo data={[makeKPI(1), makeKPI(2)]} />)
+    expect(textos('cell')).toEqual(expect.arrayContaining(['200.000', '400.000', '600.000']))
+  })
+})
