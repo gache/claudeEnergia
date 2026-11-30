@@ -112,6 +112,27 @@ describe('DashboardPage', () => {
     })
   })
 
+  describe('month comparison cards', () => {
+    const prevJan = calcularKPI({ mes: 1, año: 2025, hc: 0, hp: 200 })  // HC 0 el año anterior
+
+    beforeEach(() => {
+      mockKpiFor.mockImplementation((mes, año) => (año === 2026 ? kpiJan : año === 2025 ? prevJan : null))
+      mockGetByYear.mockImplementation(año => (año === 2026 ? [kpiJan] : año === 2025 ? [prevJan] : []))
+    })
+
+    it('shows the signed variation against the previous year', () => {
+      render(<DashboardPage />)
+      // total 400 vs 200 → +100 %; HP 250 vs 200 → +25 %
+      expect(screen.getAllByText('+100%').length).toBeGreaterThan(0)
+      expect(screen.getAllByText('+25%').length).toBeGreaterThan(0)
+    })
+
+    it('does not print "Infinity" when the previous value was zero', () => {
+      render(<DashboardPage />)
+      expect(screen.queryByText(/Infinity/)).not.toBeInTheDocument()
+    })
+  })
+
   it('does not show year-end estimate when there is no data', () => {
     render(<DashboardPage />)
     expect(screen.queryByRole('heading', { name: /estimado/i })).not.toBeInTheDocument()

@@ -1,0 +1,118 @@
+import type { KPIMensual } from "@/lib/data";
+import { MESES } from "@/lib/data";
+import { variacionPct } from "@/lib/proyeccion";
+
+const JAKARTA = { fontFamily: "var(--font-jakarta, sans-serif)" };
+
+/** Única decisión de color para una variación: bajar es bueno. */
+const tono = (v: number) =>
+  v < 0 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+  : v > 0 ? "bg-red-50 text-red-600 border-red-200"
+  : "bg-slate-50 text-slate-500 border-slate-200";
+
+const conSigno = (v: number) => `${v > 0 ? "+" : ""}${v}%`;
+
+function Variacion({ v, className }: { v: number | undefined; className: string }) {
+  if (v === undefined) return null;
+  return <span className={`${className} ${tono(v)}`}>{conSigno(v)}</span>;
+}
+
+function MetricRow({ label, curr, prev, color }: { label: string; curr: number; prev?: number; color: string }) {
+  const maxVal = Math.max(curr, prev ?? 0) || 1;
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">{label}</span>
+        <div className="flex items-baseline gap-1.5 min-w-0 overflow-hidden">
+          <span className="text-xs font-mono font-bold text-slate-700 tabular-nums">{curr.toFixed(1)}</span>
+          {prev !== undefined && (
+            <span className="text-[10px] font-mono text-slate-400 tabular-nums truncate">/ {prev.toFixed(1)}</span>
+          )}
+        </div>
+        <Variacion v={variacionPct(curr, prev)} className="text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0" />
+      </div>
+      <div className="space-y-1">
+        <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div className="h-full rounded-full transition-all duration-700"
+            style={{ width: `${(curr / maxVal) * 100}%`, background: `linear-gradient(90deg, ${color}88, ${color})` }} />
+        </div>
+        {prev !== undefined && (
+          <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div className="h-full rounded-full bg-slate-300 transition-all duration-700" style={{ width: `${(prev / maxVal) * 100}%` }} />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function TarjetaMes({ d, prev, año, seleccionado, idx }: {
+  d: KPIMensual; prev?: KPIMensual; año: number; seleccionado: boolean; idx: number;
+}) {
+  return (
+    <div
+      className={`bg-white rounded-2xl border p-5 hover:shadow-md transition-all duration-300 animate-slide-up ${
+        seleccionado ? "border-indigo-300 shadow-md shadow-indigo-50" : "border-slate-100"
+      }`}
+      style={{ animationDelay: `${425 + idx * 25}ms` }}
+    >
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <h3 className="text-base font-black text-slate-900" style={JAKARTA}>{MESES[d.mes - 1]}</h3>
+          {seleccionado && <span className="text-[10px] font-bold text-indigo-600 bg-indigo-100 px-1.5 py-0.5 rounded">sel</span>}
+        </div>
+        <Variacion v={variacionPct(d.total, prev?.total)} className="text-xs font-bold px-2 py-0.5 rounded-lg border" />
+      </div>
+
+      <div className="flex items-center gap-3 mb-3">
+        <div className="flex items-center gap-1.5">
+          <div className="w-5 h-1.5 rounded-full bg-slate-300" />
+          <span className="text-[9px] text-slate-400 font-bold">{año - 1}</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <div className="w-5 h-1.5 rounded-full bg-indigo-400" />
+          <span className="text-[9px] text-slate-500 font-bold">{año}</span>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <MetricRow label="HC (kWh)"    curr={d.hc}    prev={prev?.hc}    color="#3b82f6" />
+        <MetricRow label="HP (kWh)"    curr={d.hp}    prev={prev?.hp}    color="#dc2626" />
+        <MetricRow label="Total (kWh)" curr={d.total} prev={prev?.total} color="#6366f1" />
+      </div>
+
+      <div className="mt-4 pt-3 border-t border-slate-50 flex items-center justify-between">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Costo</p>
+          <p className="text-base font-black text-slate-900 tabular-nums">{d.costoTotal.toFixed(3)} €</p>
+          {prev && <p className="text-[10px] text-slate-400 font-mono">{prev.costoTotal.toFixed(3)} € · {año - 1}</p>}
+        </div>
+        <Variacion v={variacionPct(d.costoTotal, prev?.costoTotal)} className="text-sm font-black px-2.5 py-1 rounded-xl border" />
+      </div>
+    </div>
+  );
+}
+
+const COLUMNAS = ["grid-cols-1 max-w-xs", "grid-cols-1 sm:grid-cols-2", "grid-cols-1 sm:grid-cols-3"];
+
+/** Hasta 3 meses que terminan en el seleccionado, cada uno frente al mismo mes del año anterior. */
+export default function ComparativaMeses({ meses, anteriores, año, mesSeleccionado }: {
+  meses: KPIMensual[]; anteriores: KPIMensual[]; año: number; mesSeleccionado: number;
+}) {
+  if (meses.length === 0) return null;
+  const anteriorPorMes = new Map(anteriores.map(p => [p.mes, p]));
+
+  return (
+    <div className="animate-slide-up" style={{ animationDelay: "400ms" }}>
+      <h2 className="text-xl font-black text-slate-900 tracking-tight mb-4" style={JAKARTA}>
+        {meses.length === 1 ? "Mes seleccionado" : `Últimos ${meses.length} meses`} — {año} vs {año - 1}
+      </h2>
+      <div className={`grid gap-4 ${COLUMNAS[Math.min(meses.length, 3) - 1]}`}>
+        {meses.map((d, idx) => (
+          <TarjetaMes key={d.mes} d={d} prev={anteriorPorMes.get(d.mes)} año={año}
+            seleccionado={d.mes === mesSeleccionado} idx={idx} />
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -6,6 +6,7 @@ import { Zap, TrendingDown, TrendingUp, Minus, BarChart3, PenLine, Wallet, Arrow
 import { useEnergy } from "@/lib/EnergyContext";
 import { MESES, acumularKPIs } from "@/lib/data";
 import { variacionPct, proyectarAño } from "@/lib/proyeccion";
+import ComparativaMeses from "@/components/ComparativaMeses";
 
 const ConsumoHCHPChart = dynamic(() => import("@/components/ConsumoHCHPChart"), { ssr: false });
 const CostoEvolucionChart = dynamic(() => import("@/components/CostoEvolucionChart"), { ssr: false });
@@ -137,47 +138,6 @@ function KpiCard({
         </div>
       )}
 
-    </div>
-  );
-}
-
-/* ── MetricRow ───────────────────────────────────────────────────── */
-function MetricRow({ label, curr, prev, color, varPct }: {
-  label: string; curr: number; prev?: number; color: string; varPct: number | null;
-}) {
-  const maxVal = Math.max(curr, prev ?? 0) || 1;
-  const currPct = (curr / maxVal) * 100;
-  const prevPct = prev !== undefined ? (prev / maxVal) * 100 : 0;
-  return (
-    <div className="space-y-1.5">
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">{label}</span>
-        <div className="flex items-baseline gap-1.5 min-w-0 overflow-hidden">
-          <span className="text-xs font-mono font-bold text-slate-700 tabular-nums">{curr.toFixed(1)}</span>
-          {prev !== undefined && (
-            <span className="text-[10px] font-mono text-slate-400 tabular-nums truncate">/ {prev.toFixed(1)}</span>
-          )}
-        </div>
-        {varPct !== null && (
-          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
-            varPct < 0 ? "bg-emerald-50 text-emerald-700" : varPct > 0 ? "bg-red-50 text-red-600" : "bg-slate-50 text-slate-500"
-          }`}>
-            {varPct > 0 ? "+" : ""}{varPct}%
-          </span>
-        )}
-      </div>
-      <div className="space-y-1">
-        <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
-          <div className="h-full rounded-full transition-all duration-700"
-            style={{ width: `${currPct}%`, background: `linear-gradient(90deg, ${color}88, ${color})` }} />
-        </div>
-        {prev !== undefined && (
-          <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-            <div className="h-full rounded-full bg-slate-300 transition-all duration-700"
-              style={{ width: `${prevPct}%` }} />
-          </div>
-        )}
-      </div>
     </div>
   );
 }
@@ -345,9 +305,6 @@ export default function DashboardPage() {
   const alertThreshold = 15;
   const showAlert = (varTotal !== undefined && varTotal > alertThreshold) && displayPrev !== null;
 
-  // Table: up to 3 months ending at selectedMonth
-  const tableMonths   = kpisYear.filter(k => k.mes <= selectedMonth).slice(-3);
-  const kpisPrevByMes = new Map(kpisPrevYear.map(p => [p.mes, p]));
 
   return (
     <div className="space-y-7 animate-fade-in">
@@ -596,84 +553,12 @@ export default function DashboardPage() {
       )}
 
       {/* ── 6. COMPARATIVA DE MESES ── */}
-      {tableMonths.length > 0 && (
-        <div className="animate-slide-up" style={{ animationDelay: "400ms" }}>
-          <h2 className="text-xl font-black text-slate-900 tracking-tight mb-4" style={{ fontFamily: "var(--font-jakarta, sans-serif)" }}>
-            {tableMonths.length === 1 ? "Mes seleccionado" : `Últimos ${tableMonths.length} meses`} — {selectedYear} vs {selectedYear - 1}
-          </h2>
-          <div className={`grid gap-4 ${tableMonths.length >= 3 ? "grid-cols-1 sm:grid-cols-3" : tableMonths.length === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 max-w-xs"}`}>
-            {tableMonths.map((d, idx) => {
-              const prev = kpisPrevByMes.get(d.mes);
-              const isSelected = d.mes === selectedMonth;
-              const varTot  = prev ? Math.round(((d.total      - prev.total)      / prev.total)      * 100) : null;
-              const varCost = prev ? Math.round(((d.costoTotal - prev.costoTotal) / prev.costoTotal) * 100) : null;
-              const varHC   = prev ? Math.round(((d.hc         - prev.hc)         / prev.hc)         * 100) : null;
-              const varHP   = prev ? Math.round(((d.hp         - prev.hp)         / prev.hp)         * 100) : null;
-              return (
-                <div
-                  key={d.mes}
-                  className={`bg-white rounded-2xl border p-5 hover:shadow-md transition-all duration-300 animate-slide-up ${
-                    isSelected ? "border-indigo-300 shadow-md shadow-indigo-50" : "border-slate-100"
-                  }`}
-                  style={{ animationDelay: `${425 + idx * 25}ms` }}
-                >
-                  {/* Header */}
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-base font-black text-slate-900" style={{ fontFamily: "var(--font-jakarta, sans-serif)" }}>{MESES[d.mes - 1]}</h3>
-                      {isSelected && <span className="text-[10px] font-bold text-indigo-600 bg-indigo-100 px-1.5 py-0.5 rounded">sel</span>}
-                    </div>
-                    {varTot !== null && (
-                      <span className={`text-xs font-bold px-2 py-0.5 rounded-lg border ${
-                        varTot < 0 ? "bg-emerald-50 text-emerald-700 border-emerald-200" : varTot > 0 ? "bg-red-50 text-red-600 border-red-200" : "bg-slate-50 text-slate-500 border-slate-200"
-                      }`}>
-                        {varTot > 0 ? "+" : ""}{varTot}%
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Year legend */}
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-5 h-1.5 rounded-full bg-slate-300" />
-                      <span className="text-[9px] text-slate-400 font-bold">{selectedYear - 1}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-5 h-1.5 rounded-full bg-indigo-400" />
-                      <span className="text-[9px] text-slate-500 font-bold">{selectedYear}</span>
-                    </div>
-                  </div>
-
-                  {/* Metric rows */}
-                  <div className="space-y-3">
-                    <MetricRow label="HC (kWh)"    curr={d.hc}    prev={prev?.hc}    color="#3b82f6" varPct={varHC}  />
-                    <MetricRow label="HP (kWh)"    curr={d.hp}    prev={prev?.hp}    color="#dc2626" varPct={varHP}  />
-                    <MetricRow label="Total (kWh)" curr={d.total} prev={prev?.total} color="#6366f1" varPct={varTot} />
-                  </div>
-
-                  {/* Cost footer */}
-                  <div className="mt-4 pt-3 border-t border-slate-50 flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Costo</p>
-                      <p className="text-base font-black text-slate-900 tabular-nums">{d.costoTotal.toFixed(3)} €</p>
-                      {prev && (
-                        <p className="text-[10px] text-slate-400 font-mono">{prev.costoTotal.toFixed(3)} € · {selectedYear - 1}</p>
-                      )}
-                    </div>
-                    {varCost !== null && (
-                      <span className={`text-sm font-black px-2.5 py-1 rounded-xl border ${
-                        varCost < 0 ? "bg-emerald-50 text-emerald-700 border-emerald-200" : varCost > 0 ? "bg-red-50 text-red-600 border-red-200" : "bg-slate-50 text-slate-500 border-slate-200"
-                      }`}>
-                        {varCost > 0 ? "+" : ""}{varCost}%
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      <ComparativaMeses
+        meses={kpisForAccum.slice(-3)}
+        anteriores={kpisPrevYear}
+        año={selectedYear}
+        mesSeleccionado={selectedMonth}
+      />
 
     </div>
   );
