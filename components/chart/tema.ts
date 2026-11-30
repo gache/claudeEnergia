@@ -28,7 +28,16 @@ export const LEYENDA = {
   iconSize: 8,
 };
 
-export const ANIMACION = { animationDuration: 1100, animationEasing: "ease-out" as const };
+/** true si el sistema pide reducir movimiento (los gráficos solo se pintan en cliente). */
+export const movimientoReducido = (): boolean =>
+  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+
+/** Entrada de las series: breve, una sola curva, y nada si se pide reducir movimiento. */
+export const ANIMACION = {
+  isAnimationActive: !movimientoReducido(),
+  animationDuration: 700,
+  animationEasing: "ease-out" as const,
+};
 
 /** Serie del año anterior: discontinua, sin puntos ni leyenda. */
 export const SERIE_PREVIA = {

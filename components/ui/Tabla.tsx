@@ -52,7 +52,7 @@ export function TarjetaTabla({ titulo, puntos, insignia, children }: {
   titulo: ReactNode; puntos: [string, string]; insignia: ReactNode; children: ReactNode;
 }) {
   return (
-    <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden hover:shadow-card-lg transition-shadow duration-300">
+    <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden panel-hover">
       <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="flex gap-1">

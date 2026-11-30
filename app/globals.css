@@ -26,9 +26,12 @@
   --border-subtle: #e2e8f0;
   --border-card:   #f1f5f9;
 
-  /* Transitions */
-  --transition-fast:   150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  /* Movimiento: una curva y tres duraciones para toda la app */
+  --ease-out:  cubic-bezier(0.16, 1, 0.3, 1);   /* expo-out: arranca rápido, se posa suave */
+  --dur-micro: 120ms;                           /* pulsaciones, cambios de color */
+  --dur-hover: 200ms;                           /* hover y foco */
+  --dur-entra: 320ms;                           /* aparición de contenido */
+  --paso:      45ms;                            /* retardo entre elementos escalonados */
 }
 
 /* ── Base ────────────────────────────────────────────────────────── */
@@ -155,44 +158,55 @@ body {
   }
 }
 
-/* ── Animations ──────────────────────────────────────────────────── */
-@keyframes fadeIn {
+/* ── Movimiento ──────────────────────────────────────────────────── */
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes aparecer {
   from { opacity: 0; }
   to   { opacity: 1; }
-}
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.88); }
-  to   { opacity: 1; transform: scale(1); }
 }
 @keyframes shimmer {
   from { background-position: -200px 0; }
   to   { background-position: calc(200px + 100%) 0; }
 }
 
-.animate-fade-in  { animation: fadeIn  0.45s cubic-bezier(0.22,1,0.36,1) both; }
-.animate-slide-up { animation: slideUp 0.45s cubic-bezier(0.22,1,0.36,1) both; }
-.animate-scale-in { animation: scaleIn 0.45s cubic-bezier(0.22,1,0.36,1) both; }
-
-/* ── Reduced motion ──────────────────────────────────────────────── */
-@media (prefers-reduced-motion: reduce) {
-  .animate-fade-in,
-  .animate-slide-up {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-  .skeleton {
-    animation: none;
-    background: #f1f5f9;
-  }
-  html {
-    scroll-behavior: auto;
-  }
+/*
+ * Escalonado: los hijos directos entran en el orden en que se leen
+ * (sustituye a los retardos escritos a mano).
+ * Una rejilla .escalonado dentro de otra no se anima ella misma: sus hijos
+ * continúan la secuencia desde la posición de la rejilla (--padre-i).
+ */
+.escalonado > * {
+  --i: 0; /* sin esto, el primer hijo heredaría la posición de su rejilla */
+  animation: entrar var(--dur-entra) var(--ease-out) both;
+  animation-delay: calc((var(--padre-i, 0) + var(--i, 0)) * var(--paso));
 }
+.escalonado > :nth-child(2)  { --i: 1; }
+.escalonado > :nth-child(3)  { --i: 2; }
+.escalonado > :nth-child(4)  { --i: 3; }
+.escalonado > :nth-child(5)  { --i: 4; }
+.escalonado > :nth-child(6)  { --i: 5; }
+.escalonado > :nth-child(7)  { --i: 6; }
+.escalonado > :nth-child(n+8) { --i: 7; }
+.escalonado > .escalonado { animation: none; --padre-i: var(--i, 0); }
+
+/* Aparición sin desplazamiento, para piezas que ya ocupan su sitio (celdas, contenido cambiante). */
+.animate-aparecer { animation: aparecer var(--dur-entra) var(--ease-out) both; }
+
+/* Hover de tarjetas pequeñas de datos: se elevan. Solo transform y sombra (sin repintar el resto). */
+.tarjeta-hover {
+  transition: transform var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out);
+}
+.tarjeta-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(0,0,0,.1), 0 4px 12px rgba(0,0,0,.07);
+}
+
+/* Hover de paneles grandes (gráficos, tablas): solo la sombra, para no mover lo que se está leyendo. */
+.panel-hover { transition: box-shadow var(--dur-hover) var(--ease-out); }
+.panel-hover:hover { box-shadow: 0 10px 25px rgba(0,0,0,.1), 0 4px 12px rgba(0,0,0,.07); }
 
 /* Loading skeleton */
 .skeleton {
@@ -200,6 +214,19 @@ body {
   background-size: 200px 100%;
   animation: shimmer 1.5s infinite;
   border-radius: 0.5rem;
+}
+
+/* ── Reducir movimiento: se respeta en toda la app ───────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .tarjeta-hover:hover { transform: none; }
+  .skeleton { background: #f1f5f9; }
 }
 
 /* ── Recharts overrides ──────────────────────────────────────────── */

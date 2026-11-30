@@ -15,7 +15,7 @@ const CELDAS: Celda[] = [
 
 export default function ProyeccionAnual({ proyeccion: p, año }: { proyeccion: Proyeccion; año: number }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 p-5 animate-slide-up" style={{ animationDelay: "450ms" }}>
+    <div className="bg-white rounded-2xl border border-slate-100 p-5">
       <div className="flex items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-indigo-500" />

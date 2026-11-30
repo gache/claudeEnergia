@@ -53,7 +53,7 @@ type Props = {
 /** Tarjeta común de todos los gráficos: cabecera, área con scroll y tabla de datos opcional. */
 export default function ChartCard({ titulo, subtitulo, extra, anchoMinimo = "min-w-[300px]", tabla, children }: Props) {
   return (
-    <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 p-6 hover:shadow-card-lg transition-shadow duration-300">
+    <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 p-6 panel-hover">
       <div className="mb-5 flex items-start justify-between gap-2">
         <div>
           <h2 className="section-title">{titulo}</h2>

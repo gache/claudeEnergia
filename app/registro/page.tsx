@@ -80,14 +80,14 @@ export default function RegistroPage() {
   }
 
   return (
-    <div className="space-y-7 max-w-2xl mx-auto animate-fade-in">
+    <div className="escalonado space-y-7 max-w-2xl mx-auto">
 
       <CabeceraPagina centrada titulo="Registrar consumo"
         descripcion="Introduce el consumo mensual separado por tarifa HC y HP"
         insignias={<><Insignia tono="brand">{MESES[mes - 1]} {año}</Insignia>{existing && <Insignia tono="ambar">Registro existente</Insignia>}</>} />
 
       {/* ── Form card ── */}
-      <div className="bg-white/70 backdrop-blur-md rounded-2xl shadow-card-md border border-slate-100/40 overflow-hidden animate-slide-up hover:shadow-card-lg transition-shadow duration-300" style={{ animationDelay: "50ms" }}>
+      <div className="bg-white/70 backdrop-blur-md rounded-2xl shadow-card-md border border-slate-100/40 overflow-hidden panel-hover">
 
         {/* Form top accent — HC left, HP right */}
         <div className="h-1 flex">

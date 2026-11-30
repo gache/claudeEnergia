@@ -23,15 +23,15 @@ function cellBg(t: number): string {
 const FILA = { gridTemplateColumns: "52px repeat(12, 1fr)", gap: "3px" };
 
 const estiloCelda = (indice: number, extra: React.CSSProperties) =>
-  ({ height: 40, animationDelay: `${indice * 20}ms`, animationFillMode: "both", ...extra }) as React.CSSProperties;
+  ({ height: 40, animationDelay: `${indice * 12}ms`, ...extra }) as React.CSSProperties;
 
 function Celda({ año, mes, indice, costo, kwh, t }: { año: number; mes: number; indice: number; costo?: number; kwh?: number; t: number }) {
   if (costo === undefined) {
-    return <div className="rounded-lg animate-fade-in" style={estiloCelda(indice, { backgroundColor: "#f8fafc", border: "1px dashed #e2e8f0" })} />;
+    return <div className="rounded-lg animate-aparecer" style={estiloCelda(indice, { backgroundColor: "#f8fafc", border: "1px dashed #e2e8f0" })} />;
   }
   const claro = t < 0.42;
   return (
-    <div className="rounded-lg flex flex-col items-center justify-center cursor-default animate-fade-in"
+    <div className="rounded-lg flex flex-col items-center justify-center cursor-default animate-aparecer"
       style={estiloCelda(indice, { backgroundColor: cellBg(t) })}
       title={`${MESES[mes - 1]} ${año} · ${costo.toFixed(2)} € · ${kwh?.toFixed(1)} kWh`}>
       <span className="text-[10px] font-bold tabular-nums leading-none" style={{ color: claro ? "#475569" : "#fff" }}>{costo.toFixed(1)}</span>

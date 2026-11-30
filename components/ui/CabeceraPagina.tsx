@@ -27,9 +27,9 @@ export default function CabeceraPagina({ titulo, descripcion, insignias, accione
       <p className="text-slate-500 text-sm mt-1">{descripcion}</p>
     </div>
   );
-  if (centrada) return <div className="animate-slide-up text-center">{texto}</div>;
+  if (centrada) return <div className="text-center">{texto}</div>;
   return (
-    <div className="flex items-start justify-between gap-4 flex-wrap animate-slide-up">
+    <div className="flex items-start justify-between gap-4 flex-wrap">
       {texto}
       {acciones}
     </div>

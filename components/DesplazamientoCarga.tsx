@@ -8,7 +8,7 @@ export default function DesplazamientoCarga({ consumo, tarifa, kwh, onChange }: 
   const ahorra = r.ahorro > 0;
 
   return (
-    <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden animate-slide-up" style={{ animationDelay: "100ms" }}>
+    <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden">
       <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
         <TrendingDown className="w-4 h-4 text-savings-600" />
         <h2 className="section-title text-base">Desplazamiento de carga HP → HC</h2>

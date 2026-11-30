@@ -1,6 +1,6 @@
 "use client";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
-import { COLOR } from "@/components/chart/tema";
+import { COLOR, ANIMACION } from "@/components/chart/tema";
 
 interface Props {
   hcPct: number;
@@ -57,8 +57,7 @@ export default function DonutHCHP({
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie data={data} cx="50%" cy="50%" innerRadius={62} outerRadius={90}
-                dataKey="value" startAngle={90} endAngle={-270} strokeWidth={0}
-                animationDuration={800} animationEasing="ease-out">
+                dataKey="value" startAngle={90} endAngle={-270} strokeWidth={0} {...ANIMACION}>
                 {LADOS.map(l => <Cell key={l.banda} fill={l.color} />)}
               </Pie>
               <Tooltip formatter={(v: number) => [`${v.toFixed(1)}%`]}

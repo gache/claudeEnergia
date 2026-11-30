@@ -2,15 +2,17 @@
 
 import { useState, useEffect, useRef } from "react";
 import { TrendingDown, TrendingUp, Minus } from "lucide-react";
+import { movimientoReducido } from "@/components/chart/tema";
 
 /** Anima un número desde su valor anterior hasta `target`. */
-function useCountUp(target: number, duration = 500): number {
+function useCountUp(target: number, duration = 450): number {
   const [val, setVal] = useState(target);
   const raf = useRef<number>();
   const prev = useRef(target);
   useEffect(() => {
     const from = prev.current;
     if (from === target) return;
+    if (movimientoReducido()) { setVal(target); prev.current = target; return; }
     const start = performance.now();
     const tick = (now: number) => {
       const t = Math.min((now - start) / duration, 1);
@@ -75,16 +77,15 @@ type Props = {
   comparacion?: Comparacion;
   accent?: KpiAccent;
   icon?: React.ElementType;
-  delay?: number;
   decimals?: number;
 };
 
-export default function KpiCard({ label, value, unit, subLabel, comparacion, accent = "brand", icon: Icon, delay = 0, decimals = 3 }: Props) {
+export default function KpiCard({ label, value, unit, subLabel, comparacion, accent = "brand", icon: Icon, decimals = 3 }: Props) {
   const mostrado = useCountUp(value).toFixed(decimals);
   const cfg = ACCENT[accent];
 
   return (
-    <div className="bg-white border border-slate-100 rounded-2xl shadow-card-md p-5 hover:shadow-card-xl hover:-translate-y-1 hover:bg-slate-50/40 transition-all duration-200 group animate-slide-up" style={{ animationDelay: `${delay}ms` }}>
+    <div className="bg-white border border-slate-100 rounded-2xl shadow-card-md p-5 tarjeta-hover group">
       <div className="flex items-start justify-between mb-3">
         <p className={`text-sm font-bold uppercase tracking-widest ${cfg.label}`} style={{ fontFamily: "var(--font-jakarta, sans-serif)" }}>{label}</p>
         {Icon && (

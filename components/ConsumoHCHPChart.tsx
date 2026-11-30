@@ -84,8 +84,8 @@ export default function ConsumoHCHPChart({ data, title = "Consumo HC / HP (kWh)"
             <ReferenceLine x={MESES[highlightMonth - 1]} stroke={COLOR.resaltado} strokeWidth={2} strokeDasharray="5 3"
               label={{ value: "◀", position: "insideTopRight", fontSize: 9, fill: COLOR.resaltado, dy: -2 }} />
           )}
-          {hayPrevio && <Area type="monotone" dataKey="HC_prev" name={`HC ${prevYear}`} stroke={COLOR.previo} fill="none" {...SERIE_PREVIA} />}
-          {hayPrevio && <Area type="monotone" dataKey="HP_prev" name={`HP ${prevYear}`} stroke={COLOR.previoSuave} fill="none" {...SERIE_PREVIA} />}
+          {hayPrevio && <Area type="monotone" dataKey="HC_prev" name={`HC ${prevYear}`} stroke={COLOR.previo} fill="none" {...SERIE_PREVIA} {...ANIMACION} />}
+          {hayPrevio && <Area type="monotone" dataKey="HP_prev" name={`HP ${prevYear}`} stroke={COLOR.previoSuave} fill="none" {...SERIE_PREVIA} {...ANIMACION} />}
           {SERIES.map(s => (
             <Area key={s.clave} type="monotone" dataKey={s.clave} name={s.nombre}
               stroke={s.color} strokeWidth={s.ancho} strokeDasharray={s.discontinua ? "5 3" : undefined} fill={`url(#grad${s.clave})`}

@@ -28,7 +28,7 @@ function Separador() {
 function FranjaTarifas({ año, tarifa, totales }: { año: number; tarifa: Tarifa; totales: { hc: number; hp: number } | null }) {
   const ratio = ratioHPHC(tarifa);
   return (
-    <div className="flex flex-wrap gap-4 p-4 bg-white/70 backdrop-blur-md rounded-2xl border border-slate-100/40 shadow-card hover:shadow-card-md transition-shadow duration-300 items-center animate-slide-up" style={{ animationDelay: "50ms" }}>
+    <div className="flex flex-wrap gap-4 p-4 bg-white/70 backdrop-blur-md rounded-2xl border border-slate-100/40 shadow-card panel-hover items-center">
       <span className="flex items-center gap-2 text-xs text-slate-500 font-medium"><span className="w-2 h-2 rounded-full bg-slate-300" />Tarifas {año}:</span>
       <span className="flex items-center gap-2 text-xs font-semibold text-hc-700 font-mono"><span className="w-2 h-2 rounded-full bg-hc-500" />HC {tarifa.hc.toFixed(3)} €/kWh</span>
       <span className="flex items-center gap-2 text-xs font-semibold text-hp-700 font-mono"><span className="w-2 h-2 rounded-full bg-hp-500" />HP {tarifa.hp.toFixed(3)} €/kWh</span>
@@ -58,7 +58,7 @@ function TarjetaMes({ titulo, d, color }: { titulo: string; d: KPIMensual; color
 
 function AlertaHP({ mesesHP, total }: { mesesHP: number; total: number }) {
   return (
-    <div className="flex items-start gap-3 bg-red-50 border border-red-200 rounded-2xl px-5 py-4 animate-slide-up" style={{ animationDelay: "60ms" }}>
+    <div className="flex items-start gap-3 bg-red-50 border border-red-200 rounded-2xl px-5 py-4">
       <AlertTriangle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
       <div>
         <p className="text-sm font-semibold text-red-800">Predomina tarifa HP — {mesesHP} de {total} meses</p>
@@ -72,7 +72,7 @@ function AlertaHP({ mesesHP, total }: { mesesHP: number; total: number }) {
 
 function SinDatos({ año }: { año: number }) {
   return (
-    <div className="bg-white/70 backdrop-blur-md rounded-2xl border border-slate-100/40 shadow-card hover:shadow-card-md transition-shadow duration-300 p-16 text-center animate-slide-up" style={{ animationDelay: "100ms" }}>
+    <div className="bg-white/70 backdrop-blur-md rounded-2xl border border-slate-100/40 shadow-card panel-hover p-16 text-center">
       <div className="w-16 h-16 rounded-2xl bg-slate-50 flex items-center justify-center mx-auto mb-4">
         <FileX className="w-8 h-8 text-slate-400" />
       </div>
@@ -87,7 +87,7 @@ function SinDatos({ año }: { año: number }) {
 function Graficos({ datos, previos, año }: { datos: KPIMensual[]; previos: KPIMensual[]; año: number }) {
   return (
     <>
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 animate-slide-up" style={{ animationDelay: "100ms" }}>
+      <div className="escalonado grid grid-cols-1 xl:grid-cols-2 gap-5">
         <Suspense fallback={<ChartSkeleton />}>
           <ConsumoHCHPChart data={datos} title={`Consumo HC/HP — ${año}`} prevData={previos} prevYear={año - 1} />
         </Suspense>
@@ -95,15 +95,15 @@ function Graficos({ datos, previos, año }: { datos: KPIMensual[]; previos: KPIM
           <CostoEvolucionChart data={datos} title={`Evolución de costes — ${año} (€)`} prevData={previos} prevYear={año - 1} />
         </Suspense>
       </div>
-      <div className="animate-slide-up" style={{ animationDelay: "150ms" }}>
+      <div className="">
         <HeatmapCosto />
       </div>
-      <div className="animate-slide-up" style={{ animationDelay: "200ms" }}>
+      <div className="">
         <Suspense fallback={<ChartSkeleton />}>
           <EficienciaHCChart data={datos} prevData={previos} year={año} />
         </Suspense>
       </div>
-      <div className="animate-slide-up" style={{ animationDelay: "250ms" }}>
+      <div className="">
         <Suspense fallback={<TableSkeleton rows={5} />}>
           <TablaConsumo data={datos} />
         </Suspense>
@@ -123,7 +123,7 @@ export default function HistorialPage() {
   const extremos = extremosPorCoste(datos);
 
   return (
-    <div className="space-y-7 animate-fade-in">
+    <div className="escalonado space-y-7">
       <CabeceraPagina titulo="Historial de consumo"
         descripcion={hayDatos
           ? `${año} · ${totalKwh.toFixed(3)} kWh consumidos · ${totalCosto.toFixed(3)} € facturado`
@@ -151,7 +151,7 @@ export default function HistorialPage() {
       {mesesHP > datos.length / 2 && <AlertaHP mesesHP={mesesHP} total={datos.length} />}
 
       {datos.length > 1 && extremos && (
-        <div className="grid grid-cols-2 gap-4 animate-slide-up" style={{ animationDelay: "75ms" }}>
+        <div className="escalonado grid grid-cols-2 gap-4">
           <TarjetaMes titulo="Mejor mes" d={extremos.mejor} color="text-emerald-600" />
           <TarjetaMes titulo="Peor mes" d={extremos.peor} color="text-hp-600" />
         </div>

@@ -48,7 +48,7 @@ export default function SimuladorTarifas({ consumo, actual, textoHC, textoHP, on
   const e = ESTILO[t];
 
   return (
-    <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden animate-slide-up" style={{ animationDelay: "120ms" }}>
+    <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden">
       <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
         <ArrowRight className="w-4 h-4 text-violet-500" />
         <h2 className="section-title text-base">Simulador de tarifas alternativas</h2>

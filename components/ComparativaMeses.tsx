@@ -46,15 +46,14 @@ function MetricRow({ label, curr, prev, color }: { label: string; curr: number; 
   );
 }
 
-function TarjetaMes({ d, prev, año, seleccionado, idx }: {
-  d: KPIMensual; prev?: KPIMensual; año: number; seleccionado: boolean; idx: number;
+function TarjetaMes({ d, prev, año, seleccionado }: {
+  d: KPIMensual; prev?: KPIMensual; año: number; seleccionado: boolean;
 }) {
   return (
     <div
-      className={`bg-white rounded-2xl border p-5 hover:shadow-md transition-all duration-300 animate-slide-up ${
+      className={`bg-white rounded-2xl border p-5 tarjeta-hover ${
         seleccionado ? "border-indigo-300 shadow-md shadow-indigo-50" : "border-slate-100"
       }`}
-      style={{ animationDelay: `${425 + idx * 25}ms` }}
     >
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
@@ -103,14 +102,14 @@ export default function ComparativaMeses({ meses, anteriores, año, mesSeleccion
   const anteriorPorMes = porMes(anteriores);
 
   return (
-    <div className="animate-slide-up" style={{ animationDelay: "400ms" }}>
+    <div className="">
       <h2 className="text-xl font-black text-slate-900 tracking-tight mb-4" style={JAKARTA}>
         {meses.length === 1 ? "Mes seleccionado" : `Últimos ${meses.length} meses`} — {año} vs {año - 1}
       </h2>
       <div className={`grid gap-4 ${COLUMNAS[Math.min(meses.length, 3) - 1]}`}>
-        {meses.map((d, idx) => (
+        {meses.map(d => (
           <TarjetaMes key={d.mes} d={d} prev={anteriorPorMes.get(d.mes)} año={año}
-            seleccionado={d.mes === mesSeleccionado} idx={idx} />
+            seleccionado={d.mes === mesSeleccionado} />
         ))}
       </div>
     </div>

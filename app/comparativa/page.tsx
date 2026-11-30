@@ -27,7 +27,7 @@ function TarjetaDato({ label, value, subLabel, tono, icono: Icono }: {
   label: string; value: string | null; subLabel?: string; tono: TonoDato; icono?: React.ElementType;
 }) {
   return (
-    <div className="rounded-2xl p-5 border border-slate-100 bg-white shadow-card-md hover:shadow-card-lg transition-shadow duration-300">
+    <div className="rounded-2xl p-5 border border-slate-100 bg-white shadow-card-md panel-hover">
       <div className="flex items-center gap-1.5 mb-2">
         {Icono && <Icono className={`w-3.5 h-3.5 ${COLOR_ICONO[tono]}`} />}
         <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-400">{label}</p>
@@ -57,7 +57,7 @@ function Resumen({ r, year1, year2 }: { r: ResumenComparativa | null; year1: num
   const mesDestacado = (clave: "mejorMes" | "peorMes") =>
     r ? { value: MESES[r[clave].mes - 1], subLabel: `${formatearVariacion(r[clave].v)} vs ${year1}` } : { value: null, subLabel: "Sin datos" };
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 animate-slide-up" style={{ animationDelay: "50ms" }}>
+    <div className="escalonado grid grid-cols-2 sm:grid-cols-4 gap-4">
       <TarjetaDato label="Var. media consumo" value={r && formatearVariacion(r.varTotal)}
         subLabel={`${year2} vs ${year1} · ${r?.meses ?? 0}m`} tono={tonoDe(r?.varTotal)} />
       <TarjetaDato label="Var. media coste" value={r && formatearVariacion(r.varCosto)}
@@ -146,12 +146,12 @@ export default function ComparativaPage() {
   const { filas, resumen } = useMemo(() => compararAños(k1, k2), [k1, k2]);
 
   return (
-    <div className="space-y-7 animate-fade-in">
+    <div className="escalonado space-y-7">
       <CabeceraPagina titulo="Comparativa interanual"
         descripcion={`Consumo y costes comparados · ${year1} vs ${year2}`}
         insignias={<Insignia tono="brand">Análisis interanual</Insignia>}
         acciones={
-          <div className="flex items-center gap-3 bg-white/70 backdrop-blur-md border border-slate-200/60 rounded-2xl px-4 py-3 shadow-card hover:shadow-card-md transition-shadow duration-300 flex-wrap">
+          <div className="flex items-center gap-3 bg-white/70 backdrop-blur-md border border-slate-200/60 rounded-2xl px-4 py-3 shadow-card panel-hover flex-wrap">
             <SelectorAño etiqueta="Base" valor={year1} excluir={year2} onChange={setYear1} />
             <ArrowRight className="w-4 h-4 text-slate-400 flex-shrink-0" />
             <SelectorAño etiqueta="Comp." valor={year2} excluir={year1} onChange={setYear2} />
@@ -161,13 +161,13 @@ export default function ComparativaPage() {
       <Resumen r={resumen} year1={year1} year2={year2} />
 
       {resumen && (
-        <div className="animate-slide-up" style={{ animationDelay: "75ms" }}>
+        <div className="">
           <TarjetaAhorro icono={Award} titulo={`Ahorro total acumulado — ${year2} vs ${year1}`}
             valor={resumen.ahorro} decimales={2} unidad="€" nota={`${meses(resumen.meses)} comparados`} />
         </div>
       )}
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 animate-slide-up" style={{ animationDelay: "100ms" }}>
+      <div className="escalonado grid grid-cols-1 xl:grid-cols-2 gap-5">
         {(["consumo", "costo"] as const).map(modo => (
           <Suspense key={modo} fallback={<ChartSkeleton />}>
             <ComparativaChart data={filas} mode={modo} year1={year1} year2={year2}
@@ -176,14 +176,14 @@ export default function ComparativaPage() {
         ))}
       </div>
 
-      <div className="animate-slide-up" style={{ animationDelay: "125ms" }}>
+      <div className="">
         <Suspense fallback={<ChartSkeleton />}>
           <ComparativaHCHPChart data={filas} year1={year1} year2={year2} />
         </Suspense>
       </div>
 
       <Suspense fallback={<TableSkeleton rows={5} />}>
-        <div className="animate-slide-up" style={{ animationDelay: "150ms" }}>
+        <div className="">
           <TablaComparativa filas={filas} r={resumen} year1={year1} year2={year2} />
         </div>
       </Suspense>

@@ -20,7 +20,7 @@ const etiqueta = "text-[10px] font-bold uppercase tracking-widest text-slate-400
 
 export default function RegistroPreview({ kpi }: { kpi: KPIMensual }) {
   return (
-    <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden animate-slide-up" style={{ animationDelay: "100ms" }}>
+    <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden">
       <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
         <div className="w-6 h-6 rounded-lg bg-brand-50 flex items-center justify-center">
           <Calculator className="w-3.5 h-3.5 text-brand-600" />

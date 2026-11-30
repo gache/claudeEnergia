@@ -28,7 +28,7 @@ export default function AhorroAcumulado({ kwh, eur, añoAnterior, nombreMes }: {
   kwh: number; eur: number; añoAnterior: number; nombreMes: string;
 }) {
   return (
-    <div className="animate-slide-up" style={{ animationDelay: "325ms" }}>
+    <div className="">
       <h2 className="text-xl font-black text-slate-900 tracking-tight mb-4" style={JAKARTA}>
         Ahorro acumulado — Ene–{nombreMes}
       </h2>

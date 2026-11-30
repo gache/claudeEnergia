@@ -67,7 +67,7 @@ export default function CostoEvolucionChart({ data, title = "Evolución del cost
             <ReferenceLine x={MESES[highlightMonth - 1]} stroke={COLOR.resaltado} strokeWidth={2} strokeDasharray="5 3" />
           )}
           <Legend {...LEYENDA} />
-          {hayPrevio && <Line type="monotone" dataKey="Total_prev" name={`Total ${prevYear}`} stroke={COLOR.previoSuave} {...SERIE_PREVIA} />}
+          {hayPrevio && <Line type="monotone" dataKey="Total_prev" name={`Total ${prevYear}`} stroke={COLOR.previoSuave} {...SERIE_PREVIA} {...ANIMACION} />}
           {SERIES.map(s => (
             <Line key={s.clave} type="monotone" dataKey={s.clave} stroke={s.color} strokeWidth={s.ancho}
               strokeDasharray={s.discontinua ? "6 3" : undefined}

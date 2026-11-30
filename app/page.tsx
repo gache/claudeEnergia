@@ -55,7 +55,7 @@ function AlertaConsumo({ actual, previo, etiqueta, añoAnterior }: {
     .map(([nombre, a, p]) => [nombre, variacionPct(a, p)] as const)
     .filter(([, v]) => v !== undefined && v > UMBRAL_ALERTA);
   return (
-    <div className="flex items-start gap-2.5 px-3 py-2.5 bg-amber-50 border border-amber-200 rounded-xl animate-slide-up">
+    <div className="flex items-start gap-2.5 px-3 py-2.5 bg-amber-50 border border-amber-200 rounded-xl">
       <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
       <p className="text-sm font-semibold text-amber-800">
         <span className="font-bold">{etiqueta}:</span> consumo +{total}% vs {añoAnterior}
@@ -66,15 +66,15 @@ function AlertaConsumo({ actual, previo, etiqueta, añoAnterior }: {
 }
 
 function Reparto({ d }: { d: KPIMensual }) {
-  const tarjeta = "bg-white rounded-2xl shadow-card-md border border-slate-100/40 p-6 animate-slide-up hover:shadow-card-lg hover:-translate-y-0.5 transition-all duration-300";
+  const tarjeta = "bg-white rounded-2xl shadow-card-md border border-slate-100/40 p-6 panel-hover";
   const titulo = "text-xl font-black text-slate-900 mb-5 tracking-tight";
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-      <div className={tarjeta} style={{ animationDelay: "100ms" }}>
+    <div className="escalonado grid grid-cols-1 xl:grid-cols-2 gap-5">
+      <div className={tarjeta}>
         <h2 className={titulo} style={JAKARTA}>Participación del consumo</h2>
         <DonutHCHP hcPct={d.pctHC} hpPct={d.pctHP} hcKwh={d.hc} hpKwh={d.hp} total={d.total} />
       </div>
-      <div className={tarjeta} style={{ animationDelay: "200ms" }}>
+      <div className={tarjeta}>
         <h2 className={titulo} style={JAKARTA}>Desglose del costo</h2>
         <DonutHCHP
           hcPct={pctDe(d.costoHC, d.costoTotal)} hpPct={pctDe(d.costoHP, d.costoTotal)}
@@ -89,17 +89,17 @@ function Reparto({ d }: { d: KPIMensual }) {
 function TarjetasKpi({ d, p }: { d: KPIMensual; p: KPIMensual | null }) {
   const dif = Math.abs(d.difHCHP);
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-4">
+    <div className="escalonado grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-4">
       <KpiCard label="Consumo HC" value={d.hc} unit="kWh" subLabel={`${d.costoHC.toFixed(3)} €`}
-        comparacion={comparar(d.hc, p?.hc, "kWh")} accent="hc" icon={Zap} delay={0} />
+        comparacion={comparar(d.hc, p?.hc, "kWh")} accent="hc" icon={Zap} />
       <KpiCard label="Consumo HP" value={d.hp} unit="kWh" subLabel={`${d.costoHP.toFixed(3)} €`}
-        comparacion={comparar(d.hp, p?.hp, "kWh")} accent="hp" icon={Zap} delay={75} />
+        comparacion={comparar(d.hp, p?.hp, "kWh")} accent="hp" icon={Zap} />
       <KpiCard label="Consumo Total" value={d.total} unit="kWh" subLabel={`${d.costoTotal.toFixed(3)} €`}
-        comparacion={comparar(d.total, p?.total, "kWh")} accent="indigo" icon={BarChart3} delay={150} />
+        comparacion={comparar(d.total, p?.total, "kWh")} accent="indigo" icon={BarChart3} />
       <KpiCard label="Diferencia" value={dif} unit="kWh" subLabel={d.ventajaHC ? "Ventaja HC" : "Domina HP"}
-        comparacion={comparar(dif, p ? Math.abs(p.difHCHP) : undefined, "kWh")} accent="violet" icon={ArrowLeftRight} delay={225} />
+        comparacion={comparar(dif, p ? Math.abs(p.difHCHP) : undefined, "kWh")} accent="violet" icon={ArrowLeftRight} />
       <KpiCard label="Costo Total" value={d.costoTotal} unit="€" subLabel={`${d.total.toFixed(3)} kWh`}
-        comparacion={comparar(d.costoTotal, p?.costoTotal, "€")} accent="emerald" icon={Wallet} delay={300} />
+        comparacion={comparar(d.costoTotal, p?.costoTotal, "€")} accent="emerald" icon={Wallet} />
     </div>
   );
 }
@@ -139,7 +139,7 @@ export default function DashboardPage() {
 
   if (!r) {
     return (
-      <div className="space-y-7 animate-fade-in">
+      <div className="escalonado space-y-7">
         {header}
         <SinDatos nombreMes={nombreMes} año={año} />
       </div>
@@ -149,13 +149,13 @@ export default function DashboardPage() {
   const proyeccion = proyectarAño(r.hastaMes, kpisAnterior, mes);
 
   return (
-    <div className="space-y-7 animate-fade-in">
+    <div className="escalonado space-y-7">
       {header}
       <TarjetasKpi d={r.actual} p={r.previo} />
       <AlertaConsumo actual={r.actual} previo={r.previo} etiqueta={`${nombreMes} ${año}`} añoAnterior={año - 1} />
       <Reparto d={r.actual} />
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 animate-slide-up" style={{ animationDelay: "350ms" }}>
+      <div className="escalonado grid grid-cols-1 xl:grid-cols-2 gap-5">
         <ConsumoHCHPChart data={kpisAño} highlightMonth={mes} title={`Consumo HC/HP mensual ${año}`} />
         <CostoEvolucionChart data={kpisAño} highlightMonth={mes} title={`Evolución de costes — ${año} (€)`} />
       </div>

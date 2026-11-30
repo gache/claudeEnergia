@@ -64,14 +64,14 @@ export default function CalculadoraPage() {
   const costoActual = costo(consumo, currentTarifa);
 
   return (
-    <div className="space-y-7 max-w-3xl mx-auto animate-fade-in">
+    <div className="escalonado space-y-7 max-w-3xl mx-auto">
 
       <CabeceraPagina centrada titulo="Calculadora de consumo"
         descripcion="Simula tarifas alternativas y descubre el ahorro al desplazar carga HP → HC"
         insignias={<><Insignia tono="brand">Simulador</Insignia><Insignia>Análisis what-if</Insignia></>} />
 
       {/* ── Input card ── */}
-      <div className="bg-white/70 backdrop-blur-md rounded-2xl shadow-card-md border border-slate-100/40 overflow-hidden animate-slide-up" style={{ animationDelay: "50ms" }}>
+      <div className="bg-white/70 backdrop-blur-md rounded-2xl shadow-card-md border border-slate-100/40 overflow-hidden">
         <div className="h-1 bg-gradient-to-r from-hc-500 via-brand-500 to-hp-500 opacity-80" />
         <div className="p-6 space-y-5">
 
@@ -98,7 +98,7 @@ export default function CalculadoraPage() {
       {hasValues && (
         <>
           {/* ── Coste actual ── */}
-          <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden animate-slide-up" style={{ animationDelay: "80ms" }}>
+          <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
               <Zap className="w-4 h-4 text-brand-500" />
               <h2 className="section-title text-base">Coste actual</h2>
@@ -133,7 +133,7 @@ export default function CalculadoraPage() {
 
 
       {!hasValues && (
-        <div className="bg-white/70 rounded-2xl border border-slate-100/40 shadow-card p-12 text-center animate-slide-up" style={{ animationDelay: "80ms" }}>
+        <div className="bg-white/70 rounded-2xl border border-slate-100/40 shadow-card p-12 text-center">
           <Calculator className="w-10 h-10 text-slate-200 mx-auto mb-3" />
           <p className="text-slate-500 font-medium">Introduce valores de consumo para ver el análisis</p>
           {existing && (

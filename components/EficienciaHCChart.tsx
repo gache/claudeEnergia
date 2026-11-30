@@ -5,7 +5,7 @@ import { KPIMensual, MESES, porMes } from "@/lib/data";
 import ChartCard from "@/components/chart/ChartCard";
 import Leyenda from "@/components/chart/Leyenda";
 import { TooltipCaja, FilaTooltip, SeccionTooltip, valorSerie, type PropsTooltip } from "@/components/chart/Tooltip";
-import { COLOR, REJILLA, EJE_X, EJE_Y, SERIE_PREVIA, CURSOR_LINEA } from "@/components/chart/tema";
+import { COLOR, REJILLA, EJE_X, EJE_Y, SERIE_PREVIA, CURSOR_LINEA, ANIMACION } from "@/components/chart/tema";
 
 interface Props {
   data: KPIMensual[];
@@ -86,10 +86,10 @@ export default function EficienciaHCChart({ data, prevData, year }: Props) {
           <Tooltip content={<Detalle year={year} />} cursor={CURSOR_LINEA} />
           <ReferenceLine y={50} stroke={COLOR.previo} strokeDasharray="4 4"
             label={{ value: "50%", position: "insideTopRight", fontSize: 10, fill: COLOR.previo }} />
-          {hayPrevio && BANDAS.map(b => <Line key={`${b.clave}Prev`} dataKey={`${b.clave}Prev`} stroke={b.suave} {...SERIE_PREVIA} strokeDasharray="5 5" />)}
+          {hayPrevio && BANDAS.map(b => <Line key={`${b.clave}Prev`} dataKey={`${b.clave}Prev`} stroke={b.suave} {...SERIE_PREVIA} strokeDasharray="5 5" {...ANIMACION} />)}
           {BANDAS.map(b => (
             <Line key={b.clave} dataKey={b.clave} stroke={b.color} strokeWidth={2.5}
-              dot={{ r: 4, fill: b.color, strokeWidth: 0 }} activeDot={{ r: 6 }} connectNulls />
+              dot={{ r: 4, fill: b.color, strokeWidth: 0 }} activeDot={{ r: 6 }} connectNulls {...ANIMACION} />
           ))}
         </LineChart>
       </ResponsiveContainer>
