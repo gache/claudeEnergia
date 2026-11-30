@@ -1,146 +1,21 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState, useEffect, useRef } from "react";
-import { Zap, TrendingDown, TrendingUp, Minus, BarChart3, PenLine, Wallet, ArrowLeftRight, AlertTriangle, Leaf, DollarSign } from "lucide-react";
+import { useState } from "react";
+import { Zap, TrendingUp, BarChart3, PenLine, Wallet, ArrowLeftRight, AlertTriangle, Leaf, DollarSign } from "lucide-react";
 import { useEnergy } from "@/lib/EnergyContext";
 import { MESES, acumularKPIs } from "@/lib/data";
 import { variacionPct, proyectarAño } from "@/lib/proyeccion";
 import ComparativaMeses from "@/components/ComparativaMeses";
+import KpiCard, { type Comparacion } from "@/components/KpiCard";
 
 const ConsumoHCHPChart = dynamic(() => import("@/components/ConsumoHCHPChart"), { ssr: false });
 const CostoEvolucionChart = dynamic(() => import("@/components/CostoEvolucionChart"), { ssr: false });
 const DonutHCHP = dynamic(() => import("@/components/DonutHCHP"), { ssr: false });
 
-/* ── useCountUp ──────────────────────────────────────────────────── */
-function useCountUp(target: number, duration = 500): number {
-  const [val, setVal] = useState(target);
-  const raf = useRef<number>();
-  const prev = useRef(target);
-  useEffect(() => {
-    const from = prev.current;
-    if (from === target) return;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const t = Math.min((now - start) / duration, 1);
-      const ease = 1 - Math.pow(1 - t, 3);
-      setVal(from + (target - from) * ease);
-      if (t < 1) raf.current = requestAnimationFrame(tick);
-      else { setVal(target); prev.current = target; }
-    };
-    raf.current = requestAnimationFrame(tick);
-    prev.current = target;
-    return () => { if (raf.current) cancelAnimationFrame(raf.current); };
-  }, [target, duration]);
-  return val;
-}
-
-/* ── KPI Card ─────────────────────────────────────────────────────── */
-type KpiAccent = "brand" | "hc" | "hp" | "violet" | "indigo" | "emerald";
-
-const accentConfig: Record<KpiAccent, {
-  border: string; bg: string; valueColor: string; labelColor: string; iconBg: string; iconColor: string;
-}> = {
-  brand:   { border: "border border-slate-100", bg: "bg-white", valueColor: "text-brand-700",   labelColor: "text-slate-500",   iconBg: "bg-brand-50",    iconColor: "text-brand-600"   },
-  hc:      { border: "border border-slate-100", bg: "bg-white", valueColor: "text-hc-700",      labelColor: "text-hc-600",      iconBg: "bg-hc-100",      iconColor: "text-hc-600"      },
-  hp:      { border: "border border-slate-100", bg: "bg-white", valueColor: "text-hp-700",      labelColor: "text-hp-600",      iconBg: "bg-hp-100",      iconColor: "text-hp-600"      },
-  violet:  { border: "border border-slate-100", bg: "bg-white", valueColor: "text-violet-700",  labelColor: "text-violet-600",  iconBg: "bg-violet-100",  iconColor: "text-violet-600"  },
-  indigo:  { border: "border border-slate-100", bg: "bg-white", valueColor: "text-indigo-700",  labelColor: "text-indigo-600",  iconBg: "bg-indigo-100",  iconColor: "text-indigo-600"  },
-  emerald: { border: "border border-slate-100", bg: "bg-white", valueColor: "text-emerald-700", labelColor: "text-emerald-600", iconBg: "bg-emerald-100", iconColor: "text-emerald-600" },
-};
-
-function KpiCard({
-  label, value, unit, subLabel, trend, trendColor, accent = "brand", icon: Icon, delay = 0,
-  prevMargin, marginUnit, decimals: dec = 3,
-}: {
-  label: string; value: number; unit?: string; subLabel?: string;
-  trend?: number; trendColor?: "green" | "red";
-  accent?: KpiAccent;
-  icon?: React.ElementType;
-  delay?: number;
-  prevMargin?: number;
-  marginUnit?: string;
-  decimals?: number;
-}) {
-  const displayValue = useCountUp(value).toFixed(dec);
-  const cfg = accentConfig[accent];
-  const up   = (trend ?? 0) > 0;
-  const down = (trend ?? 0) < 0;
-  const exceeded = prevMargin !== undefined && prevMargin < 0;
-
-  const resolvedColor = trendColor === "green"
-    ? "text-savings-600"
-    : trendColor === "red"
-      ? "text-red-500"
-      : down ? "text-savings-600" : up ? "text-red-500" : "text-slate-400";
-
-  const valueCl = cfg.valueColor;
-
-  const marginCl = exceeded
-    ? `${cfg.valueColor} font-bold`
-    : prevMargin !== undefined && prevMargin > 0
-      ? "text-savings-600 font-bold"
-      : "text-slate-400 font-semibold";
-
-  const delayStyle = { animationDelay: `${delay}ms` } as React.CSSProperties;
-
-  return (
-    <div className={`${cfg.bg} ${cfg.border} rounded-2xl shadow-card-md p-5 hover:shadow-card-xl hover:-translate-y-1 hover:bg-slate-50/40 transition-all duration-200 group animate-slide-up`} style={delayStyle}>
-      <div className="flex items-start justify-between mb-3">
-        <p className={`text-sm font-bold uppercase tracking-widest ${cfg.labelColor}`} style={{ fontFamily: "var(--font-jakarta, sans-serif)" }}>{label}</p>
-        {Icon && (
-          <div className={`w-8 h-8 rounded-lg ${cfg.iconBg} flex items-center justify-center flex-shrink-0 transition-all duration-300`}>
-            <Icon className={`w-4 h-4 ${cfg.iconColor}`} />
-          </div>
-        )}
-      </div>
-
-      <p className={`text-[28px] font-bold tracking-tight leading-none tabular-nums transition-colors duration-300 ${valueCl}`}>
-        {displayValue}
-        {unit && <span className="text-sm font-normal text-slate-500 ml-1.5">{unit}</span>}
-      </p>
-
-      {subLabel && (
-        <p className="text-xs text-slate-600 mt-1 group-hover:text-slate-700 transition-colors">{subLabel}</p>
-      )}
-
-      {trend !== undefined && (
-        <div className="flex items-center gap-1.5 mt-3 pt-3 border-t border-slate-50 flex-wrap">
-          {prevMargin !== undefined ? (
-            <span className={`flex items-center gap-1 text-xs font-mono font-semibold ${marginCl}`}>
-              {down
-                ? <TrendingDown className="w-3.5 h-3.5" />
-                : up
-                  ? <TrendingUp className="w-3.5 h-3.5" />
-                  : <Minus className="w-3.5 h-3.5" />}
-              {exceeded
-                ? `+${Math.abs(prevMargin).toFixed(3)} ${marginUnit ?? ""}`
-                : `${prevMargin.toFixed(3)} ${marginUnit ?? ""}`}
-            </span>
-          ) : (
-            <span className={`flex items-center gap-1 text-xs font-semibold ${resolvedColor}`}>
-              {down
-                ? <TrendingDown className="w-3.5 h-3.5" />
-                : up
-                  ? <TrendingUp className="w-3.5 h-3.5" />
-                  : <Minus className="w-3.5 h-3.5" />}
-            </span>
-          )}
-          <span className={`px-1.5 py-0.5 rounded-md text-xs font-bold ${
-            down
-              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-              : up
-                ? `${cfg.iconBg} ${cfg.iconColor} ${cfg.border}`
-                : "bg-slate-50 text-slate-500 border border-slate-200"
-          }`}>
-            {down ? "" : up ? "+" : ""}{Math.abs(trend)}%
-          </span>
-        </div>
-      )}
-
-    </div>
-  );
-}
+/** Solo hay comparación si existe variación (base distinta de cero) y dato del año anterior. */
+const comparar = (pct: number | undefined, margen: number | undefined, unidad: string): Comparacion | undefined =>
+  pct !== undefined && margen !== undefined ? { pct, margen, unidad } : undefined;
 
 /* ── Dashboard Page ──────────────────────────────────────────────── */
 export default function DashboardPage() {
@@ -355,9 +230,7 @@ export default function DashboardPage() {
           value={display.hc}
           unit="kWh"
           subLabel={`${display.costoHC.toFixed(3)} €`}
-          trend={varTotalHC}
-          prevMargin={displayPrev ? displayPrev.hc - display.hc : undefined}
-          marginUnit="kWh"
+          comparacion={comparar(varTotalHC, displayPrev ? displayPrev.hc - display.hc : undefined, "kWh")}
           accent="hc"
           icon={Zap}
           delay={0}
@@ -367,9 +240,7 @@ export default function DashboardPage() {
           value={display.hp}
           unit="kWh"
           subLabel={`${display.costoHP.toFixed(3)} €`}
-          trend={varTotalHP}
-          prevMargin={displayPrev ? displayPrev.hp - display.hp : undefined}
-          marginUnit="kWh"
+          comparacion={comparar(varTotalHP, displayPrev ? displayPrev.hp - display.hp : undefined, "kWh")}
           accent="hp"
           icon={Zap}
           delay={75}
@@ -379,9 +250,7 @@ export default function DashboardPage() {
           value={display.total}
           unit="kWh"
           subLabel={`${display.costoTotal.toFixed(3)} €`}
-          trend={varTotal}
-          prevMargin={displayPrev ? displayPrev.total - display.total : undefined}
-          marginUnit="kWh"
+          comparacion={comparar(varTotal, displayPrev ? displayPrev.total - display.total : undefined, "kWh")}
           accent="indigo"
           icon={BarChart3}
           delay={150}
@@ -391,10 +260,7 @@ export default function DashboardPage() {
           value={difActual}
           unit="kWh"
           subLabel={display.ventajaHC ? "Ventaja HC" : "Domina HP"}
-          trend={varDif}
-          prevMargin={displayPrev ? difAnterior - difActual : undefined}
-          marginUnit="kWh"
-          trendColor={display.ventajaHC ? "green" : "red"}
+          comparacion={comparar(varDif, displayPrev ? difAnterior - difActual : undefined, "kWh")}
           accent="violet"
           icon={ArrowLeftRight}
           delay={225}
@@ -404,9 +270,7 @@ export default function DashboardPage() {
           value={display.costoTotal}
           unit="€"
           subLabel={`${display.total.toFixed(3)} kWh`}
-          trend={varCosto}
-          prevMargin={displayPrev ? displayPrev.costoTotal - display.costoTotal : undefined}
-          marginUnit="€"
+          comparacion={comparar(varCosto, displayPrev ? displayPrev.costoTotal - display.costoTotal : undefined, "€")}
           accent="emerald"
           icon={Wallet}
           delay={300}

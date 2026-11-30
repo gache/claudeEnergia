@@ -127,10 +127,29 @@ describe('DashboardPage', () => {
       expect(screen.getAllByText('+25%').length).toBeGreaterThan(0)
     })
 
+    it('KPI cards show how much more was consumed than last year', () => {
+      render(<DashboardPage />)
+      // HC 150 vs 0 → sin base, no se muestra diferencia; HP 250 vs 200; total 400 vs 200
+      expect(screen.queryByText('+150.000 kWh')).not.toBeInTheDocument()
+      expect(screen.getByText('+50.000 kWh')).toBeInTheDocument()
+      expect(screen.getByText('+200.000 kWh')).toBeInTheDocument()
+    })
+
     it('does not print "Infinity" when the previous value was zero', () => {
       render(<DashboardPage />)
       expect(screen.queryByText(/Infinity/)).not.toBeInTheDocument()
     })
+  })
+
+  it('KPI cards show the saving and an unsigned % when consumption dropped', () => {
+    const prevJan = calcularKPI({ mes: 1, año: 2025, hc: 300, hp: 500 })
+    mockKpiFor.mockImplementation((mes, año) => (año === 2026 ? kpiJan : año === 2025 ? prevJan : null))
+    mockGetByYear.mockImplementation(año => (año === 2026 ? [kpiJan] : año === 2025 ? [prevJan] : []))
+    render(<DashboardPage />)
+    // HC 150 vs 300 → 150 menos, −50 %; total 400 vs 800 → 400 menos, −50 %
+    expect(screen.getByText('150.000 kWh')).toBeInTheDocument()
+    expect(screen.getAllByText('400.000 kWh').length).toBeGreaterThan(1)
+    expect(screen.getAllByText('50%').length).toBeGreaterThan(0)
   })
 
   it('does not show year-end estimate when there is no data', () => {
