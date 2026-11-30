@@ -135,6 +135,14 @@ describe('DashboardPage', () => {
       expect(screen.getByText('+200.000 kWh')).toBeInTheDocument()
     })
 
+    it('warns when consumption grew more than 15 % against last year', () => {
+      render(<DashboardPage />)
+      // total 400 vs 200 → +100 %; HP 250 vs 200 → +25 %; HC sin base
+      expect(screen.getByText(/consumo \+100% vs 2025/)).toBeInTheDocument()
+      expect(screen.getByText('· HP +25%')).toBeInTheDocument()
+      expect(screen.queryByText(/· HC/)).not.toBeInTheDocument()
+    })
+
     it('does not print "Infinity" when the previous value was zero', () => {
       render(<DashboardPage />)
       expect(screen.queryByText(/Infinity/)).not.toBeInTheDocument()
@@ -150,6 +158,26 @@ describe('DashboardPage', () => {
     expect(screen.getByText('150.000 kWh')).toBeInTheDocument()
     expect(screen.getAllByText('400.000 kWh').length).toBeGreaterThan(1)
     expect(screen.getAllByText('50%').length).toBeGreaterThan(0)
+  })
+
+  it("shows the accumulated saving against last year", () => {
+    const prevJan = calcularKPI({ mes: 1, año: 2025, hc: 300, hp: 500 })
+    mockKpiFor.mockImplementation((mes, año) => (año === 2026 ? kpiJan : año === 2025 ? prevJan : null))
+    mockGetByYear.mockImplementation(año => (año === 2026 ? [kpiJan] : año === 2025 ? [prevJan] : []))
+    render(<DashboardPage />)
+    expect(screen.getByRole("heading", { name: /ahorro acumulado/i })).toBeInTheDocument()
+    expect(screen.getByText("400 kWh")).toBeInTheDocument()
+    expect(screen.getByText("menos consumo")).toBeInTheDocument()
+    expect(screen.getByText("gastado menos")).toBeInTheDocument()
+  })
+
+  it("marks the active view mode as pressed", () => {
+    mockKpiFor.mockReturnValue(kpiJan)
+    mockGetByYear.mockReturnValue([kpiJan])
+    render(<DashboardPage />)
+    fireEvent.click(screen.getByRole("button", { name: "Acumulado" }))
+    expect(screen.getByRole("button", { name: "Acumulado" })).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByRole("button", { name: "Mes" })).toHaveAttribute("aria-pressed", "false")
   })
 
   it('does not show year-end estimate when there is no data', () => {

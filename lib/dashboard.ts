@@ -1,0 +1,40 @@
+import { KPIMensual, acumularKPIs } from "./data";
+
+export type Modo = "mes" | "acum";
+
+export type ResumenPeriodo = {
+  /** Periodo mostrado: el mes, o enero..mes sumado (conserva mes/año/tarifas del mes seleccionado). */
+  actual: KPIMensual;
+  /** Mismo periodo del año anterior, o null si no hay datos. */
+  previo: KPIMensual | null;
+  /** Enero..mes frente al año anterior, sea cual sea el modo. Positivo = ahorro. */
+  ahorro: { kwh: number; eur: number } | null;
+  /** Meses de enero al seleccionado con datos en el año en curso. */
+  hastaMes: KPIMensual[];
+};
+
+/** Qué enseña el dashboard para un mes y un modo. null si el mes no tiene datos. */
+export function resumenPeriodo({ modo, mes, año, anterior }: {
+  modo: Modo; mes: number; año: KPIMensual[]; anterior: KPIMensual[];
+}): ResumenPeriodo | null {
+  const delMes = año.find(k => k.mes === mes);
+  if (!delMes) return null;
+
+  const hastaMes = año.filter(k => k.mes <= mes);
+  const previoHastaMes = anterior.filter(k => k.mes <= mes);
+  const hayPrevio = previoHastaMes.length > 0;
+
+  const sumado = (ks: KPIMensual[]): KPIMensual => ({ ...delMes, ...acumularKPIs(ks) });
+  const actual = modo === "mes" ? delMes : sumado(hastaMes);
+  const previo = modo === "mes"
+    ? anterior.find(k => k.mes === mes) ?? null
+    : hayPrevio ? sumado(previoHastaMes) : null;
+
+  const acumActual = acumularKPIs(hastaMes);
+  const acumPrevio = acumularKPIs(previoHastaMes);
+  const ahorro = hayPrevio
+    ? { kwh: acumPrevio.total - acumActual.total, eur: acumPrevio.costoTotal - acumActual.costoTotal }
+    : null;
+
+  return { actual, previo, ahorro, hastaMes };
+}
