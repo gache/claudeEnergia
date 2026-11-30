@@ -12,6 +12,7 @@ import TableSkeleton from "@/components/TableSkeleton";
 import HeatmapCosto from "@/components/HeatmapCosto";
 import Chips, { opcionesAño } from "@/components/ui/Chips";
 import { meses } from "@/components/ui/Tabla";
+import CabeceraPagina, { Insignia } from "@/components/ui/CabeceraPagina";
 
 const TablaConsumo = dynamic(() => import("@/components/TablaConsumo"), { ssr: false });
 const ConsumoHCHPChart = dynamic(() => import("@/components/ConsumoHCHPChart"), { ssr: false, loading: () => <ChartSkeleton /> });
@@ -123,32 +124,27 @@ export default function HistorialPage() {
 
   return (
     <div className="space-y-7 animate-fade-in">
-      <div className="flex items-start justify-between gap-4 flex-wrap animate-slide-up">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="badge bg-slate-100 text-slate-600 border border-slate-200">{meses(datos.length)}</span>
-            {ventajaMeses > 0 && <span className="badge badge-hc">{ventajaMeses}m HC</span>}
-            {mesesHP > 0 && <span className="badge badge-hp">{mesesHP}m HP</span>}
+      <CabeceraPagina titulo="Historial de consumo"
+        descripcion={hayDatos
+          ? `${año} · ${totalKwh.toFixed(3)} kWh consumidos · ${totalCosto.toFixed(3)} € facturado`
+          : `${año} — sin registros disponibles`}
+        insignias={<>
+          <Insignia>{meses(datos.length)}</Insignia>
+          {ventajaMeses > 0 && <Insignia tono="hc">{ventajaMeses}m HC</Insignia>}
+          {mesesHP > 0 && <Insignia tono="hp">{mesesHP}m HP</Insignia>}
+        </>}
+        acciones={
+          <div className="flex gap-2 flex-wrap items-center">
+            {hayDatos && (
+              <button onClick={() => descargarCSV(csvConsumo(datos), `consumo-energia-${año}.csv`)} className="btn-secondary flex items-center gap-2 text-xs">
+                <Download className="w-3.5 h-3.5" />
+                Exportar CSV
+              </button>
+            )}
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Año:</span>
+            <Chips etiqueta="Año" opciones={OPCIONES_AÑO} valor={año} onChange={setAño} variante="grande" className="flex gap-2 flex-wrap" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 leading-tight">Historial de consumo</h1>
-          <p className="text-slate-500 text-sm mt-1">
-            {hayDatos
-              ? `${año} · ${totalKwh.toFixed(3)} kWh consumidos · ${totalCosto.toFixed(3)} € facturado`
-              : `${año} — sin registros disponibles`}
-          </p>
-        </div>
-
-        <div className="flex gap-2 flex-wrap items-center">
-          {hayDatos && (
-            <button onClick={() => descargarCSV(csvConsumo(datos), `consumo-energia-${año}.csv`)} className="btn-secondary flex items-center gap-2 text-xs">
-              <Download className="w-3.5 h-3.5" />
-              Exportar CSV
-            </button>
-          )}
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Año:</span>
-          <Chips etiqueta="Año" opciones={OPCIONES_AÑO} valor={año} onChange={setAño} variante="grande" className="flex gap-2 flex-wrap" />
-        </div>
-      </div>
+        } />
 
       <FranjaTarifas año={año} tarifa={getTarifa(año, 1)} totales={hayDatos ? { hc: totalHC, hp: totalHP } : null} />
 

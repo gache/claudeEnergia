@@ -8,6 +8,7 @@ import { MESES, ANOS_DISPONIBLES } from "@/lib/data";
 import ChartSkeleton from "@/components/ChartSkeleton";
 import TableSkeleton from "@/components/TableSkeleton";
 import VarBadge from "@/components/VarBadge";
+import CabeceraPagina, { Insignia } from "@/components/ui/CabeceraPagina";
 import { TarjetaAhorro } from "@/components/AhorroAcumulado";
 import { Th, Td, TarjetaTabla, meses } from "@/components/ui/Tabla";
 import { compararAños, formatearVariacion, type FilaComparativa, type ResumenComparativa } from "@/lib/comparativa";
@@ -146,20 +147,16 @@ export default function ComparativaPage() {
 
   return (
     <div className="space-y-7 animate-fade-in">
-      <div className="flex items-start justify-between gap-4 flex-wrap animate-slide-up">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="badge bg-brand-50 text-brand-700 border border-brand-100">Análisis interanual</span>
+      <CabeceraPagina titulo="Comparativa interanual"
+        descripcion={`Consumo y costes comparados · ${year1} vs ${year2}`}
+        insignias={<Insignia tono="brand">Análisis interanual</Insignia>}
+        acciones={
+          <div className="flex items-center gap-3 bg-white/70 backdrop-blur-md border border-slate-200/60 rounded-2xl px-4 py-3 shadow-card hover:shadow-card-md transition-shadow duration-300 flex-wrap">
+            <SelectorAño etiqueta="Base" valor={year1} excluir={year2} onChange={setYear1} />
+            <ArrowRight className="w-4 h-4 text-slate-400 flex-shrink-0" />
+            <SelectorAño etiqueta="Comp." valor={year2} excluir={year1} onChange={setYear2} />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 leading-tight">Comparativa interanual</h1>
-          <p className="text-slate-500 text-sm mt-1">Consumo y costes comparados · {year1} vs {year2}</p>
-        </div>
-        <div className="flex items-center gap-3 bg-white/70 backdrop-blur-md border border-slate-200/60 rounded-2xl px-4 py-3 shadow-card hover:shadow-card-md transition-shadow duration-300 flex-wrap">
-          <SelectorAño etiqueta="Base" valor={year1} excluir={year2} onChange={setYear1} />
-          <ArrowRight className="w-4 h-4 text-slate-400 flex-shrink-0" />
-          <SelectorAño etiqueta="Comp." valor={year2} excluir={year1} onChange={setYear2} />
-        </div>
-      </div>
+        } />
 
       <Resumen r={resumen} year1={year1} year2={year2} />
 

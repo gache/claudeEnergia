@@ -9,6 +9,7 @@ import KPISkeleton from "@/components/KPISkeleton";
 import KwhInput from "@/components/KwhInput";
 import SelectorMesAño from "@/components/SelectorMesAño";
 import RegistroPreview from "@/components/RegistroPreview";
+import CabeceraPagina, { Insignia } from "@/components/ui/CabeceraPagina";
 
 const CLASE_GUARDAR: Record<EstadoGuardado, string> = {
   guardado: "bg-savings-600 text-white shadow-sm",
@@ -81,23 +82,9 @@ export default function RegistroPage() {
   return (
     <div className="space-y-7 max-w-2xl mx-auto animate-fade-in">
 
-      {/* ── Header ── */}
-      <div className="animate-slide-up text-center" style={{ animationDelay: "0ms" }}>
-        <div className="flex items-center justify-center gap-2 mb-1">
-          <span className="badge bg-brand-50 text-brand-700 border border-brand-100">
-            {MESES[mes - 1]} {año}
-          </span>
-          {existing && (
-            <span className="badge bg-amber-50 text-amber-700 border border-amber-200">
-              Registro existente
-            </span>
-          )}
-        </div>
-        <h1 className="text-2xl font-bold text-slate-900 leading-tight">Registrar consumo</h1>
-        <p className="text-slate-500 text-sm mt-1">
-          Introduce el consumo mensual separado por tarifa HC y HP
-        </p>
-      </div>
+      <CabeceraPagina centrada titulo="Registrar consumo"
+        descripcion="Introduce el consumo mensual separado por tarifa HC y HP"
+        insignias={<><Insignia tono="brand">{MESES[mes - 1]} {año}</Insignia>{existing && <Insignia tono="ambar">Registro existente</Insignia>}</>} />
 
       {/* ── Form card ── */}
       <div className="bg-white/70 backdrop-blur-md rounded-2xl shadow-card-md border border-slate-100/40 overflow-hidden animate-slide-up hover:shadow-card-lg transition-shadow duration-300" style={{ animationDelay: "50ms" }}>

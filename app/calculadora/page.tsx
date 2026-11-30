@@ -10,6 +10,7 @@ import SelectorMesAño from "@/components/SelectorMesAño";
 import { leerKwh } from "@/lib/registro";
 import DesplazamientoCarga from "@/components/DesplazamientoCarga";
 import SimuladorTarifas from "@/components/SimuladorTarifas";
+import CabeceraPagina, { Insignia } from "@/components/ui/CabeceraPagina";
 
 function ResultRow({ label, value, unit, highlight }: { label: string; value: string; unit: string; highlight?: "green" | "red" | "blue" }) {
   const colorMap = {
@@ -65,17 +66,9 @@ export default function CalculadoraPage() {
   return (
     <div className="space-y-7 max-w-3xl mx-auto animate-fade-in">
 
-      {/* ── Header ── */}
-      <div className="animate-slide-up text-center" style={{ animationDelay: "0ms" }}>
-        <div className="flex items-center justify-center gap-2 mb-1">
-          <span className="badge bg-brand-50 text-brand-700 border border-brand-100">Simulador</span>
-          <span className="badge bg-slate-100 text-slate-600 border border-slate-200">Análisis what-if</span>
-        </div>
-        <h1 className="text-2xl font-bold text-slate-900 leading-tight">Calculadora de consumo</h1>
-        <p className="text-slate-500 text-sm mt-1">
-          Simula tarifas alternativas y descubre el ahorro al desplazar carga HP → HC
-        </p>
-      </div>
+      <CabeceraPagina centrada titulo="Calculadora de consumo"
+        descripcion="Simula tarifas alternativas y descubre el ahorro al desplazar carga HP → HC"
+        insignias={<><Insignia tono="brand">Simulador</Insignia><Insignia>Análisis what-if</Insignia></>} />
 
       {/* ── Input card ── */}
       <div className="bg-white/70 backdrop-blur-md rounded-2xl shadow-card-md border border-slate-100/40 overflow-hidden animate-slide-up" style={{ animationDelay: "50ms" }}>
