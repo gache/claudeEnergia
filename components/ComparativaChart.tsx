@@ -1,158 +1,91 @@
 "use client";
 
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid,
-  Tooltip, Legend, ResponsiveContainer,
-} from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { MESES, fmtNum } from "@/lib/data";
+import { variacion } from "@/lib/proyeccion";
+import { formatearVariacion, type FilaComparativa } from "@/lib/comparativa";
+import ChartCard, { type Celda } from "@/components/chart/ChartCard";
+import Leyenda from "@/components/chart/Leyenda";
+import { TooltipCaja, FilaTooltip, SeccionTooltip, valorSerie, type PropsTooltip } from "@/components/chart/Tooltip";
+import { COLOR, REJILLA, EJE_X, EJE_Y, ANIMACION, CURSOR_BARRA } from "@/components/chart/tema";
 
-export type ComparativaDataPoint = {
-  mes: number;
-  total2025: number;
-  total2026: number;
-  costo2025: number;
-  costo2026: number;
-};
-
+type Modo = "consumo" | "costo";
 type Props = {
-  data: ComparativaDataPoint[];
-  mode: "consumo" | "costo";
+  data: Pick<FilaComparativa, "mes" | "total1" | "total2" | "costo1" | "costo2">[];
+  mode: Modo;
   title?: string;
   year1?: number;
   year2?: number;
 };
 
-function CustomTooltip({ active, payload, label, mode, year1, year2 }: any) {
-  if (!active || !payload?.length) return null;
-  const unit = mode === "consumo" ? " kWh" : " €";
+const CONFIG: Record<Modo, { unidad: string; decimales: number; titulo: string }> = {
+  consumo: { unidad: " kWh", decimales: 1, titulo: "Comparativa consumo total (kWh)" },
+  costo:   { unidad: " €",   decimales: 3, titulo: "Comparativa coste total (€)" },
+};
 
+const claseVariacion = (v: number) => (v < 0 ? "text-savings-600" : "text-red-500");
+
+function celdaVariacion(base: number, comp: number): Celda {
+  const v = variacion(comp, base);
+  return v === null ? { texto: "—", clase: "font-semibold text-slate-400" } : { texto: formatearVariacion(v), clase: `font-semibold ${claseVariacion(v)}` };
+}
+
+type Serie = { clave: string; color: string };
+
+function Detalle({ active, payload, label, series, decimales, unidad }: PropsTooltip & {
+  series: Serie[]; decimales: number; unidad: string;
+}) {
+  if (!active || !payload?.length) return null;
+  const [v1, v2] = series.map(s => valorSerie(payload, s.clave));
+  const v = v1 !== null && v2 !== null ? variacion(v2, v1) : null;
   return (
-    <div className="bg-white border border-slate-100 rounded-2xl shadow-card-lg p-4 min-w-[160px]">
-      <p className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-3">{label}</p>
-      <div className="space-y-2">
-        {payload.map((p: any) => (
-          <div key={p.dataKey} className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.fill }} />
-              <span className="text-xs text-slate-500">{p.dataKey}</span>
-            </div>
-            <span className="text-sm font-bold tabular-nums" style={{ color: p.fill }}>
-              {mode === "costo" ? p.value.toFixed(3) : p.value}{unit}
-            </span>
-          </div>
-        ))}
-        {payload.length === 2 && payload[0].value > 0 && (
-          <div className="pt-2 mt-1 border-t border-slate-100 flex justify-between gap-4">
-            <span className="text-xs text-slate-400">Variación</span>
-            <span className={`text-xs font-bold tabular-nums ${
-              payload[1].value < payload[0].value ? "text-savings-600" : "text-red-500"
-            }`}>
-              {payload[1].value < payload[0].value ? "" : "+"}
-              {(((payload[1].value - payload[0].value) / payload[0].value) * 100).toFixed(1)}%
-            </span>
-          </div>
-        )}
-      </div>
-    </div>
+    <TooltipCaja titulo={label}>
+      {series.map(s => {
+        const x = valorSerie(payload, s.clave);
+        return x === null ? null : <FilaTooltip key={s.clave} nombre={s.clave} valor={`${x.toFixed(decimales)}${unidad}`} color={s.color} />;
+      })}
+      {v !== null && (
+        <SeccionTooltip titulo="Variación">
+          <p className={`text-xs font-bold tabular-nums ${claseVariacion(v)}`}>{formatearVariacion(v)}</p>
+        </SeccionTooltip>
+      )}
+    </TooltipCaja>
   );
 }
 
 export default function ComparativaChart({ data, mode, title, year1 = 2025, year2 = 2026 }: Props) {
-  const unit = mode === "consumo" ? " kWh" : " €";
-  const defaultTitle = mode === "consumo"
-    ? "Comparativa consumo total (kWh)"
-    : "Comparativa coste total (€)";
+  const { unidad, decimales, titulo } = CONFIG[mode];
+  const [a1, a2] = [String(year1), String(year2)];
+  const valor = (d: Props["data"][number], año: 1 | 2) =>
+    mode === "consumo" ? d[`total${año}`] : fmtNum(d[`costo${año}`], 3);
 
-  const chartData = data.map(d => ({
-    mes: MESES[d.mes - 1],
-    [String(year1)]: mode === "consumo" ? d.total2025 : fmtNum(d.costo2025, 3),
-    [String(year2)]: mode === "consumo" ? d.total2026 : fmtNum(d.costo2026, 3),
-  }));
-
-  const colors = {
-    [String(year1)]: "#94a3b8",
-    [String(year2)]: "#3b82f6",
-  };
+  const filas = data.map(d => ({ mes: MESES[d.mes - 1], [a1]: valor(d, 1), [a2]: valor(d, 2) }));
+  const series = [{ clave: a1, color: COLOR.previo }, { clave: a2, color: COLOR.hc }];
 
   return (
-    <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 p-6">
-      <div className="mb-5">
-        <h2 className="section-title">{title ?? defaultTitle}</h2>
-        <div className="flex items-center gap-3 mt-1.5">
-          <div className="flex items-center gap-1.5">
-            <div className="w-3 h-3 rounded-sm bg-slate-400" />
-            <span className="text-xs text-slate-400 font-medium">{year1} (base)</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <div className="w-3 h-3 rounded-sm bg-brand-500" />
-            <span className="text-xs text-slate-400 font-medium">{year2} (actual)</span>
-          </div>
-        </div>
-      </div>
-      <div className="overflow-x-auto -mx-1">
-      <div className="min-w-[500px]">
+    <ChartCard
+      titulo={title ?? titulo}
+      subtitulo={<Leyenda items={[{ texto: `${year1} (base)`, color: COLOR.previo }, { texto: `${year2} (actual)`, color: COLOR.hc }]} />}
+      anchoMinimo="min-w-[500px]"
+      tabla={{
+        columnas: [{ titulo: "Mes" }, { titulo: `${year1}${unidad}` }, { titulo: `${year2}${unidad}`, clase: "text-brand-600" }, { titulo: "Variación" }],
+        filas: data.map((d, i) => [
+          filas[i].mes,
+          { texto: valor(d, 1).toFixed(decimales), clase: "text-slate-500" },
+          { texto: valor(d, 2).toFixed(decimales), clase: "text-brand-700" },
+          celdaVariacion(valor(d, 1), valor(d, 2)),
+        ]),
+      }}
+    >
       <ResponsiveContainer width="100%" height={260}>
-        <BarChart data={chartData} maxBarSize={18} barGap={3}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-          <XAxis
-            dataKey="mes"
-            tick={{ fontSize: 11, fill: "#94a3b8", fontWeight: 500 }}
-            axisLine={false}
-            tickLine={false}
-          />
-          <YAxis
-            tick={{ fontSize: 11, fill: "#94a3b8" }}
-            axisLine={false}
-            tickLine={false}
-            unit={unit}
-            width={52}
-          />
-          <Tooltip
-            content={(props) => <CustomTooltip {...props} mode={mode} year1={year1} year2={year2} />}
-            cursor={{ fill: "rgba(0,0,0,.03)" }}
-          />
-          <Bar dataKey={String(year1)} fill={colors[String(year1)]} radius={[4, 4, 0, 0]} animationDuration={1100} animationEasing="ease-out" />
-          <Bar dataKey={String(year2)} fill={colors[String(year2)]} radius={[4, 4, 0, 0]} animationDuration={1100} animationEasing="ease-out" />
+        <BarChart data={filas} maxBarSize={18} barGap={3}>
+          <CartesianGrid {...REJILLA} />
+          <XAxis {...EJE_X} />
+          <YAxis {...EJE_Y} unit={unidad} width={52} />
+          <Tooltip content={<Detalle series={series} decimales={decimales} unidad={unidad} />} cursor={CURSOR_BARRA} />
+          {series.map(s => <Bar key={s.clave} dataKey={s.clave} fill={s.color} radius={[4, 4, 0, 0]} {...ANIMACION} />)}
         </BarChart>
       </ResponsiveContainer>
-      </div>
-      </div>
-
-      {/* Accessible data table */}
-      <details className="mt-3">
-        <summary className="text-xs text-slate-400 cursor-pointer hover:text-slate-600 transition-colors select-none w-fit">
-          Ver datos en tabla
-        </summary>
-        <div className="mt-2 overflow-x-auto">
-          <table className="w-full text-xs" aria-label={title ?? defaultTitle}>
-            <thead>
-              <tr className="border-b border-slate-100">
-                <th className="text-left py-1.5 pr-3 text-slate-500 font-semibold">Mes</th>
-                <th className="text-right py-1.5 px-2 text-slate-500 font-semibold">{year1}{unit}</th>
-                <th className="text-right py-1.5 px-2 text-brand-600 font-semibold">{year2}{unit}</th>
-                <th className="text-right py-1.5 pl-2 text-slate-500 font-semibold">Variación</th>
-              </tr>
-            </thead>
-            <tbody>
-              {chartData.map(row => {
-                const v1 = row[String(year1)] as number;
-                const v2 = row[String(year2)] as number;
-                const varPct = v1 > 0 ? ((v2 - v1) / v1) * 100 : null;
-                return (
-                  <tr key={row.mes} className="border-b border-slate-50">
-                    <td className="py-1 pr-3 text-slate-600">{row.mes}</td>
-                    <td className="py-1 px-2 text-right font-mono text-slate-500">{typeof v1 === "number" ? v1.toFixed(mode === "costo" ? 3 : 1) : "—"}</td>
-                    <td className="py-1 px-2 text-right font-mono text-brand-700">{typeof v2 === "number" ? v2.toFixed(mode === "costo" ? 3 : 1) : "—"}</td>
-                    <td className={`py-1 pl-2 text-right font-mono font-semibold ${varPct === null ? "text-slate-400" : varPct < 0 ? "text-savings-600" : "text-red-500"}`}>
-                      {varPct === null ? "—" : `${varPct > 0 ? "+" : ""}${varPct.toFixed(1)}%`}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </details>
-    </div>
+    </ChartCard>
   );
 }

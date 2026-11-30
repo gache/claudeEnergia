@@ -1,4 +1,4 @@
-import { KPIMensual } from "./data";
+import { KPIMensual, porMes } from "./data";
 import { variacion } from "./proyeccion";
 
 export type FilaComparativa = {
@@ -72,7 +72,7 @@ function resumir(pares: FilaComparativa[]): ResumenComparativa | null {
 
 /** Compara mes a mes el año `comparado` con el año `base`. */
 export function compararAños(base: KPIMensual[], comparado: KPIMensual[]) {
-  const basePorMes = new Map(base.map(d => [d.mes, d]));
+  const basePorMes = porMes(base);
   const filas = comparado.map(d2 => fila(d2, basePorMes.get(d2.mes)));
   return { filas, resumen: resumir(filas.filter(f => f.total1 > 0)) };
 }

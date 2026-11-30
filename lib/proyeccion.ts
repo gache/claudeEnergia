@@ -1,4 +1,4 @@
-import { KPIMensual } from "./data";
+import { KPIMensual, porMes } from "./data";
 
 /** Variación porcentual frente al valor anterior; null si no hay base. */
 export function variacion(actual: number, anterior: number | undefined): number | null {
@@ -49,7 +49,7 @@ export function proyectarAño(
 
   const acumulado = acumulados.map(totalesDe).reduce(sumar, ZERO);
   const media = dividir(acumulado, acumulados.length);
-  const anteriorPorMes = new Map(añoAnterior.map(k => [k.mes, k]));
+  const anteriorPorMes = porMes(añoAnterior);
 
   const restante = mesesRestantes
     .map(m => { const k = anteriorPorMes.get(m); return k ? totalesDe(k) : media; })

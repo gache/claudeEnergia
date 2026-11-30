@@ -54,8 +54,8 @@ describe('CostoEvolucionChart', () => {
 
 describe('ComparativaChart', () => {
   const data = [
-    { mes: 1, total2025: 400, total2026: 300, costo2025: 100, costo2026: 120 },
-    { mes: 2, total2025: 0, total2026: 50, costo2025: 0, costo2026: 10 },
+    { mes: 1, total1: 400, total2: 300, costo1: 100, costo2: 120 },
+    { mes: 2, total1: 0, total2: 50, costo1: 0, costo2: 10 },
   ]
 
   it('consumption mode: one decimal and signed variation, "—" without base', () => {

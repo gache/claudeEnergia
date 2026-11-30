@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
+import { porMes,
   calcularKPI, calcularTotales, acumularKPIs, fmt, fmtNum,
   TARIFA_HC, TARIFA_HP,
 } from '@/lib/data'
@@ -130,5 +130,16 @@ describe('acumularKPIs', () => {
   it('returns zeros and no advantage for an empty list', () => {
     const acc = acumularKPIs([])
     expect(acc).toMatchObject({ hc: 0, hp: 0, total: 0, costoTotal: 0, pctHC: 0, pctHP: 0, ventajaHC: false })
+  })
+})
+
+describe('porMes', () => {
+  it('indexes records by month number', () => {
+    const ene = calcularKPI({ mes: 1, año: 2026, hc: 1, hp: 2 })
+    const mar = calcularKPI({ mes: 3, año: 2026, hc: 3, hp: 4 })
+    const m = porMes([ene, mar])
+    expect(m.get(1)).toBe(ene)
+    expect(m.get(3)).toBe(mar)
+    expect(m.get(2)).toBeUndefined()
   })
 })

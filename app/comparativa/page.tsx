@@ -50,16 +50,6 @@ export default function ComparativaPage() {
   const { filas, resumen } = useMemo(() => compararAños(k1, k2), [k1, k2]);
   const mesesComparados = resumen?.meses ?? 0;
 
-  const chartData = useMemo(
-    () => filas.map(d => ({
-      mes:       d.mes,
-      total2025: d.total1,
-      total2026: d.total2,
-      costo2025: d.costo1,
-      costo2026: d.costo2,
-    })),
-    [filas]
-  );
 
   return (
     <div className="space-y-7 animate-fade-in">
@@ -172,7 +162,7 @@ export default function ComparativaPage() {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 animate-slide-up" style={{ animationDelay: "100ms" }}>
         <Suspense fallback={<ChartSkeleton />}>
           <ComparativaChart
-            data={chartData}
+            data={filas}
             mode="consumo"
             title={`Consumo total (kWh) — ${year1} vs ${year2}`}
             year1={year1}
@@ -181,7 +171,7 @@ export default function ComparativaPage() {
         </Suspense>
         <Suspense fallback={<ChartSkeleton />}>
           <ComparativaChart
-            data={chartData}
+            data={filas}
             mode="costo"
             title={`Coste total (€) — ${year1} vs ${year2}`}
             year1={year1}

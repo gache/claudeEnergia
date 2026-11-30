@@ -101,3 +101,8 @@ export function calcularTotales(data: KPIMensual[]) {
 }
 
 export const datosIniciales: RegistroMensual[] = [];
+
+/** Índice de registros por número de mes (1–12). */
+export function porMes<T extends { mes: number }>(registros: T[]): Map<number, T> {
+  return new Map(registros.map(r => [r.mes, r]));
+}

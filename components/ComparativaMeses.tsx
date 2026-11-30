@@ -1,5 +1,5 @@
 import type { KPIMensual } from "@/lib/data";
-import { MESES } from "@/lib/data";
+import { MESES, porMes } from "@/lib/data";
 import { variacionPct } from "@/lib/proyeccion";
 
 const JAKARTA = { fontFamily: "var(--font-jakarta, sans-serif)" };
@@ -100,7 +100,7 @@ export default function ComparativaMeses({ meses, anteriores, año, mesSeleccion
   meses: KPIMensual[]; anteriores: KPIMensual[]; año: number; mesSeleccionado: number;
 }) {
   if (meses.length === 0) return null;
-  const anteriorPorMes = new Map(anteriores.map(p => [p.mes, p]));
+  const anteriorPorMes = porMes(anteriores);
 
   return (
     <div className="animate-slide-up" style={{ animationDelay: "400ms" }}>
