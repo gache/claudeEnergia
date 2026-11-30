@@ -125,6 +125,19 @@ describe('CalculadoraPage', () => {
     expect(screen.getByText(/sin diferencia/i)).toBeInTheDocument()
   })
 
+  it('month selector is labelled and drives the tariff lookup', () => {
+    render(<CalculadoraPage />)
+    fireEvent.change(screen.getByLabelText('Mes'), { target: { value: '2' } })
+    expect(mockGetTarifa).toHaveBeenLastCalledWith(expect.any(Number), 2)
+  })
+
+  it('marks a negative kWh as invalid, like the registration form', () => {
+    render(<CalculadoraPage />)
+    const hc = screen.getAllByRole('spinbutton')[0]
+    fireEvent.change(hc, { target: { value: '-5' } })
+    expect(hc).toHaveAttribute('aria-invalid', 'true')
+  })
+
   it('tariff simulator starts from the selected month tariff, not the default one', () => {
     mockGetTarifa.mockReturnValue({ hc: 0.15, hp: 0.22 })
     render(<CalculadoraPage />)

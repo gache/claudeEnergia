@@ -99,6 +99,15 @@ describe('RegistroPage', () => {
     expect(screen.getByRole('button', { name: /guardado correctamente/i })).toBeInTheDocument()
   })
 
+  it('year and month selectors are labelled and changing them clears the form', () => {
+    render(<RegistroPage />)
+    fireEvent.change(screen.getByLabelText(/HC — Heures Creuses/i), { target: { value: '100' } })
+    fireEvent.change(screen.getByLabelText('Mes'), { target: { value: '3' } })
+    expect(screen.getByLabelText('Mes')).toHaveValue('3')
+    expect(screen.getByLabelText('Año')).toBeInTheDocument()
+    expect(screen.getByLabelText(/HC — Heures Creuses/i)).toHaveValue(null)
+  })
+
   it('shows live KPI preview when HC value entered', () => {
     render(<RegistroPage />)
     fireEvent.change(screen.getByLabelText(/HC — Heures Creuses/i), { target: { value: '100' } })

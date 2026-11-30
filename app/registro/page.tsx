@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, Suspense } from "react";
-import { Save, CheckCircle, AlertCircle, ChevronDown, Trash2 } from "lucide-react";
+import { Save, CheckCircle, AlertCircle, Trash2 } from "lucide-react";
 import { useEnergy } from "@/lib/EnergyContext";
-import { MESES, calcularKPI, ANOS_DISPONIBLES } from "@/lib/data";
+import { MESES, calcularKPI } from "@/lib/data";
 import { leerKwh, estadoGuardado, type EstadoGuardado } from "@/lib/registro";
 import KPISkeleton from "@/components/KPISkeleton";
 import KwhInput from "@/components/KwhInput";
+import SelectorMesAño from "@/components/SelectorMesAño";
 import RegistroPreview from "@/components/RegistroPreview";
 
 const CLASE_GUARDAR: Record<EstadoGuardado, string> = {
@@ -108,39 +109,7 @@ export default function RegistroPage() {
         </div>
 
         <div className="p-6 space-y-5">
-          {/* Year / Month selectors */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Año</label>
-              <div className="relative">
-                <select
-                  value={año}
-                  onChange={e => handleYearMesChange(+e.target.value, mes)}
-                  className="input-base appearance-none pr-9"
-                >
-                  {ANOS_DISPONIBLES.map(y => (
-                    <option key={y} value={y}>{y}</option>
-                  ))}
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Mes</label>
-              <div className="relative">
-                <select
-                  value={mes}
-                  onChange={e => handleYearMesChange(año, +e.target.value)}
-                  className="input-base appearance-none pr-9"
-                >
-                  {MESES.map((m, i) => (
-                    <option key={i} value={i + 1}>{m}</option>
-                  ))}
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-              </div>
-            </div>
-          </div>
+          <SelectorMesAño año={año} mes={mes} onChange={handleYearMesChange} />
 
           {/* Existing entry notice */}
           {existing && (

@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Calculator, Zap, ChevronDown, RefreshCw } from "lucide-react";
+import { Calculator, Zap, RefreshCw } from "lucide-react";
 import { useEnergy } from "@/lib/EnergyContext";
-import { MESES, ANOS_DISPONIBLES } from "@/lib/data";
+import { MESES } from "@/lib/data";
 import { costo } from "@/lib/calculadora";
+import KwhInput from "@/components/KwhInput";
+import SelectorMesAño from "@/components/SelectorMesAño";
+import { leerKwh } from "@/lib/registro";
 import DesplazamientoCarga from "@/components/DesplazamientoCarga";
 import SimuladorTarifas from "@/components/SimuladorTarifas";
 
@@ -50,8 +53,11 @@ export default function CalculadoraPage() {
   }
 
   const currentTarifa = getTarifa(año, mes);
-  const hc = Math.max(0, parseFloat(hcStr) || 0);
-  const hp = Math.max(0, parseFloat(hpStr) || 0);
+  const lecturaHC = leerKwh(hcStr);
+  const lecturaHP = leerKwh(hpStr);
+  // Un valor no válido no entra en los cálculos
+  const hc = lecturaHC.invalido ? 0 : lecturaHC.kwh;
+  const hp = lecturaHP.invalido ? 0 : lecturaHP.kwh;
   const consumo = { hc, hp };
   const hasValues = hc > 0 || hp > 0;
   const costoActual = costo(consumo, currentTarifa);
@@ -76,27 +82,7 @@ export default function CalculadoraPage() {
         <div className="h-1 bg-gradient-to-r from-hc-500 via-brand-500 to-hp-500 opacity-80" />
         <div className="p-6 space-y-5">
 
-          {/* Year / Month */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Año</label>
-              <div className="relative">
-                <select value={año} onChange={e => setAño(+e.target.value)} className="input-base appearance-none pr-9">
-                  {ANOS_DISPONIBLES.map(y => <option key={y} value={y}>{y}</option>)}
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Mes</label>
-              <div className="relative">
-                <select value={mes} onChange={e => setMes(+e.target.value)} className="input-base appearance-none pr-9">
-                  {MESES.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-              </div>
-            </div>
-          </div>
+          <SelectorMesAño año={año} mes={mes} onChange={(a, m) => { setAño(a); setMes(m); }} />
 
           {/* Load existing button */}
           {existing && (
@@ -108,32 +94,10 @@ export default function CalculadoraPage() {
 
           {/* HC / HP inputs */}
           <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-hc-600 mb-2">HC — kWh</label>
-              <input
-                type="number" min="0" step="0.1" placeholder="Ej. 120"
-                value={hcStr}
-                onChange={e => setHcStr(e.target.value)}
-                className="input-hc font-mono text-base"
-              />
-              <p className="text-xs text-hc-400 mt-1.5 font-mono">
-                {currentTarifa.hc.toFixed(5)} €/kWh
-                {hc > 0 && <span className="ml-2 text-hc-600 font-semibold">→ {(hc * currentTarifa.hc).toFixed(3)} €</span>}
-              </p>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-hp-600 mb-2">HP — kWh</label>
-              <input
-                type="number" min="0" step="0.1" placeholder="Ej. 133"
-                value={hpStr}
-                onChange={e => cambiarHP(e.target.value)}
-                className="input-hp font-mono text-base"
-              />
-              <p className="text-xs text-hp-400 mt-1.5 font-mono">
-                {currentTarifa.hp.toFixed(5)} €/kWh
-                {hp > 0 && <span className="ml-2 text-hp-600 font-semibold">→ {(hp * currentTarifa.hp).toFixed(3)} €</span>}
-              </p>
-            </div>
+            <KwhInput banda="hc" etiqueta="HC — kWh" placeholder="Ej. 120"
+              texto={hcStr} lectura={lecturaHC} tarifa={currentTarifa.hc} onChange={setHcStr} />
+            <KwhInput banda="hp" etiqueta="HP — kWh" placeholder="Ej. 133"
+              texto={hpStr} lectura={lecturaHP} tarifa={currentTarifa.hp} onChange={cambiarHP} />
           </div>
         </div>
       </div>
