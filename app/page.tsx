@@ -72,14 +72,14 @@ function Reparto({ d }: { d: KPIMensual }) {
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
       <div className={tarjeta} style={{ animationDelay: "100ms" }}>
         <h2 className={titulo} style={JAKARTA}>Participación del consumo</h2>
-        <DonutHCHP hcPct={d.pctHC} hpPct={d.pctHP} hcKwh={d.hc} hpKwh={d.hp} total={d.total} layout="featured" />
+        <DonutHCHP hcPct={d.pctHC} hpPct={d.pctHP} hcKwh={d.hc} hpKwh={d.hp} total={d.total} />
       </div>
       <div className={tarjeta} style={{ animationDelay: "200ms" }}>
         <h2 className={titulo} style={JAKARTA}>Desglose del costo</h2>
         <DonutHCHP
           hcPct={pctDe(d.costoHC, d.costoTotal)} hpPct={pctDe(d.costoHP, d.costoTotal)}
           hcKwh={d.costoHC} hpKwh={d.costoHP}
-          total={d.costoTotal} unit="€" decimals={3} totalDecimals={0} showUnitInline layout="featured"
+          total={d.costoTotal} unit="€" decimals={3} totalDecimals={0} showUnitInline
         />
       </div>
     </div>
