@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { desplazarCarga, simularTarifa, tendencia } from '@/lib/calculadora'
+import { desplazarCarga, simularTarifa, tendencia, ratioHPHC } from '@/lib/calculadora'
 
 const tarifa = { hc: 0.2, hp: 0.3 }
 
@@ -31,5 +31,12 @@ describe('simularTarifa', () => {
 describe('tendencia', () => {
   it.each([[-1, 'ahorro'], [1, 'extra'], [0, 'igual']] as const)('%s → %s', (dif, t) => {
     expect(tendencia(dif)).toBe(t)
+  })
+})
+
+describe('ratioHPHC', () => {
+  it('is how many times HP costs HC, or null without an HC price', () => {
+    expect(ratioHPHC({ hc: 0.2, hp: 0.3 })).toBeCloseTo(1.5)
+    expect(ratioHPHC({ hc: 0, hp: 0.3 })).toBeNull()
   })
 })

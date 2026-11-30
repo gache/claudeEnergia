@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { porMes,
+import { porMes, extremosPorCoste,
   calcularKPI, calcularTotales, acumularKPIs, fmt, fmtNum,
   TARIFA_HC, TARIFA_HP,
 } from '@/lib/data'
@@ -141,5 +141,17 @@ describe('porMes', () => {
     expect(m.get(1)).toBe(ene)
     expect(m.get(3)).toBe(mar)
     expect(m.get(2)).toBeUndefined()
+  })
+})
+
+describe('extremosPorCoste', () => {
+  it('returns the cheapest and the most expensive month', () => {
+    const a = calcularKPI({ mes: 1, año: 2026, hc: 100, hp: 100 })
+    const b = calcularKPI({ mes: 2, año: 2026, hc: 10, hp: 10 })
+    const c = calcularKPI({ mes: 3, año: 2026, hc: 50, hp: 50 })
+    expect(extremosPorCoste([a, b, c])).toEqual({ mejor: b, peor: a })
+  })
+  it('is null without data', () => {
+    expect(extremosPorCoste([])).toBeNull()
   })
 })

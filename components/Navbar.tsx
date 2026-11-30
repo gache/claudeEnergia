@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { useEnergy } from "@/lib/EnergyContext";
 import { ANOS_DISPONIBLES, MESES } from "@/lib/data";
+import { ratioHPHC } from "@/lib/calculadora";
+import Chips, { opcionesAño } from "@/components/ui/Chips";
 
 const nav = [
   { href: "/",            label: "Dashboard",   icon: LayoutDashboard },
@@ -17,25 +19,44 @@ const nav = [
   { href: "/registro",    label: "Registrar",   icon: PenLine },
 ];
 
+/** Estilo de cada franja en el panel oscuro. Clases literales para Tailwind. */
+const BANDAS = [
+  { clave: "hc", nombre: "HC", punto: "bg-blue-400", valor: "text-blue-300", etiqueta: "text-blue-400", input: "text-blue-200 focus:border-blue-400/50" },
+  { clave: "hp", nombre: "HP", punto: "bg-red-400",  valor: "text-red-300",  etiqueta: "text-red-400",  input: "text-red-200 focus:border-red-400/50" },
+] as const;
+
+const OPCIONES_AÑO = opcionesAño(ANOS_DISPONIBLES);
+const OPCIONES_MES = MESES.map((m, i) => ({ valor: i + 1, texto: m }));
+
+type Borrador = Record<"hc" | "hp", string>;
+
+function BotonPanel({ onClick, primario = false, children }: { onClick: () => void; primario?: boolean; children: React.ReactNode }) {
+  return (
+    <button onClick={onClick} className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[10px] font-semibold transition-colors min-h-[32px] ${
+      primario ? "bg-brand-600 hover:bg-brand-500 text-white" : "bg-white/10 hover:bg-white/20 text-slate-300"
+    }`}>
+      {children}
+    </button>
+  );
+}
+
 function TarifasPanel() {
   const { getTarifa, setTarifa } = useEnergy();
+  const [año, setAño] = useState(ANOS_DISPONIBLES[ANOS_DISPONIBLES.length - 1]);
+  const [mes, setMes] = useState(new Date().getMonth() + 1);
+  const [borrador, setBorrador] = useState<Borrador | null>(null);
 
-  const lastAño = ANOS_DISPONIBLES[ANOS_DISPONIBLES.length - 1];
-  const currentMonth = new Date().getMonth() + 1;
-  const [selectedAño, setSelectedAño] = useState<number>(lastAño);
-  const [selectedMes, setSelectedMes] = useState<number>(currentMonth);
-  const [draft, setDraft] = useState<{ hc: string; hp: string } | null>(null);
+  const tarifa = getTarifa(año, mes);
+  const ratio = ratioHPHC(tarifa);
+  /** Cambiar de periodo descarta una edición a medias. */
+  const elegir = <T,>(set: (v: T) => void) => (v: T) => { set(v); setBorrador(null); };
 
-  const tarifa = getTarifa(selectedAño, selectedMes);
-
-  function saveEdit() {
-    if (!draft) return;
-    const hc = parseFloat(draft.hc);
-    const hp = parseFloat(draft.hp);
-    if (!isNaN(hc) && !isNaN(hp) && hc > 0 && hp > 0) {
-      setTarifa(selectedAño, selectedMes, hc, hp);
-    }
-    setDraft(null);
+  function guardar() {
+    if (!borrador) return;
+    const hc = parseFloat(borrador.hc);
+    const hp = parseFloat(borrador.hp);
+    if (hc > 0 && hp > 0) setTarifa(año, mes, hc, hp);
+    setBorrador(null);
   }
 
   return (
@@ -45,106 +66,56 @@ function TarifasPanel() {
           <TrendingUp className="w-3.5 h-3.5 text-slate-400" />
           <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Tarifas</p>
         </div>
-        {!draft && (
+        {!borrador && (
           <button
-            onClick={() => setDraft({ hc: String(tarifa.hc), hp: String(tarifa.hp) })}
+            onClick={() => setBorrador({ hc: String(tarifa.hc), hp: String(tarifa.hp) })}
             className="w-6 h-6 rounded-md bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
-            title={`Editar tarifa ${MESES[selectedMes - 1]} ${selectedAño}`}
+            title={`Editar tarifa ${MESES[mes - 1]} ${año}`}
           >
             <Pencil className="w-3 h-3 text-slate-400" />
           </button>
         )}
       </div>
 
-      {/* Year selector */}
-      <div className="flex gap-1 flex-wrap mb-2">
-        {ANOS_DISPONIBLES.map(año => (
-          <button
-            key={año}
-            onClick={() => { setSelectedAño(año); setDraft(null); }}
-            className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors ${
-              selectedAño === año
-                ? "bg-brand-600 text-white"
-                : "bg-white/10 text-slate-400 hover:bg-white/20 hover:text-slate-200"
-            }`}
-          >
-            {año}
-          </button>
-        ))}
-      </div>
+      <Chips etiqueta="Año de la tarifa" variante="oscuro" opciones={OPCIONES_AÑO} valor={año} onChange={elegir(setAño)} className="flex gap-1 flex-wrap mb-2" />
+      <Chips etiqueta="Mes de la tarifa" variante="oscuro" opciones={OPCIONES_MES} valor={mes} onChange={elegir(setMes)} className="grid grid-cols-4 gap-1 mb-3" />
 
-      {/* Month selector */}
-      <div className="grid grid-cols-4 gap-1 mb-3">
-        {MESES.map((m, i) => {
-          const mes = i + 1;
-          return (
-            <button
-              key={mes}
-              onClick={() => { setSelectedMes(mes); setDraft(null); }}
-              className={`py-0.5 rounded text-[9px] font-semibold transition-colors ${
-                selectedMes === mes
-                  ? "bg-brand-500 text-white"
-                  : "bg-white/10 text-slate-500 hover:bg-white/20 hover:text-slate-300"
-              }`}
-            >
-              {m}
-            </button>
-          );
-        })}
+      <div className="space-y-2">
+        <p className="text-[9px] text-slate-500 font-mono">{MESES[mes - 1]} {año}</p>
+        {borrador ? (
+          <>
+            {BANDAS.map(b => (
+              <div key={b.clave}>
+                <label htmlFor={`tarifa-${b.clave}`} className={`text-[9px] font-bold uppercase tracking-widest block mb-1 ${b.etiqueta}`}>{b.nombre} €/kWh</label>
+                <input
+                  id={`tarifa-${b.clave}`} type="number" step="0.00001" min="0" value={borrador[b.clave]}
+                  onChange={e => setBorrador(d => d && { ...d, [b.clave]: e.target.value })}
+                  className={`w-full bg-white/10 border border-white/20 rounded-lg px-2.5 py-1.5 text-xs font-mono focus:outline-none ${b.input}`}
+                />
+              </div>
+            ))}
+            <div className="flex gap-2 pt-1">
+              <BotonPanel onClick={guardar} primario><Check className="w-3 h-3" /> Guardar</BotonPanel>
+              <BotonPanel onClick={() => setBorrador(null)}><X className="w-3 h-3" /> Cancelar</BotonPanel>
+            </div>
+          </>
+        ) : (
+          <>
+            {BANDAS.map(b => (
+              <div key={b.clave} className="flex items-center justify-between">
+                <span className="flex items-center gap-2 text-xs text-slate-400 font-medium">
+                  <span className={`w-2 h-2 rounded-full flex-shrink-0 ${b.punto}`} />{b.nombre}
+                </span>
+                <span className={`text-xs font-semibold font-mono ${b.valor}`}>{tarifa[b.clave].toFixed(5)} €/kWh</span>
+              </div>
+            ))}
+            <div className="pt-2 mt-1 border-t border-white/10 flex items-center justify-between">
+              <span className="text-[10px] text-slate-500">Ratio HP/HC</span>
+              <span className="text-[10px] font-semibold text-slate-400 font-mono">{ratio === null ? "—" : ratio.toFixed(3)}×</span>
+            </div>
+          </>
+        )}
       </div>
-
-      {/* Values or edit */}
-      {draft ? (
-        <div className="space-y-2">
-          <p className="text-[9px] text-slate-500 font-mono">{MESES[selectedMes - 1]} {selectedAño}</p>
-          <div>
-            <label className="text-[9px] font-bold uppercase tracking-widest text-blue-400 block mb-1">HC €/kWh</label>
-            <input
-              type="number" step="0.00001" min="0" value={draft.hc}
-              onChange={e => setDraft(d => d ? { ...d, hc: e.target.value } : d)}
-              className="w-full bg-white/10 border border-white/20 rounded-lg px-2.5 py-1.5 text-xs font-mono text-blue-200 focus:outline-none focus:border-blue-400/50"
-            />
-          </div>
-          <div>
-            <label className="text-[9px] font-bold uppercase tracking-widest text-red-400 block mb-1">HP €/kWh</label>
-            <input
-              type="number" step="0.00001" min="0" value={draft.hp}
-              onChange={e => setDraft(d => d ? { ...d, hp: e.target.value } : d)}
-              className="w-full bg-white/10 border border-white/20 rounded-lg px-2.5 py-1.5 text-xs font-mono text-red-200 focus:outline-none focus:border-red-400/50"
-            />
-          </div>
-          <div className="flex gap-2 pt-1">
-            <button onClick={saveEdit} className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-[10px] font-semibold transition-colors min-h-[32px]">
-              <Check className="w-3 h-3" /> Guardar
-            </button>
-            <button onClick={() => setDraft(null)} className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 text-[10px] font-semibold transition-colors min-h-[32px]">
-              <X className="w-3 h-3" /> Cancelar
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          <p className="text-[9px] text-slate-500 font-mono">{MESES[selectedMes - 1]} {selectedAño}</p>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-blue-400 flex-shrink-0" />
-              <span className="text-xs text-slate-400 font-medium">HC</span>
-            </div>
-            <span className="text-xs font-semibold text-blue-300 font-mono">{tarifa.hc.toFixed(5)} €/kWh</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-red-400 flex-shrink-0" />
-              <span className="text-xs text-slate-400 font-medium">HP</span>
-            </div>
-            <span className="text-xs font-semibold text-red-300 font-mono">{tarifa.hp.toFixed(5)} €/kWh</span>
-          </div>
-          <div className="pt-2 mt-1 border-t border-white/10 flex items-center justify-between">
-            <span className="text-[10px] text-slate-500">Ratio HP/HC</span>
-            <span className="text-[10px] font-semibold text-slate-400 font-mono">{(tarifa.hp / tarifa.hc).toFixed(3)}×</span>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

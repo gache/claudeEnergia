@@ -23,3 +23,6 @@ export type Tendencia = "ahorro" | "extra" | "igual";
 
 export const tendencia = (diferencia: number): Tendencia =>
   diferencia < 0 ? "ahorro" : diferencia > 0 ? "extra" : "igual";
+
+/** Cuántas veces cuesta HP respecto a HC; null si no hay precio HC. */
+export const ratioHPHC = (t: Tarifa): number | null => (t.hc > 0 ? t.hp / t.hc : null);

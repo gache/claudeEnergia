@@ -86,20 +86,20 @@ describe('HistorialPage', () => {
     expect(screen.getByRole('button', { name: '2025' })).toBeInTheDocument()
   })
 
-  it('clicking a year button switches active year', () => {
+  it('clicking a year button makes it the only pressed one and loads that year', () => {
     render(<HistorialPage />)
-    const btn2025 = screen.getByRole('button', { name: '2025' })
-    fireEvent.click(btn2025)
-    expect(btn2025.className).toContain('bg-brand-600')
+    fireEvent.click(screen.getByRole('button', { name: '2025' }))
+    expect(screen.getByRole('button', { name: '2025' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: '2026' })).toHaveAttribute('aria-pressed', 'false')
+    expect(mockGetByYear).toHaveBeenCalledWith(2025)
   })
 
-  it('active year button does not have brand class for other years', () => {
+  it('shows the cheapest and the most expensive month', () => {
+    mockGetByYear.mockReturnValue([kpi1, kpi2])
     render(<HistorialPage />)
-    const btn2025 = screen.getByRole('button', { name: '2025' })
-    const btn2026 = screen.getByRole('button', { name: '2026' })
-    // Before click: 2026 is active (current year in test env)
-    fireEvent.click(btn2025)
-    expect(btn2026.className).not.toContain('bg-brand-600')
+    // ene 73.88 €, feb 70.29 €
+    expect(screen.getByText('Mejor mes').parentElement).toHaveTextContent('Mejor mesFeb70.29 €290.0 kWh')
+    expect(screen.getByText('Peor mes').parentElement).toHaveTextContent('Peor mesEne73.88 €300.0 kWh')
   })
 
   it('clicking Export CSV button triggers file download', () => {

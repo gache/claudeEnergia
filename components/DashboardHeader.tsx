@@ -1,24 +1,9 @@
 import { MESES } from "@/lib/data";
+import Chips, { opcionesAño } from "@/components/ui/Chips";
 
 export type Modo = "mes" | "acum";
 
 const activo = "bg-slate-900 text-white shadow-sm";
-
-function SelectorAño({ años, año, onAño }: { años: number[]; año: number; onAño: (a: number) => void }) {
-  if (años.length <= 1) return null;
-  return (
-    <div className="flex gap-1 flex-shrink-0">
-      {años.map(y => (
-        <button key={y} onClick={() => onAño(y)} aria-pressed={año === y}
-          className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all duration-150 ${
-            año === y ? activo : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-          }`}>
-          {y}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 function claseMes(seleccionado: boolean, conDatos: boolean) {
   if (seleccionado) return activo;
@@ -93,7 +78,7 @@ export default function DashboardHeader({ año, años, onAño, mes, mesesConDato
               </span>
             </>
           )}
-          <SelectorAño años={años} año={año} onAño={onAño} />
+          {años.length > 1 && <Chips etiqueta="Año" opciones={opcionesAño(años)} valor={año} onChange={onAño} className="flex gap-1 flex-shrink-0" />}
         </div>
       </div>
       <SelectorPeriodo mesesConDatos={mesesConDatos} mes={mes} mesActual={mesActual} onMes={onMes} modo={modo} onModo={onModo} />

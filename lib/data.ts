@@ -106,3 +106,10 @@ export const datosIniciales: RegistroMensual[] = [];
 export function porMes<T extends { mes: number }>(registros: T[]): Map<number, T> {
   return new Map(registros.map(r => [r.mes, r]));
 }
+
+/** Mes más barato y más caro por coste total; null sin datos. */
+export function extremosPorCoste(kpis: KPIMensual[]): { mejor: KPIMensual; peor: KPIMensual } | null {
+  if (kpis.length === 0) return null;
+  const ordenados = [...kpis].sort((a, b) => a.costoTotal - b.costoTotal);
+  return { mejor: ordenados[0], peor: ordenados[ordenados.length - 1] };
+}

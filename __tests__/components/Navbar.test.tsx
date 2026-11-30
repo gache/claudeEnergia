@@ -63,6 +63,26 @@ describe('Navbar', () => {
     expect(screen.getByText(/0\.27436/)).toBeInTheDocument()
   })
 
+  it('tarifas panel shows the HP/HC ratio, and "—" when HC is 0', () => {
+    mockGetTarifa.mockReturnValue({ hc: 0.2, hp: 0.3 })
+    const { unmount } = render(<Navbar />)
+    fireEvent.click(screen.getByRole('button', { name: /tarifas/i }))
+    expect(screen.getByText('1.500×')).toBeInTheDocument()
+    unmount()
+    mockGetTarifa.mockReturnValue({ hc: 0, hp: 0.3 })
+    render(<Navbar />)
+    fireEvent.click(screen.getByRole('button', { name: /tarifas/i }))
+    expect(screen.getByText('—×')).toBeInTheDocument()
+  })
+
+  it('tarifas panel year and month chips report which one is selected', () => {
+    render(<Navbar />)
+    fireEvent.click(screen.getByRole('button', { name: /tarifas/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mar' }))
+    expect(screen.getByRole('button', { name: 'Mar' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('Mar 2026')).toBeInTheDocument()
+  })
+
   it('pencil button opens HC and HP number inputs', () => {
     render(<Navbar />)
     fireEvent.click(screen.getByRole('button', { name: /tarifas/i }))
