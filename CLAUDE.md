@@ -19,7 +19,7 @@ Funciones: `calcularKPI()`, `calcularTotales()`, `fmt()`, `fmtNum()`
 
 ## Arquitectura
 
-- **EnergyContext** (`lib/EnergyContext.tsx`) — Fuente única de verdad. localStorage → Firestore onSnapshot. Escrituras debounced 5s.
+- **EnergyContext** (`lib/EnergyContext.tsx`) — Fuente única de verdad. localStorage al arrancar → una lectura de Firestore (`getDoc`, sin listener). Escrituras a Firestore con debounce de 60 s; a localStorage, inmediatas.
 - **AuthContext** (`lib/AuthContext.tsx`) — Auth anónima automática.
 - **Firebase path**: `familias/hogar/data/profile` → `{ registros[], tarifas[], updatedAt }`
 - **Datos semilla**: `datosIniciales`, `TARIFAS_INICIALES` en `lib/data.ts` (si Firestore vacío)
@@ -43,6 +43,11 @@ const { registros, tarifas, addOrUpdate, getTarifa, kpiFor, getByYear } = useEne
 
 **Cálculos**: Solo via `calcularKPI()` en `lib/data.ts`. Nunca almacenar KPIs calculados.
 **Componentes**: Gráficos/tablas en `components/`. Cálculos en `lib/`.
+**Reutilizar antes de escribir**:
+- Gráficos: `components/chart/` (`ChartCard`, `Leyenda`, `TooltipCaja`/`FilaTooltip`, colores y ejes en `tema.ts`)
+- UI: `components/ui/` (`CabeceraPagina`/`Insignia`, `Chips`, `Th`/`Td`/`TarjetaTabla`)
+- Formularios: `SelectorMesAño`, `KwhInput` (+ `leerKwh`)
+- Variaciones: `variacion`/`variacionPct` (`lib/proyeccion.ts`); índice por mes: `porMes`; tarifa de un mes: `tarifaVigente`
 
 ## Commits
 
@@ -66,5 +71,5 @@ npm run lint
 ## Debug
 
 - localStorage: `energia-registros-v1`, `energia-tarifas-v2`
-- Debounce timeout: `EnergyContext.tsx` línea 138 (5000ms)
+- Debounce de guardado en Firestore: `EnergyContext.tsx`, efecto 3 (60000 ms)
 - Navegación: `components/Navbar.tsx` (barra superior; contenedor `max-w-[1600px]`)

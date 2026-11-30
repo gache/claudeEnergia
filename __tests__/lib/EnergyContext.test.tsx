@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { ReactNode } from 'react'
 import { EnergyProvider, useEnergy } from '@/lib/EnergyContext'
-import { getDoc, setDoc } from 'firebase/firestore'
+import { getDoc, setDoc, getDocs } from 'firebase/firestore'
 
 vi.mock('@/lib/firebase', () => ({
   getDb: () => ({}),
@@ -215,6 +215,27 @@ describe('EnergyContext', () => {
     expect(result.current.registros).toContainEqual(
       expect.objectContaining({ mes: 5, hc: 50, hp: 80 })
     )
+    expect(result.current.syncStatus).toBe('ok')
+  })
+
+  it('creates the household document from legacy user data when it does not exist', async () => {
+    const legacy = { registros: [{ mes: 2, año: 2025, hc: 1, hp: 2 }], tarifas: [{ año: 2025, mes: 1, hc: 0.1, hp: 0.2 }] }
+    vi.mocked(getDoc)
+      .mockResolvedValueOnce({ exists: () => false } as never)
+      .mockResolvedValueOnce({ exists: () => true, data: () => legacy } as never)
+    vi.mocked(getDocs).mockResolvedValueOnce({ empty: false, docs: [{ id: 'u1' }] } as never)
+    const { result } = renderHook(() => useEnergy(), { wrapper })
+    for (let i = 0; i < 4; i++) await act(async () => { await Promise.resolve() })
+    expect(setDoc).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(setDoc).mock.calls[0][1]).toMatchObject(legacy)
+    expect(result.current.syncStatus).toBe('ok')
+  })
+
+  it('creates the household document with seed data when there is nothing to migrate', async () => {
+    const { result } = renderHook(() => useEnergy(), { wrapper })
+    for (let i = 0; i < 4; i++) await act(async () => { await Promise.resolve() })
+    expect(setDoc).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(setDoc).mock.calls[0][1]).toHaveProperty('registros')
     expect(result.current.syncStatus).toBe('ok')
   })
 
