@@ -1,45 +1,60 @@
 "use client";
 
 import { useState, Suspense } from "react";
-import { Save, Calculator, CheckCircle, AlertCircle, ChevronDown, Trash2 } from "lucide-react";
+import { Save, CheckCircle, AlertCircle, ChevronDown, Trash2 } from "lucide-react";
 import { useEnergy } from "@/lib/EnergyContext";
 import { MESES, calcularKPI, ANOS_DISPONIBLES } from "@/lib/data";
+import { leerKwh, estadoGuardado, type EstadoGuardado } from "@/lib/registro";
 import KPISkeleton from "@/components/KPISkeleton";
+import KwhInput from "@/components/KwhInput";
+import RegistroPreview from "@/components/RegistroPreview";
+
+const CLASE_GUARDAR: Record<EstadoGuardado, string> = {
+  guardado: "bg-savings-600 text-white shadow-sm",
+  error:    "bg-red-100 text-red-500 cursor-not-allowed",
+  listo:    "bg-brand-600 hover:bg-brand-700 text-white shadow-sm hover:shadow-md",
+  vacio:    "bg-slate-100 text-slate-400 cursor-not-allowed",
+};
+
+function ContenidoGuardar({ estado, actualizar }: { estado: EstadoGuardado; actualizar: boolean }) {
+  if (estado === "guardado") return <><CheckCircle className="w-[18px] h-[18px]" />¡Guardado correctamente!</>;
+  if (estado === "error") return <><AlertCircle className="w-4 h-4" />Corrige los errores antes de guardar</>;
+  return <><Save className="w-4 h-4" />{actualizar ? "Actualizar registro" : "Guardar registro"}</>;
+}
 
 export default function RegistroPage() {
   const { addOrUpdate, removeRegistro, kpiFor, getTarifa } = useEnergy();
 
-  const currentMonth = new Date().getMonth() + 1;
   const [año, setAño]     = useState(new Date().getFullYear());
-  const [mes, setMes]     = useState(currentMonth);
+  const [mes, setMes]     = useState(new Date().getMonth() + 1);
   const [hcStr, setHcStr] = useState("");
   const [hpStr, setHpStr] = useState("");
   const [saved, setSaved] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const hc = parseFloat(hcStr) || 0;
-  const hp = parseFloat(hpStr) || 0;
+  const hc = leerKwh(hcStr);
+  const hp = leerKwh(hpStr);
+  const estado = estadoGuardado(hc, hp, saved);
+  const puedeGuardar = estadoGuardado(hc, hp, false) === "listo";
 
-  const tarifaMes    = getTarifa(año, mes);
-  const preview      = hc > 0 || hp > 0 ? calcularKPI({ mes, año, hc, hp }, tarifaMes) : null;
-  const existing     = kpiFor(mes, año);
-  const hasValues    = hc > 0 || hp > 0;
+  const tarifaMes = getTarifa(año, mes);
+  const preview   = puedeGuardar ? calcularKPI({ mes, año, hc: hc.kwh, hp: hp.kwh }, tarifaMes) : null;
+  const existing  = kpiFor(mes, año);
 
-  const hcError = hcStr && (hc < 0 || !Number.isFinite(hc));
-  const hpError = hpStr && (hp < 0 || !Number.isFinite(hp));
-  const hasErrors = hcError || hpError;
+  function limpiar() {
+    setHcStr("");
+    setHpStr("");
+    setSaved(false);
+    setConfirmDelete(false);
+  }
 
-  const saveBtnClass = saved
-    ? "bg-savings-600 text-white shadow-sm"
-    : hasErrors
-      ? "bg-red-100 text-red-500 cursor-not-allowed"
-      : hasValues
-        ? "bg-brand-600 hover:bg-brand-700 text-white shadow-sm hover:shadow-md"
-        : "bg-slate-100 text-slate-400 cursor-not-allowed";
+  function editar(set: (t: string) => void) {
+    return (texto: string) => { set(texto); setSaved(false); };
+  }
 
   function handleSave() {
-    if (!hasValues || hasErrors) return;
-    addOrUpdate({ mes, año, hc, hp });
+    if (!puedeGuardar) return;
+    addOrUpdate({ mes, año, hc: hc.kwh, hp: hp.kwh });
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
   }
@@ -53,19 +68,13 @@ export default function RegistroPage() {
   function handleYearMesChange(newAño: number, newMes: number) {
     setAño(newAño);
     setMes(newMes);
-    setHcStr("");
-    setHpStr("");
-    setSaved(false);
-    setConfirmDelete(false);
+    limpiar();
   }
 
   function handleDelete() {
     if (!confirmDelete) { setConfirmDelete(true); return; }
     removeRegistro(mes, año);
-    setHcStr("");
-    setHpStr("");
-    setSaved(false);
-    setConfirmDelete(false);
+    limpiar();
   }
 
   return (
@@ -156,99 +165,20 @@ export default function RegistroPage() {
 
           {/* HC / HP inputs */}
           <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="input-hc" className="block text-xs font-semibold uppercase tracking-wider text-hc-600 mb-2">
-                HC — Heures Creuses
-              </label>
-              <input
-                id="input-hc"
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="0.1"
-                placeholder="Ej. 120"
-                value={hcStr}
-                onChange={e => { setHcStr(e.target.value); setSaved(false); }}
-                aria-invalid={hcError ? "true" : "false"}
-                aria-describedby={hcError ? "error-hc" : undefined}
-                className={`input-hc font-mono text-base ${hcError ? "border-red-500 bg-red-50" : ""}`}
-              />
-              {hcError && (
-                <p id="error-hc" role="alert" className="text-xs text-red-600 mt-1.5 font-semibold flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3 flex-shrink-0" />
-                  Debe ser un número válido y no negativo
-                </p>
-              )}
-              {!hcError && (
-                <p className="text-xs text-hc-600 mt-1.5 font-mono">
-                  Tarifa: {tarifaMes.hc.toFixed(5)} €/kWh
-                  {hc > 0 && (
-                    <span className="ml-2 text-hc-600 font-semibold">
-                      → {(hc * tarifaMes.hc).toFixed(3)} €
-                    </span>
-                  )}
-                </p>
-              )}
-            </div>
-            <div>
-              <label htmlFor="input-hp" className="block text-xs font-semibold uppercase tracking-wider text-hp-600 mb-2">
-                HP — Heures Pleines
-              </label>
-              <input
-                id="input-hp"
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="0.1"
-                placeholder="Ej. 133"
-                value={hpStr}
-                onChange={e => { setHpStr(e.target.value); setSaved(false); }}
-                aria-invalid={hpError ? "true" : "false"}
-                aria-describedby={hpError ? "error-hp" : undefined}
-                className={`input-hp font-mono text-base ${hpError ? "border-red-500 bg-red-50" : ""}`}
-              />
-              {hpError && (
-                <p id="error-hp" role="alert" className="text-xs text-red-600 mt-1.5 font-semibold flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3 flex-shrink-0" />
-                  Debe ser un número válido y no negativo
-                </p>
-              )}
-              {!hpError && (
-                <p className="text-xs text-hp-600 mt-1.5 font-mono">
-                  Tarifa: {tarifaMes.hp.toFixed(5)} €/kWh
-                  {hp > 0 && (
-                    <span className="ml-2 text-hp-600 font-semibold">
-                      → {(hp * tarifaMes.hp).toFixed(3)} €
-                    </span>
-                  )}
-                </p>
-              )}
-            </div>
+            <KwhInput banda="hc" etiqueta="HC — Heures Creuses" placeholder="Ej. 120"
+              texto={hcStr} lectura={hc} tarifa={tarifaMes.hc} onChange={editar(setHcStr)} />
+            <KwhInput banda="hp" etiqueta="HP — Heures Pleines" placeholder="Ej. 133"
+              texto={hpStr} lectura={hp} tarifa={tarifaMes.hp} onChange={editar(setHpStr)} />
           </div>
 
           {/* Save / Delete buttons */}
           <div className="space-y-2">
             <button
               onClick={handleSave}
-              disabled={Boolean(!hasValues || hasErrors)}
-              className={`w-full flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl font-semibold text-sm transition-all duration-200 min-h-[48px] ${saveBtnClass}`}
+              disabled={!puedeGuardar}
+              className={`w-full flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl font-semibold text-sm transition-all duration-200 min-h-[48px] ${CLASE_GUARDAR[estado]}`}
             >
-              {saved ? (
-                <>
-                  <CheckCircle className="w-[18px] h-[18px]" />
-                  ¡Guardado correctamente!
-                </>
-              ) : hasErrors ? (
-                <>
-                  <AlertCircle className="w-4 h-4" />
-                  Corrige los errores antes de guardar
-                </>
-              ) : (
-                <>
-                  <Save className="w-4 h-4" />
-                  {existing ? "Actualizar registro" : "Guardar registro"}
-                </>
-              )}
+              <ContenidoGuardar estado={estado} actualizar={Boolean(existing)} />
             </button>
 
             {existing && (
@@ -276,7 +206,7 @@ export default function RegistroPage() {
               </div>
             )}
 
-            {hasErrors && (
+            {estado === "error" && (
               <p className="text-xs text-red-600 mt-2 text-center font-semibold">
                 Los valores deben ser números no negativos válidos
               </p>
@@ -287,106 +217,7 @@ export default function RegistroPage() {
 
       {/* ── Live KPI preview ── */}
       <Suspense fallback={<KPISkeleton count={9} />}>
-        {preview && (
-          <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden animate-slide-up" style={{ animationDelay: "100ms" }}>
-          <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
-            <div className="w-6 h-6 rounded-lg bg-brand-50 flex items-center justify-center">
-              <Calculator className="w-3.5 h-3.5 text-brand-600" />
-            </div>
-            <span className="text-sm font-semibold text-slate-700">
-              Vista previa — {MESES[mes - 1]} {año}
-            </span>
-            <span className="ml-auto badge bg-slate-50 text-slate-500 border border-slate-200">
-              Cálculo en tiempo real
-            </span>
-          </div>
-
-          <div className="p-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div className="bg-white rounded-xl p-4 border border-slate-100">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">Consumo HC</p>
-              <p className="text-xl font-bold text-hc-700 tabular-nums">
-                {preview.hc.toFixed(3)}
-                <span className="text-xs font-normal ml-1 text-slate-400">kWh</span>
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl p-4 border border-slate-100">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">Consumo HP</p>
-              <p className="text-xl font-bold text-hp-700 tabular-nums">
-                {preview.hp.toFixed(3)}
-                <span className="text-xs font-normal ml-1 text-slate-400">kWh</span>
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl p-4 border border-slate-100">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">Consumo total</p>
-              <p className="text-xl font-bold text-indigo-700 tabular-nums">
-                {preview.total.toFixed(3)}
-                <span className="text-xs font-normal ml-1 text-slate-400">kWh</span>
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl p-4 border border-slate-100">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">Coste HC</p>
-              <p className="text-xl font-bold text-hc-700 tabular-nums">
-                {preview.costoHC.toFixed(3)}
-                <span className="text-xs font-normal ml-1 text-slate-400">€</span>
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl p-4 border border-slate-100">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">Coste HP</p>
-              <p className="text-xl font-bold text-hp-700 tabular-nums">
-                {preview.costoHP.toFixed(3)}
-                <span className="text-xs font-normal ml-1 text-slate-400">€</span>
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl p-4 border border-slate-100">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">Coste total</p>
-              <p className="text-xl font-bold text-violet-700 tabular-nums">
-                {preview.costoTotal.toFixed(3)}
-                <span className="text-xs font-normal ml-1 text-slate-400">€</span>
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl p-4 border border-slate-100">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">% HC / % HP</p>
-              <p className="text-xl font-bold tabular-nums">
-                <span className="text-hc-600">{preview.pctHC.toFixed(1)}%</span>
-                <span className="text-slate-300 mx-1">/</span>
-                <span className="text-hp-600">{preview.pctHP.toFixed(1)}%</span>
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl p-4 border border-slate-100">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">Dif. HP − HC</p>
-              <p className={`text-xl font-bold tabular-nums ${preview.difHCHP > 0 ? "text-hp-700" : "text-hc-700"}`}>
-                {Math.abs(preview.difHCHP).toFixed(3)}
-                <span className="text-xs font-normal ml-1 text-slate-400">kWh</span>
-              </p>
-            </div>
-          </div>
-
-          {/* HC/HP split bar */}
-          <div className="px-5 pb-5">
-            <div className="flex h-2 rounded-full overflow-hidden bg-slate-100 gap-0.5">
-              <div
-                className="bg-hc-500 rounded-l-full transition-all duration-500"
-                style={{ width: `${preview.pctHC}%` }}
-              />
-              <div
-                className="bg-hp-500 rounded-r-full transition-all duration-500"
-                style={{ width: `${preview.pctHP}%` }}
-              />
-            </div>
-            <div className="flex justify-between mt-1.5">
-              <span className="text-xs text-hc-600 font-semibold">HC {preview.pctHC.toFixed(1)}%</span>
-              <span className="text-xs text-hp-600 font-semibold">HP {preview.pctHP.toFixed(1)}%</span>
-            </div>
-          </div>
-        </div>
-        )}
+        {preview && <RegistroPreview kpi={preview} />}
       </Suspense>
     </div>
   );

@@ -64,6 +64,41 @@ describe('RegistroPage', () => {
     )
   })
 
+  it('rejects a negative value: marks the field invalid and blocks saving', () => {
+    render(<RegistroPage />)
+    const hc = screen.getByLabelText(/HC — Heures Creuses/i)
+    fireEvent.change(hc, { target: { value: '-5' } })
+    fireEvent.change(screen.getByLabelText(/HP — Heures Pleines/i), { target: { value: '200' } })
+    expect(hc).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByRole('alert')).toHaveTextContent(/no negativo/i)
+    const save = screen.getByRole('button', { name: /corrige los errores/i })
+    expect(save).toBeDisabled()
+    fireEvent.click(save)
+    expect(mockAddOrUpdate).not.toHaveBeenCalled()
+  })
+
+  it('shows the cost of each band next to its tariff', () => {
+    render(<RegistroPage />)
+    fireEvent.change(screen.getByLabelText(/HC — Heures Creuses/i), { target: { value: '100' } })
+    expect(screen.getByText(/→ 19\.008 €/)).toBeInTheDocument()
+  })
+
+  it('preview shows totals and the HC/HP split', () => {
+    render(<RegistroPage />)
+    fireEvent.change(screen.getByLabelText(/HC — Heures Creuses/i), { target: { value: '100' } })
+    fireEvent.change(screen.getByLabelText(/HP — Heures Pleines/i), { target: { value: '300' } })
+    expect(screen.getByText('400.000')).toBeInTheDocument()
+    expect(screen.getByText('HC 25.0%')).toBeInTheDocument()
+    expect(screen.getByText('HP 75.0%')).toBeInTheDocument()
+  })
+
+  it('shows "¡Guardado correctamente!" after saving', () => {
+    render(<RegistroPage />)
+    fireEvent.change(screen.getByLabelText(/HC — Heures Creuses/i), { target: { value: '100' } })
+    fireEvent.click(screen.getByRole('button', { name: /guardar registro/i }))
+    expect(screen.getByRole('button', { name: /guardado correctamente/i })).toBeInTheDocument()
+  })
+
   it('shows live KPI preview when HC value entered', () => {
     render(<RegistroPage />)
     fireEvent.change(screen.getByLabelText(/HC — Heures Creuses/i), { target: { value: '100' } })
