@@ -71,6 +71,31 @@ describe('ComparativaPage', () => {
       expect(screen.getByText('Var. media consumo')).toBeInTheDocument()
       expect(screen.getByText('Var. media coste')).toBeInTheDocument()
     })
+
+    it('shows the average consumption variation and the accumulated totals', () => {
+      render(<ComparativaPage />)
+      // ene 230→300 (+30,4 %), feb 250→300 (+20 %) → media +25,2 %
+      expect(screen.getByText('+25.2%')).toBeInTheDocument()
+      expect(screen.getByText('480.000')).toBeInTheDocument()
+      expect(screen.getByText('600.000')).toBeInTheDocument()
+    })
+
+    it('shows best and worst month with a signed variation', () => {
+      render(<ComparativaPage />)
+      expect(screen.getByText('+20.0% vs 2025')).toBeInTheDocument()
+      expect(screen.getByText('+30.4% vs 2025')).toBeInTheDocument()
+    })
+
+    it('does not print "+-" for the worst month when every month improved', () => {
+      mockGetByYear.mockImplementation((y: number) =>
+        y === 2025 ? kpi2025 : y === 2026
+          ? [calcularKPI({ mes: 1, año: 2026, hc: 70, hp: 130 }), calcularKPI({ mes: 2, año: 2026, hc: 90, hp: 150 })]
+          : []
+      )
+      render(<ComparativaPage />)
+      expect(screen.getByText('-13.0% vs 2025')).toBeInTheDocument()
+      expect(screen.getByText('-4.0% vs 2025')).toBeInTheDocument()
+    })
   })
 
   it('shows zero compared months and no best/worst month when no paired data', () => {

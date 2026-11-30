@@ -1,9 +1,15 @@
 import { KPIMensual } from "./data";
 
+/** Variación porcentual frente al valor anterior; null si no hay base. */
+export function variacion(actual: number, anterior: number | undefined): number | null {
+  if (!anterior) return null;
+  return ((actual - anterior) / anterior) * 100;
+}
+
 /** Variación porcentual redondeada frente al valor anterior; undefined si no hay base. */
 export function variacionPct(actual: number, anterior: number | undefined): number | undefined {
-  if (!anterior) return undefined;
-  return Math.round(((actual - anterior) / anterior) * 100);
+  const v = variacion(actual, anterior);
+  return v === null ? undefined : Math.round(v);
 }
 
 export type TotalesEnergia = { kwh: number; hc: number; hp: number; costo: number };
