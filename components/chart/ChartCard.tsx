@@ -45,7 +45,7 @@ type Props = {
   /** Contenido a la derecha de la cabecera (insignias, leyenda del año anterior...). */
   extra?: ReactNode;
   /** Ancho mínimo del área del gráfico antes de hacer scroll horizontal. */
-  anchoMinimo?: "min-w-[300px]" | "min-w-[500px]";
+  anchoMinimo?: "min-w-[300px]" | "min-w-[480px]" | "min-w-[500px]";
   tabla?: { columnas: Columna[]; filas: Celda[][] };
   children: ReactNode;
 };
