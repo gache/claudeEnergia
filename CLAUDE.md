@@ -67,4 +67,4 @@ npm run lint
 
 - localStorage: `energia-registros-v1`, `energia-tarifas-v2`
 - Debounce timeout: `EnergyContext.tsx` línea 138 (5000ms)
-- Sidebar ↔ MobileNav vía `md:` breakpoint (`max-w-[1600px]`)
+- Navegación: `components/Navbar.tsx` (barra superior; contenedor `max-w-[1600px]`)

@@ -7,7 +7,6 @@ export const ANOS_DISPONIBLES: number[] = (() => {
   const end = Math.max(current, 2026);
   return Array.from({ length: end - 2022 + 1 }, (_, i) => 2022 + i);
 })();
-export type AnoDisponible = number;
 
 export type TarifaMensual = {
   año: number;

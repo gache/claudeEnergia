@@ -2,11 +2,10 @@
 
 import { initializeApp, getApps } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
+import { getAuth } from "firebase/auth";
 
 let db: any = null;
 let auth: any = null;
-let googleProvider: any = null;
 let initialized = false;
 
 const firebaseConfig = {
@@ -24,30 +23,28 @@ export const isFirebaseConfigured = Boolean(
 );
 
 const initializeFirebase = () => {
-  if (initialized) return { db, auth, googleProvider };
+  if (initialized) return { db, auth };
   initialized = true;
 
   if (!isFirebaseConfigured) {
     console.warn(
       "Firebase no configurado (.env.local ausente o incompleto). La app funciona solo con localStorage."
     );
-    return { db, auth, googleProvider };
+    return { db, auth };
   }
 
   try {
     const app = getApps()[0] ?? initializeApp(firebaseConfig);
     db = getFirestore(app);
     auth = getAuth(app);
-    googleProvider = new GoogleAuthProvider();
   } catch (error) {
     console.error("Error inicializando Firebase:", error);
-    db = auth = googleProvider = null;
+    db = auth = null;
   }
 
-  return { db, auth, googleProvider };
+  return { db, auth };
 };
 
 export { initializeFirebase };
 export const getDb = () => initializeFirebase().db;
 export const getAuth_ = () => initializeFirebase().auth;
-export const getGoogleProvider = () => initializeFirebase().googleProvider;
