@@ -38,3 +38,11 @@ export function resumenPeriodo({ modo, mes, año, anterior }: {
 
   return { actual, previo, ahorro, hastaMes };
 }
+
+/**
+ * Último mes del año `año` que ya está completo al mirar hasta `mes`.
+ * El mes en curso aún no ha terminado: sus datos son parciales y no sirven para proyectar el año.
+ */
+export function ultimoMesCerrado({ año, mes, hoy }: { año: number; mes: number; hoy: { año: number; mes: number } }): number {
+  return año === hoy.año && mes >= hoy.mes ? hoy.mes - 1 : mes;
+}

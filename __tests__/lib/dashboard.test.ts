@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { calcularKPI } from '@/lib/data'
-import { resumenPeriodo } from '@/lib/dashboard'
+import { resumenPeriodo, ultimoMesCerrado } from '@/lib/dashboard'
 
 const k = (mes: number, año: number, hc: number, hp: number) => calcularKPI({ mes, año, hc, hp })
 const año = [k(1, 2026, 100, 100), k(2, 2026, 50, 150), k(3, 2026, 999, 999)]
@@ -33,5 +33,24 @@ describe('resumenPeriodo', () => {
 
   it('returns null when the selected month has no data', () => {
     expect(resumenPeriodo({ modo: 'mes', mes: 5, año, anterior })).toBeNull()
+  })
+})
+
+describe('ultimoMesCerrado', () => {
+  it('the current month of the current year is still open', () => {
+    expect(ultimoMesCerrado({ año: 2026, mes: 12, hoy: { año: 2026, mes: 12 } })).toBe(11)
+    expect(ultimoMesCerrado({ año: 2026, mes: 5, hoy: { año: 2026, mes: 5 } })).toBe(4)
+  })
+
+  it('a month already past is closed', () => {
+    expect(ultimoMesCerrado({ año: 2026, mes: 3, hoy: { año: 2026, mes: 12 } })).toBe(3)
+  })
+
+  it('any month of a past year is closed', () => {
+    expect(ultimoMesCerrado({ año: 2025, mes: 12, hoy: { año: 2026, mes: 1 } })).toBe(12)
+  })
+
+  it('in January nothing of the current year is closed yet', () => {
+    expect(ultimoMesCerrado({ año: 2026, mes: 1, hoy: { año: 2026, mes: 1 } })).toBe(0)
   })
 })

@@ -5,7 +5,7 @@ import { Zap, BarChart3, PenLine, Wallet, ArrowLeftRight, AlertTriangle } from "
 import { useEnergy } from "@/lib/EnergyContext";
 import { MESES, KPIMensual } from "@/lib/data";
 import { variacionPct, proyectarAño } from "@/lib/proyeccion";
-import { resumenPeriodo, type Modo } from "@/lib/dashboard";
+import { resumenPeriodo, ultimoMesCerrado, type Modo } from "@/lib/dashboard";
 import ChartSkeleton from "@/components/ChartSkeleton";
 import { diferido } from "@/components/diferido";
 import ComparativaMeses from "@/components/ComparativaMeses";
@@ -146,7 +146,9 @@ export default function DashboardPage() {
     );
   }
 
-  const proyeccion = proyectarAño(r.hastaMes, kpisAnterior, mes);
+  // El mes en curso es parcial: la estimación del año se apoya solo en meses cerrados.
+  const cierre = ultimoMesCerrado({ año, mes, hoy: { año: añoHoy, mes: mesHoy } });
+  const proyeccion = proyectarAño(r.hastaMes.filter(k => k.mes <= cierre), kpisAnterior, cierre);
 
   return (
     <div className="escalonado space-y-7">
