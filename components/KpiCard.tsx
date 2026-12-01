@@ -87,7 +87,7 @@ export default function KpiCard({ label, value, unit, subLabel, comparacion, acc
   return (
     <div className="bg-white border border-slate-100 rounded-2xl shadow-card-md p-5 tarjeta-hover group">
       <div className="flex items-start justify-between mb-3">
-        <p className={`text-sm font-bold uppercase tracking-widest ${cfg.label}`} style={{ fontFamily: "var(--font-jakarta, sans-serif)" }}>{label}</p>
+        <p className={`text-sm font-bold uppercase tracking-widest ${cfg.label}`}>{label}</p>
         {Icon && (
           <div className={`w-8 h-8 rounded-lg ${cfg.iconBg} flex items-center justify-center flex-shrink-0 transition-all duration-300`}>
             <Icon className={`w-4 h-4 ${cfg.icon}`} />

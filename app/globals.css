@@ -1,6 +1,4 @@
 /* ── Google Fonts ─────────────────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -50,7 +48,6 @@ html {
 body {
   background: var(--bg-page);
   color: var(--text-primary);
-  font-family: var(--font-inter, "Inter"), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   line-height: 1.6;
   overflow-x: hidden;
 }
@@ -88,25 +85,10 @@ body {
     @apply shadow-card-lg;
   }
 
-  /* KPI number */
-  .kpi-value {
-    @apply text-3xl font-bold tabular-nums tracking-tight;
-    font-family: var(--font-sora, "Sora"), var(--font-inter, "Inter"), sans-serif;
-  }
-  .kpi-label {
-    @apply text-xs font-semibold uppercase tracking-widest text-slate-500;
-    font-family: var(--font-sora, "Sora"), var(--font-inter, "Inter"), sans-serif;
-  }
 
   /* Section header */
   .section-title {
     @apply text-xl font-black text-slate-900 tracking-tight;
-    font-family: var(--font-jakarta, sans-serif);
-  }
-
-  /* Mono numbers */
-  .num {
-    @apply font-mono tabular-nums;
   }
 
   /* Badge base */

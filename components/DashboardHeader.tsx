@@ -58,10 +58,10 @@ export default function DashboardHeader({ año, años, onAño, mes, mesesConDato
     <div className="flex flex-col gap-2">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
         <div>
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-widest" style={{ fontFamily: "var(--font-space-mono, monospace)" }}>
+          <p className="text-xs font-semibold text-slate-500 uppercase tracking-widest font-mono">
             {modo === "mes" ? `${nombreMes} ${año}` : `Ene–${nombreMes} ${año}`}
           </p>
-          <h1 className="text-3xl font-black text-slate-900 leading-tight tracking-tight" style={{ fontFamily: "var(--font-jakarta, sans-serif)" }}>
+          <h1 className="text-3xl font-black text-slate-900 leading-tight tracking-tight">
             Dashboard Energético
           </h1>
         </div>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fira_Code, Fira_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import SyncStatusBanner from "@/components/SyncStatusBanner";
@@ -7,18 +7,17 @@ import { EnergyProvider } from "@/lib/EnergyContext";
 import { AuthProvider } from "@/lib/AuthContext";
 import ProtectedLayout from "@/components/ProtectedLayout";
 
-const firaCode = Fira_Code({
+// Texto: Plus Jakarta Sans. Cifras y datos: JetBrains Mono. Autoalojadas por next/font (sin @import bloqueante).
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-fira-code",
+  variable: "--font-jakarta",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
 });
 
-const firaSans = Fira_Sans({
+const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-fira-sans",
+  variable: "--font-jetbrains",
   display: "swap",
-  weight: ["300", "400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -29,8 +28,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${firaCode.variable} ${firaSans.variable}`}>
-      <body className="flex flex-col min-h-screen antialiased">
+    <html lang="es" className={`${jakarta.variable} ${jetbrains.variable}`}>
+      <body className="flex flex-col min-h-screen antialiased font-sans">
         <AuthProvider>
           <EnergyProvider>
             <ProtectedLayout>

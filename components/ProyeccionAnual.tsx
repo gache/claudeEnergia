@@ -19,7 +19,7 @@ export default function ProyeccionAnual({ proyeccion: p, año }: { proyeccion: P
       <div className="flex items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-indigo-500" />
-          <h2 className="text-base font-black text-slate-900" style={{ fontFamily: "var(--font-jakarta, sans-serif)" }}>
+          <h2 className="text-base font-black text-slate-900">
             Estimado {año}
           </h2>
         </div>

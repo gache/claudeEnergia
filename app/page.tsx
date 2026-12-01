@@ -17,7 +17,6 @@ const ConsumoHCHPChart = dynamic(() => import("@/components/ConsumoHCHPChart"), 
 const CostoEvolucionChart = dynamic(() => import("@/components/CostoEvolucionChart"), { ssr: false });
 const DonutHCHP = dynamic(() => import("@/components/DonutHCHP"), { ssr: false });
 
-const JAKARTA = { fontFamily: "var(--font-jakarta, sans-serif)" };
 const UMBRAL_ALERTA = 15;
 
 /** Variación y margen (anterior − actual) de un campo; undefined si no hay base para comparar. */
@@ -71,11 +70,11 @@ function Reparto({ d }: { d: KPIMensual }) {
   return (
     <div className="escalonado grid grid-cols-1 xl:grid-cols-2 gap-5">
       <div className={tarjeta}>
-        <h2 className={titulo} style={JAKARTA}>Participación del consumo</h2>
+        <h2 className={titulo}>Participación del consumo</h2>
         <DonutHCHP hcPct={d.pctHC} hpPct={d.pctHP} hcKwh={d.hc} hpKwh={d.hp} total={d.total} />
       </div>
       <div className={tarjeta}>
-        <h2 className={titulo} style={JAKARTA}>Desglose del costo</h2>
+        <h2 className={titulo}>Desglose del costo</h2>
         <DonutHCHP
           hcPct={pctDe(d.costoHC, d.costoTotal)} hpPct={pctDe(d.costoHP, d.costoTotal)}
           hcKwh={d.costoHC} hpKwh={d.costoHP}

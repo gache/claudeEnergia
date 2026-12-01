@@ -2,8 +2,6 @@ import type { KPIMensual } from "@/lib/data";
 import { MESES, porMes } from "@/lib/data";
 import { variacionPct } from "@/lib/proyeccion";
 
-const JAKARTA = { fontFamily: "var(--font-jakarta, sans-serif)" };
-
 /** Única decisión de color para una variación: bajar es bueno. */
 const tono = (v: number) =>
   v < 0 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
@@ -57,7 +55,7 @@ function TarjetaMes({ d, prev, año, seleccionado }: {
     >
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <h3 className="text-base font-black text-slate-900" style={JAKARTA}>{MESES[d.mes - 1]}</h3>
+          <h3 className="text-base font-black text-slate-900">{MESES[d.mes - 1]}</h3>
           {seleccionado && <span className="text-[10px] font-bold text-indigo-600 bg-indigo-100 px-1.5 py-0.5 rounded">sel</span>}
         </div>
         <Variacion v={variacionPct(d.total, prev?.total)} className="text-xs font-bold px-2 py-0.5 rounded-lg border" />
@@ -103,7 +101,7 @@ export default function ComparativaMeses({ meses, anteriores, año, mesSeleccion
 
   return (
     <div className="">
-      <h2 className="text-xl font-black text-slate-900 tracking-tight mb-4" style={JAKARTA}>
+      <h2 className="text-xl font-black text-slate-900 tracking-tight mb-4">
         {meses.length === 1 ? "Mes seleccionado" : `Últimos ${meses.length} meses`} — {año} vs {año - 1}
       </h2>
       <div className={`grid gap-4 ${COLUMNAS[Math.min(meses.length, 3) - 1]}`}>

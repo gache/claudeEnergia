@@ -1,7 +1,5 @@
 import { Leaf, DollarSign } from "lucide-react";
 
-const JAKARTA = { fontFamily: "var(--font-jakarta, sans-serif)" };
-
 /** Tarjeta de ahorro: verde si valor ≥ 0 (se ahorró), roja con "+" si se gastó más. */
 export function TarjetaAhorro({ icono: Icono, titulo, valor, decimales, unidad, nota }: {
   icono: React.ElementType; titulo: string; valor: number; decimales: number; unidad: string; nota: string;
@@ -29,7 +27,7 @@ export default function AhorroAcumulado({ kwh, eur, añoAnterior, nombreMes }: {
 }) {
   return (
     <div className="">
-      <h2 className="text-xl font-black text-slate-900 tracking-tight mb-4" style={JAKARTA}>
+      <h2 className="text-xl font-black text-slate-900 tracking-tight mb-4">
         Ahorro acumulado — Ene–{nombreMes}
       </h2>
       <div className="grid grid-cols-2 gap-4">
