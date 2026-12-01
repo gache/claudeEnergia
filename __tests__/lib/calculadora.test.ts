@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { desplazarCarga, simularTarifa, tendencia, ratioHPHC, anualizar } from '@/lib/calculadora'
+import { desplazarCarga, simularTarifa, tendencia, ratioHPHC, anualizar, aOtraFranja } from '@/lib/calculadora'
 
 const tarifa = { hc: 0.2, hp: 0.3 }
 
@@ -52,5 +52,20 @@ describe("desplazarCarga: diferencia", () => {
   it("is the cost change (negative = saves); it grows if HC is dearer than HP", () => {
     expect(desplazarCarga({ hc: 100, hp: 200 }, { hc: 0.2, hp: 0.3 }, 50).diferencia).toBeCloseTo(-5)
     expect(desplazarCarga({ hc: 100, hp: 200 }, { hc: 0.3, hp: 0.2 }, 50).diferencia).toBeCloseTo(5)
+  })
+})
+
+describe('aOtraFranja', () => {
+  const tarifa = { hc: 0.2, hp: 0.3 }
+
+  it('prices the HC kWh at the HP rate and the HP kWh at the HC rate', () => {
+    const r = aOtraFranja({ hc: 100, hp: 40 }, tarifa)
+    expect(r.hc).toEqual({ kwh: 100, actual: 20, enOtra: 30, diferencia: expect.closeTo(10, 9) })
+    expect(r.hp).toEqual({ kwh: 40, actual: 12, enOtra: 8, diferencia: expect.closeTo(-4, 9) })
+  })
+
+  it('a band without consumption costs nothing either way', () => {
+    const r = aOtraFranja({ hc: 0, hp: 10 }, tarifa)
+    expect(r.hc).toEqual({ kwh: 0, actual: 0, enOtra: 0, diferencia: 0 })
   })
 })

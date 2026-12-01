@@ -19,6 +19,17 @@ export function simularTarifa(c: Consumo, actual: Tarifa, simulada: Tarifa) {
   return { costoActual, costo: costoSimulado, diferencia: costoSimulado - costoActual };
 }
 
+/** Lo que cuestan `kwh` a su precio y al de la otra franja. diferencia > 0 = en la otra franja saldría más caro. */
+const aOtroPrecio = (kwh: number, propio: number, otro: number) => ({
+  kwh, actual: kwh * propio, enOtra: kwh * otro, diferencia: kwh * (otro - propio),
+});
+
+/** El mismo consumo de cada franja valorado al precio de la otra: HC a precio HP y HP a precio HC. */
+export const aOtraFranja = (c: Consumo, t: Tarifa) => ({
+  hc: aOtroPrecio(c.hc, t.hc, t.hp),
+  hp: aOtroPrecio(c.hp, t.hp, t.hc),
+});
+
 export type Tendencia = "ahorro" | "extra" | "igual";
 
 export const tendencia = (diferencia: number): Tendencia =>

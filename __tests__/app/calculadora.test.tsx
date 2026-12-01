@@ -78,15 +78,30 @@ describe('CalculadoraPage', () => {
     expect(screen.getByText(/simulador de tarifas alternativas/i)).toBeInTheDocument()
   })
 
-  it('reads in order: inputs, current cost, tariff simulator, load shift', () => {
+  it('reads in order: inputs, current cost, other band, load shift, tariff simulator', () => {
     render(<CalculadoraPage />)
     fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: '100' } })
     fireEvent.change(screen.getAllByRole('spinbutton')[1], { target: { value: '100' } })
     const simulador = screen.getByText(/simulador de tarifas alternativas/i)
     const coste = screen.getByRole('heading', { name: /coste actual/i })
     const desplazamiento = screen.getByRole('heading', { name: /desplazamiento de carga/i })
-    expect(coste.compareDocumentPosition(simulador) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(simulador.compareDocumentPosition(desplazamiento) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(coste.compareDocumentPosition(desplazamiento) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(desplazamiento.compareDocumentPosition(simulador) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('shows what the HC kWh would cost at the HP price, and vice versa', () => {
+    render(<CalculadoraPage />)
+    fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: '100' } })
+    fireEvent.change(screen.getAllByRole('spinbutton')[1], { target: { value: '40' } })
+    const bloque = screen.getByRole('heading', { name: /mismo consumo en la otra franja/i }).closest('div')!.parentElement!
+    // 100 kWh HC: 19.008 € a su precio, 27.436 € a precio HP (+8.428 €)
+    expect(bloque).toHaveTextContent('19.008 €')
+    expect(bloque).toHaveTextContent('27.436 €')
+    expect(bloque).toHaveTextContent('+8.428 €')
+    // 40 kWh HP: 10.974 € a su precio, 7.603 € a precio HC (-3.371 €)
+    expect(bloque).toHaveTextContent('10.974 €')
+    expect(bloque).toHaveTextContent('7.603 €')
+    expect(bloque).toHaveTextContent('-3.371 €')
   })
 
   it('shows inline HC cost preview when HC value entered', () => {

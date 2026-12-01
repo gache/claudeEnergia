@@ -10,6 +10,7 @@ import SelectorMesAño from "@/components/SelectorMesAño";
 import { usePeriodo } from "@/lib/usePeriodo";
 import { leerKwh } from "@/lib/registro";
 import DesplazamientoCarga from "@/components/DesplazamientoCarga";
+import OtraFranja from "@/components/OtraFranja";
 import SimuladorTarifas from "@/components/SimuladorTarifas";
 import CabeceraPagina, { Insignia } from "@/components/ui/CabeceraPagina";
 
@@ -118,6 +119,16 @@ export default function CalculadoraPage() {
           </div>
 
           <div className="lg:col-start-1 lg:row-start-2 [&>div]:h-full">
+            <OtraFranja consumo={consumo} tarifa={currentTarifa} />
+          </div>
+
+          {hp > 0 && (
+            <div className="lg:col-start-2 lg:row-start-2 [&>div]:h-full">
+              <DesplazamientoCarga consumo={consumo} tarifa={currentTarifa} kwh={shift} onChange={setShift} />
+            </div>
+          )}
+
+          <div className="lg:col-span-2 lg:row-start-3 [&>div]:h-full">
             <SimuladorTarifas
               consumo={consumo}
               actual={currentTarifa}
@@ -127,12 +138,6 @@ export default function CalculadoraPage() {
               onChangeHP={setSimHPRate}
             />
           </div>
-
-          {hp > 0 && (
-            <div className="lg:col-start-2 lg:row-start-2 [&>div]:h-full">
-              <DesplazamientoCarga consumo={consumo} tarifa={currentTarifa} kwh={shift} onChange={setShift} />
-            </div>
-          )}
         </>
       )}
       </div>
