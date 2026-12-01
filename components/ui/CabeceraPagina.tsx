@@ -29,7 +29,7 @@ export default function CabeceraPagina({ titulo, descripcion, insignias, accione
         <div className="h-1 w-12 rounded-full bg-gradient-to-r from-hc-500 to-hp-500 mt-2 mx-auto" />
         <p className="text-slate-500 text-sm mt-3">{descripcion}</p>
       </div>
-      {acciones && <div className="lg:justify-self-end">{acciones}</div>}
+      {acciones && <div className="flex justify-center lg:justify-end lg:self-center">{acciones}</div>}
     </div>
   );
 }

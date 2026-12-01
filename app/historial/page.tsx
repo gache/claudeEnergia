@@ -126,15 +126,14 @@ export default function HistorialPage() {
           {mesesHP > 0 && <Insignia tono="hp">{mesesHP}m HP</Insignia>}
         </>}
         acciones={
-          <div className="flex gap-2 flex-wrap items-center">
+          <div className="flex flex-col gap-3 items-center lg:items-end">
             {hayDatos && (
               <button onClick={() => descargarCSV(csvConsumo(datos), `consumo-energia-${año}.csv`)} className="btn-secondary flex items-center gap-2 text-xs">
                 <Download className="w-3.5 h-3.5" />
                 Exportar CSV
               </button>
             )}
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Año:</span>
-            <Chips etiqueta="Año" opciones={OPCIONES_AÑO} valor={año} onChange={setAño} variante="grande" className="flex gap-2 flex-wrap" />
+            <Chips etiqueta="Año" opciones={OPCIONES_AÑO} valor={año} onChange={setAño} variante="grande" className="flex gap-2 flex-wrap justify-center lg:justify-end" />
           </div>
         } />
 

@@ -65,7 +65,7 @@ export default function DashboardHeader({ año, años, onAño, mes, mesesConDato
           <h1 className="titulo-pagina">Dashboard Energético</h1>
           <div className="h-1 w-12 rounded-full bg-gradient-to-r from-hc-500 to-hp-500 mt-2 mx-auto" />
         </div>
-        <div className="flex items-center gap-2 flex-wrap lg:justify-self-end lg:justify-end">
+        <div className="flex items-center gap-2 flex-wrap lg:self-center lg:justify-end">
           {tarifa && (
             <>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-hc-700 bg-hc-50 border border-hc-200 px-2.5 py-1 rounded-lg">
