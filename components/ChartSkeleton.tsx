@@ -1,11 +1,22 @@
 "use client";
 
+import { Barra, TarjetaEsqueleto } from "@/components/ui/Esqueleto";
+
+function LeyendaFalsa() {
+  return (
+    <div className="flex items-center gap-2">
+      <div className="w-2.5 h-2.5 rounded-full bg-slate-200" />
+      <Barra tamaño="h-3 w-24" />
+    </div>
+  );
+}
+
 export default function ChartSkeleton() {
   return (
-    <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 p-6 animate-pulse">
+    <TarjetaEsqueleto className="p-6">
       <div className="mb-6">
-        <div className="h-5 bg-slate-200 rounded w-48 mb-2" />
-        <div className="h-3 bg-slate-100 rounded w-64" />
+        <Barra tamaño="h-5 w-48 mb-2" />
+        <Barra tamaño="h-3 w-64" suave />
       </div>
 
       <div className="flex items-end gap-3 justify-center h-64">
@@ -16,15 +27,9 @@ export default function ChartSkeleton() {
       </div>
 
       <div className="flex items-center justify-center gap-4 mt-6 pt-4 border-t border-slate-100">
-        <div className="flex items-center gap-2">
-          <div className="w-2.5 h-2.5 rounded-full bg-slate-200" />
-          <div className="h-3 bg-slate-200 rounded w-24" />
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-2.5 h-2.5 rounded-full bg-slate-200" />
-          <div className="h-3 bg-slate-200 rounded w-24" />
-        </div>
+        <LeyendaFalsa />
+        <LeyendaFalsa />
       </div>
-    </div>
+    </TarjetaEsqueleto>
   );
 }
