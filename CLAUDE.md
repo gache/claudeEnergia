@@ -60,6 +60,12 @@ const { registros, tarifas, addOrUpdate, getTarifa, kpiFor, getByYear } = useEne
 NEXT_PUBLIC_FIREBASE_API_KEY / AUTH_DOMAIN / PROJECT_ID / STORAGE_BUCKET / MESSAGING_SENDER_ID / APP_ID
 ```
 
+## Dependencias (npm audit)
+
+Corregido con `npm audit fix`. Quedan 6 avisos que **solo** se arreglan con saltos mayores y no afectan a esta app:
+- `next` 14.2.35 (última 14.x) y `postcss`: optimizador de imágenes / servidores propios; no se usa `next/image`. Se resuelven migrando a Next 15/16 (tarea aparte).
+- `firebase`/`@grpc/grpc-js`: fallos del servidor gRPC; el SDK web no lo ejecuta. `npm` propone *bajar* a firebase 9: no hacerlo.
+
 ## Dev
 
 ```bash
