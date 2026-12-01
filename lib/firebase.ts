@@ -18,7 +18,7 @@ const firebaseConfig = {
 };
 
 /** true si las variables mínimas de Firebase están definidas en .env.local */
-export const isFirebaseConfigured = Boolean(
+const isFirebaseConfigured = Boolean(
   firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId
 );
 

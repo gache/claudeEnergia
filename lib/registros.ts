@@ -3,7 +3,7 @@ import { TARIFA_HC, TARIFA_HP } from "./data";
 type ConFecha = { año: number; mes: number };
 
 /** Orden cronológico (más antiguo primero). */
-export const porFecha = (a: ConFecha, b: ConFecha) => (a.año !== b.año ? a.año - b.año : a.mes - b.mes);
+const porFecha = (a: ConFecha, b: ConFecha) => (a.año !== b.año ? a.año - b.año : a.mes - b.mes);
 
 /** Sustituye el elemento del mismo año+mes o lo añade manteniendo el orden por fecha. */
 export function reemplazarOAñadir<T extends ConFecha>(lista: T[], item: T): T[] {
