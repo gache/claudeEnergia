@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { conSigno } from "@/lib/formato";
 import { simularTarifa, tendencia, type Consumo, type Tarifa, type Tendencia } from "@/lib/calculadora";
 
 const ESTILO: Record<Tendencia, { caja: string; titulo: string; cifra: string; anual: string; texto: string }> = {
@@ -6,8 +7,6 @@ const ESTILO: Record<Tendencia, { caja: string; titulo: string; cifra: string; a
   extra:  { caja: "bg-red-50 border-red-200",         titulo: "text-red-500",     cifra: "text-red-600",     anual: "text-red-500",     texto: "Coste adicional" },
   igual:  { caja: "bg-slate-50 border-slate-200",     titulo: "text-slate-400",   cifra: "text-slate-400",   anual: "text-slate-400",   texto: "Sin diferencia" },
 };
-
-const conSigno = (n: number, decimales: number) => `${n > 0 ? "+" : ""}${n.toFixed(decimales)}`;
 
 type Props = {
   consumo: Consumo;

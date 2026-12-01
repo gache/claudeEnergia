@@ -1,6 +1,7 @@
 import type { KPIMensual } from "@/lib/data";
 import { MESES, porMes } from "@/lib/data";
 import { variacionPct } from "@/lib/proyeccion";
+import { conSigno } from "@/lib/formato";
 
 /** Única decisión de color para una variación: bajar es bueno. */
 const tono = (v: number) =>
@@ -8,11 +9,9 @@ const tono = (v: number) =>
   : v > 0 ? "bg-red-50 text-red-600 border-red-200"
   : "bg-slate-50 text-slate-500 border-slate-200";
 
-const conSigno = (v: number) => `${v > 0 ? "+" : ""}${v}%`;
-
 function Variacion({ v, className }: { v: number | undefined; className: string }) {
   if (v === undefined) return null;
-  return <span className={`${className} ${tono(v)}`}>{conSigno(v)}</span>;
+  return <span className={`${className} ${tono(v)}`}>{conSigno(v, 0)}%</span>;
 }
 
 function MetricRow({ label, curr, prev, color }: { label: string; curr: number; prev?: number; color: string }) {

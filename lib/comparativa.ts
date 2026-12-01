@@ -1,5 +1,6 @@
 import { KPIMensual, porMes } from "./data";
 import { variacion } from "./proyeccion";
+import { conSigno } from "./formato";
 
 export type FilaComparativa = {
   mes: number;
@@ -79,5 +80,5 @@ export function compararAños(base: KPIMensual[], comparado: KPIMensual[]) {
 
 /** "+3.2%" / "-3.2%" / "0.0%" */
 export function formatearVariacion(v: number): string {
-  return `${v > 0 ? "+" : ""}${v.toFixed(1)}%`;
+  return `${conSigno(v, 1)}%`;
 }
