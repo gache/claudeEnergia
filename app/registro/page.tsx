@@ -7,6 +7,7 @@ import { MESES, calcularKPI } from "@/lib/data";
 import { leerKwh, estadoGuardado, type EstadoGuardado } from "@/lib/registro";
 import KwhInput from "@/components/KwhInput";
 import SelectorMesAño from "@/components/SelectorMesAño";
+import { usePeriodo } from "@/lib/usePeriodo";
 import RegistroPreview from "@/components/RegistroPreview";
 import CabeceraPagina, { Insignia } from "@/components/ui/CabeceraPagina";
 
@@ -26,8 +27,7 @@ function ContenidoGuardar({ estado, actualizar }: { estado: EstadoGuardado; actu
 export default function RegistroPage() {
   const { addOrUpdate, removeRegistro, kpiFor, getTarifa } = useEnergy();
 
-  const [año, setAño]     = useState(new Date().getFullYear());
-  const [mes, setMes]     = useState(new Date().getMonth() + 1);
+  const { año, mes, setPeriodo } = usePeriodo();
   const [hcStr, setHcStr] = useState("");
   const [hpStr, setHpStr] = useState("");
   const [saved, setSaved] = useState(false);
@@ -66,9 +66,8 @@ export default function RegistroPage() {
     setHpStr(String(existing.hp));
   }
 
-  function handleYearMesChange(newAño: number, newMes: number) {
-    setAño(newAño);
-    setMes(newMes);
+  function cambiarPeriodo(nuevoAño: number, nuevoMes: number) {
+    setPeriodo(nuevoAño, nuevoMes);
     limpiar();
   }
 
@@ -95,7 +94,7 @@ export default function RegistroPage() {
         </div>
 
         <div className="p-6 space-y-5">
-          <SelectorMesAño año={año} mes={mes} onChange={handleYearMesChange} />
+          <SelectorMesAño año={año} mes={mes} onChange={cambiarPeriodo} />
 
           {/* Existing entry notice */}
           {existing && (

@@ -7,6 +7,7 @@ import { MESES } from "@/lib/data";
 import { costo } from "@/lib/calculadora";
 import KwhInput from "@/components/KwhInput";
 import SelectorMesAño from "@/components/SelectorMesAño";
+import { usePeriodo } from "@/lib/usePeriodo";
 import { leerKwh } from "@/lib/registro";
 import DesplazamientoCarga from "@/components/DesplazamientoCarga";
 import SimuladorTarifas from "@/components/SimuladorTarifas";
@@ -31,8 +32,7 @@ function ResultRow({ label, value, unit, highlight }: { label: string; value: st
 export default function CalculadoraPage() {
   const { kpiFor, getTarifa } = useEnergy();
 
-  const [año, setAño]   = useState(new Date().getFullYear());
-  const [mes, setMes]   = useState(new Date().getMonth() + 1);
+  const { año, mes, setPeriodo } = usePeriodo();
   const [hcStr, setHcStr] = useState("");
   const [hpStr, setHpStr] = useState("");
   // Vacío = usar la tarifa del mes seleccionado
@@ -75,7 +75,7 @@ export default function CalculadoraPage() {
         <div className="h-1 bg-gradient-to-r from-hc-500 via-brand-500 to-hp-500 opacity-80" />
         <div className="p-6 space-y-5">
 
-          <SelectorMesAño año={año} mes={mes} onChange={(a, m) => { setAño(a); setMes(m); }} />
+          <SelectorMesAño año={año} mes={mes} onChange={setPeriodo} />
 
           {/* Load existing button */}
           {existing && (

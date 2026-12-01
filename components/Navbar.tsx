@@ -10,6 +10,7 @@ import {
 import { useEnergy } from "@/lib/EnergyContext";
 import { ANOS_DISPONIBLES, MESES } from "@/lib/data";
 import { ratioHPHC } from "@/lib/calculadora";
+import { usePeriodo } from "@/lib/usePeriodo";
 import Chips, { opcionesAño } from "@/components/ui/Chips";
 
 const nav = [
@@ -43,14 +44,13 @@ function BotonPanel({ onClick, primario = false, children }: { onClick: () => vo
 
 function TarifasPanel() {
   const { getTarifa, setTarifa } = useEnergy();
-  const [año, setAño] = useState(ANOS_DISPONIBLES[ANOS_DISPONIBLES.length - 1]);
-  const [mes, setMes] = useState(new Date().getMonth() + 1);
+  const { año, mes, setPeriodo } = usePeriodo(ANOS_DISPONIBLES[ANOS_DISPONIBLES.length - 1]);
   const [borrador, setBorrador] = useState<Borrador | null>(null);
 
   const tarifa = getTarifa(año, mes);
   const ratio = ratioHPHC(tarifa);
   /** Cambiar de periodo descarta una edición a medias. */
-  const elegir = <T,>(set: (v: T) => void) => (v: T) => { set(v); setBorrador(null); };
+  const elegir = (nuevoAño: number, nuevoMes: number) => { setPeriodo(nuevoAño, nuevoMes); setBorrador(null); };
 
   function guardar() {
     if (!borrador) return;
@@ -78,8 +78,8 @@ function TarifasPanel() {
         )}
       </div>
 
-      <Chips etiqueta="Año de la tarifa" variante="oscuro" opciones={OPCIONES_AÑO} valor={año} onChange={elegir(setAño)} className="flex gap-1 flex-wrap mb-2" />
-      <Chips etiqueta="Mes de la tarifa" variante="oscuro" opciones={OPCIONES_MES} valor={mes} onChange={elegir(setMes)} className="grid grid-cols-4 gap-1 mb-3" />
+      <Chips etiqueta="Año de la tarifa" variante="oscuro" opciones={OPCIONES_AÑO} valor={año} onChange={a => elegir(a, mes)} className="flex gap-1 flex-wrap mb-2" />
+      <Chips etiqueta="Mes de la tarifa" variante="oscuro" opciones={OPCIONES_MES} valor={mes} onChange={m => elegir(año, m)} className="grid grid-cols-4 gap-1 mb-3" />
 
       <div className="space-y-2">
         <p className="text-[9px] text-slate-500 font-mono">{MESES[mes - 1]} {año}</p>
