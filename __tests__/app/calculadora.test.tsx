@@ -78,30 +78,40 @@ describe('CalculadoraPage', () => {
     expect(screen.getByText(/simulador de tarifas alternativas/i)).toBeInTheDocument()
   })
 
-  it('reads in order: inputs, current cost, other band, load shift, tariff simulator', () => {
-    render(<CalculadoraPage />)
-    fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: '100' } })
-    fireEvent.change(screen.getAllByRole('spinbutton')[1], { target: { value: '100' } })
-    const simulador = screen.getByText(/simulador de tarifas alternativas/i)
-    const coste = screen.getByRole('heading', { name: /coste actual/i })
-    const desplazamiento = screen.getByRole('heading', { name: /desplazamiento de carga/i })
-    expect(coste.compareDocumentPosition(desplazamiento) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(desplazamiento.compareDocumentPosition(simulador) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  })
-
-  it('shows what the HC kWh would cost at the HP price, and vice versa', () => {
+  it('compares each band with the other one in a table', () => {
     render(<CalculadoraPage />)
     fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: '100' } })
     fireEvent.change(screen.getAllByRole('spinbutton')[1], { target: { value: '40' } })
-    const bloque = screen.getByRole('heading', { name: /mismo consumo en la otra franja/i }).closest('div')!.parentElement!
-    // 100 kWh HC: 19.008 € a su precio, 27.436 € a precio HP (+8.428 €)
-    expect(bloque).toHaveTextContent('19.008 €')
-    expect(bloque).toHaveTextContent('27.436 €')
-    expect(bloque).toHaveTextContent('+8.428 €')
-    // 40 kWh HP: 10.974 € a su precio, 7.603 € a precio HC (-3.371 €)
-    expect(bloque).toHaveTextContent('10.974 €')
-    expect(bloque).toHaveTextContent('7.603 €')
-    expect(bloque).toHaveTextContent('-3.371 €')
+    const tabla = screen.getByRole('table', { name: /comparación hc y hp/i })
+    const celdas = Array.from(tabla.querySelectorAll('tbody tr')).map(f => Array.from(f.querySelectorAll('td,th')).map(c => c.textContent))
+    // HC: 100 kWh = 19.008 €; a precio HP = 27.436 € (+8.428 €)
+    expect(celdas[0]).toEqual(['HC · 100 kWh', '19.008 €', '27.436 €', '+8.428 €'])
+    // HP: 40 kWh = 10.974 €; a precio HC = 7.603 € (-3.371 €)
+    expect(celdas[1]).toEqual(['HP · 40 kWh', '10.974 €', '7.603 €', '-3.371 €'])
+    // Total actual
+    expect(celdas[2][0]).toBe('Total · 140 kWh')
+    expect(celdas[2][1]).toBe('29.982 €')
+  })
+
+  it('says in one sentence what the main band would cost at the other price', () => {
+    render(<CalculadoraPage />)
+    fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: '100' } })
+    fireEvent.change(screen.getAllByRole('spinbutton')[1], { target: { value: '40' } })
+    const frase = screen.getByTestId('conclusion')
+    expect(frase).toHaveTextContent('Tus 100 kWh de HC')
+    expect(frase).toHaveTextContent('27.436 € a precio HP')
+    expect(frase).toHaveTextContent('8.428 € más')
+  })
+
+  it('keeps load shift and the tariff simulator folded under "Más simulaciones"', () => {
+    render(<CalculadoraPage />)
+    fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: '100' } })
+    fireEvent.change(screen.getAllByRole('spinbutton')[1], { target: { value: '40' } })
+    const resumen = screen.getByText(/más simulaciones/i)
+    const detalle = resumen.closest('details')!
+    expect(detalle).not.toHaveAttribute('open')
+    expect(detalle).toContainElement(screen.getByText(/simulador de tarifas alternativas/i))
+    expect(detalle).toContainElement(screen.getByText(/desplazamiento de carga/i))
   })
 
   it('shows inline HC cost preview when HC value entered', () => {

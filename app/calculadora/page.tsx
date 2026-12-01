@@ -1,34 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { Calculator, Zap, RefreshCw } from "lucide-react";
+import { Calculator, RefreshCw, ChevronDown } from "lucide-react";
 import { useEnergy } from "@/lib/EnergyContext";
 import { MESES } from "@/lib/data";
-import { costo } from "@/lib/calculadora";
 import KwhInput from "@/components/KwhInput";
 import SelectorMesAño from "@/components/SelectorMesAño";
 import { usePeriodo } from "@/lib/usePeriodo";
 import { leerKwh } from "@/lib/registro";
 import DesplazamientoCarga from "@/components/DesplazamientoCarga";
-import OtraFranja from "@/components/OtraFranja";
+import ComparacionFranjas from "@/components/ComparacionFranjas";
 import SimuladorTarifas from "@/components/SimuladorTarifas";
 import CabeceraPagina, { Insignia } from "@/components/ui/CabeceraPagina";
-
-function ResultRow({ label, value, unit, highlight }: { label: string; value: string; unit: string; highlight?: "green" | "red" | "blue" }) {
-  const colorMap = {
-    green: "text-savings-700",
-    red:   "text-hp-700",
-    blue:  "text-brand-700",
-  };
-  return (
-    <div className="flex items-center justify-between py-2.5 border-b border-slate-50 last:border-0">
-      <span className="text-sm text-slate-500">{label}</span>
-      <span className={`text-sm font-bold tabular-nums font-mono ${highlight ? colorMap[highlight] : "text-slate-700"}`}>
-        {value} <span className="text-xs font-normal opacity-60">{unit}</span>
-      </span>
-    </div>
-  );
-}
 
 export default function CalculadoraPage() {
   const { kpiFor, getTarifa } = useEnergy();
@@ -62,18 +45,16 @@ export default function CalculadoraPage() {
   const hp = lecturaHP.invalido ? 0 : lecturaHP.kwh;
   const consumo = { hc, hp };
   const hasValues = hc > 0 || hp > 0;
-  const costoActual = costo(consumo, currentTarifa);
 
   return (
-    <div className="escalonado space-y-7 max-w-5xl mx-auto">
+    <div className="escalonado space-y-7 max-w-3xl mx-auto">
 
       <CabeceraPagina centrada titulo="Calculadora de consumo"
         descripcion="Simula tarifas alternativas y descubre el ahorro al desplazar carga HP → HC"
         insignias={<><Insignia tono="brand">Simulador</Insignia><Insignia>Análisis what-if</Insignia></>} />
 
-      <div className="grid gap-7 lg:grid-cols-2">
       {/* ── Input card ── */}
-      <div className="lg:col-start-1 lg:row-start-1 bg-white/70 backdrop-blur-md rounded-2xl shadow-card-md border border-slate-100/40 overflow-hidden">
+      <div className="bg-white/70 backdrop-blur-md rounded-2xl shadow-card-md border border-slate-100/40 overflow-hidden">
         <div className="h-1 bg-gradient-to-r from-hc-500 via-brand-500 to-hp-500 opacity-80" />
         <div className="p-6 space-y-5">
 
@@ -99,48 +80,27 @@ export default function CalculadoraPage() {
 
       {hasValues && (
         <>
-          {/* ── Coste actual ── */}
-          <div className="lg:col-start-2 lg:row-start-1 bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
-              <Zap className="w-4 h-4 text-brand-500" />
-              <h2 className="section-title text-base">Coste actual</h2>
-              <span className="ml-auto text-xs text-slate-400 font-mono">
-                Tarifas {MESES[mes - 1]} {año}
-              </span>
-            </div>
-            <div className="px-5 py-1">
-              <ResultRow label="Consumo HC" value={hc.toFixed(3)} unit="kWh" />
-              <ResultRow label="Consumo HP" value={hp.toFixed(3)} unit="kWh" />
-              <ResultRow label="Total" value={(hc + hp).toFixed(3)} unit="kWh" highlight="blue" />
-              <ResultRow label="Coste HC" value={(hc * currentTarifa.hc).toFixed(3)} unit="€" />
-              <ResultRow label="Coste HP" value={(hp * currentTarifa.hp).toFixed(3)} unit="€" highlight="red" />
-              <ResultRow label="Coste total" value={costoActual.toFixed(3)} unit="€" highlight="blue" />
-            </div>
-          </div>
+          <ComparacionFranjas consumo={consumo} tarifa={currentTarifa} />
 
-          <div className="lg:col-start-1 lg:row-start-2 [&>div]:h-full">
-            <OtraFranja consumo={consumo} tarifa={currentTarifa} />
-          </div>
-
-          {hp > 0 && (
-            <div className="lg:col-start-2 lg:row-start-2 [&>div]:h-full">
-              <DesplazamientoCarga consumo={consumo} tarifa={currentTarifa} kwh={shift} onChange={setShift} />
+          <details className="group bg-white rounded-2xl border border-slate-100 shadow-card">
+            <summary className="flex items-center justify-between gap-3 px-5 py-4 min-h-[56px] cursor-pointer list-none font-semibold text-slate-700">
+              <span>Más simulaciones <span className="font-normal text-sm text-slate-400">· desplazar carga y probar otras tarifas</span></span>
+              <ChevronDown className="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="p-4 pt-0 space-y-5">
+              {hp > 0 && <DesplazamientoCarga consumo={consumo} tarifa={currentTarifa} kwh={shift} onChange={setShift} />}
+              <SimuladorTarifas
+                consumo={consumo}
+                actual={currentTarifa}
+                textoHC={simHCRate}
+                textoHP={simHPRate}
+                onChangeHC={setSimHCRate}
+                onChangeHP={setSimHPRate}
+              />
             </div>
-          )}
-
-          <div className="lg:col-span-2 lg:row-start-3 [&>div]:h-full">
-            <SimuladorTarifas
-              consumo={consumo}
-              actual={currentTarifa}
-              textoHC={simHCRate}
-              textoHP={simHPRate}
-              onChangeHC={setSimHCRate}
-              onChangeHP={setSimHPRate}
-            />
-          </div>
+          </details>
         </>
       )}
-      </div>
 
       {!hasValues && (
         <div className="bg-white/70 rounded-2xl border border-slate-100/40 shadow-card p-12 text-center">
