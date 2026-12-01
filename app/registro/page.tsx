@@ -80,7 +80,7 @@ export default function RegistroPage() {
   return (
     <div className="escalonado space-y-7 max-w-2xl mx-auto">
 
-      <CabeceraPagina centrada titulo="Registrar consumo"
+      <CabeceraPagina titulo="Registrar consumo"
         descripcion="Introduce el consumo mensual separado por tarifa HC y HP"
         insignias={<><Insignia tono="brand">{MESES[mes - 1]} {año}</Insignia>{existing && <Insignia tono="ambar">Registro existente</Insignia>}</>} />
 

@@ -13,26 +13,17 @@ export function Insignia({ tono = "neutro", children }: { tono?: keyof typeof TO
   return <span className={`badge ${TONO[tono]}`}>{children}</span>;
 }
 
-/**
- * Cabecera común de las páginas: insignias, título y descripción.
- * `centrada` para formularios; si no, `acciones` se coloca a la derecha.
- */
-export default function CabeceraPagina({ titulo, descripcion, insignias, acciones, centrada = false }: {
-  titulo: string; descripcion: ReactNode; insignias?: ReactNode; acciones?: ReactNode; centrada?: boolean;
+/** Cabecera común de las páginas, centrada: insignias, título, descripción y, debajo, `acciones`. */
+export default function CabeceraPagina({ titulo, descripcion, insignias, acciones }: {
+  titulo: string; descripcion: ReactNode; insignias?: ReactNode; acciones?: ReactNode;
 }) {
-  const texto = (
-    <div>
-      {insignias && <div className={`flex items-center gap-2 mb-1 ${centrada ? "justify-center" : ""}`}>{insignias}</div>}
-      <h1 className="titulo-pagina">{titulo}</h1>
-      <div className={`h-1 w-12 rounded-full bg-gradient-to-r from-hc-500 to-hp-500 mt-2 ${centrada ? "mx-auto" : ""}`} />
-      <p className="text-slate-500 text-sm mt-1">{descripcion}</p>
-    </div>
-  );
-  if (centrada) return <div className="text-center">{texto}</div>;
   return (
-    <div className="flex items-start justify-between gap-4 flex-wrap">
-      {texto}
-      {acciones}
+    <div className="text-center">
+      {insignias && <div className="flex items-center justify-center gap-2 flex-wrap mb-1">{insignias}</div>}
+      <h1 className="titulo-pagina">{titulo}</h1>
+      <div className="h-1 w-12 rounded-full bg-gradient-to-r from-hc-500 to-hp-500 mt-2 mx-auto" />
+      <p className="text-slate-500 text-sm mt-3">{descripcion}</p>
+      {acciones && <div className="mt-4 flex justify-center">{acciones}</div>}
     </div>
   );
 }

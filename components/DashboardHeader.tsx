@@ -16,8 +16,8 @@ function SelectorPeriodo({ mesesConDatos, mes, mesActual, onMes, modo, onModo }:
   onMes: (m: number) => void; modo: Modo; onModo: (m: Modo) => void;
 }) {
   return (
-    <div className="flex items-center gap-2 flex-wrap">
-      <div className="flex gap-1 flex-wrap">
+    <div className="flex items-center justify-center gap-2 flex-wrap">
+      <div className="flex gap-1 flex-wrap justify-center">
         {MESES.map((nombre, i) => {
           const num = i + 1;
           const seleccionado = mes === num;
@@ -55,16 +55,16 @@ type Props = {
 export default function DashboardHeader({ año, años, onAño, mes, mesesConDatos, mesActual, onMes, modo, onModo, tarifa }: Props) {
   const nombreMes = MESES[mes - 1];
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+    <div className="flex flex-col gap-4 items-center text-center">
+      <div className="flex flex-col items-center gap-4">
         <div>
           <p className="text-xs font-semibold text-slate-500 uppercase tracking-widest font-mono">
             {modo === "mes" ? `${nombreMes} ${año}` : `Ene–${nombreMes} ${año}`}
           </p>
           <h1 className="titulo-pagina">Dashboard Energético</h1>
-          <div className="h-1 w-12 rounded-full bg-gradient-to-r from-hc-500 to-hp-500 mt-2" />
+          <div className="h-1 w-12 rounded-full bg-gradient-to-r from-hc-500 to-hp-500 mt-2 mx-auto" />
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center justify-center gap-2 flex-wrap">
           {tarifa && (
             <>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-hc-700 bg-hc-50 border border-hc-200 px-2.5 py-1 rounded-lg">
@@ -77,7 +77,7 @@ export default function DashboardHeader({ año, años, onAño, mes, mesesConDato
               </span>
             </>
           )}
-          {años.length > 1 && <Chips etiqueta="Año" opciones={opcionesAño(años)} valor={año} onChange={onAño} className="flex gap-1 flex-shrink-0" />}
+          {años.length > 1 && <Chips etiqueta="Año" opciones={opcionesAño(años)} valor={año} onChange={onAño} className="flex gap-1 flex-wrap justify-center" />}
         </div>
       </div>
       <SelectorPeriodo mesesConDatos={mesesConDatos} mes={mes} mesActual={mesActual} onMes={onMes} modo={modo} onModo={onModo} />

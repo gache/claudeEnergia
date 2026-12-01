@@ -67,7 +67,7 @@ export default function CalculadoraPage() {
   return (
     <div className="escalonado space-y-7 max-w-6xl mx-auto">
 
-      <CabeceraPagina centrada titulo="Calculadora de consumo"
+      <CabeceraPagina titulo="Calculadora de consumo"
         descripcion="Simula tarifas alternativas y descubre el ahorro al desplazar carga HP → HC" />
 
       {/* Escritorio: datos a la izquierda, resultados a la derecha, sin bajar. */}
