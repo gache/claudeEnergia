@@ -7,7 +7,7 @@ import { MESES, ANOS_DISPONIBLES } from "@/lib/data";
 import ChartSkeleton from "@/components/ChartSkeleton";
 import { diferido } from "@/components/diferido";
 import VarBadge from "@/components/VarBadge";
-import CabeceraPagina, { Insignia } from "@/components/ui/CabeceraPagina";
+import CabeceraPagina from "@/components/ui/CabeceraPagina";
 import { TarjetaAhorro } from "@/components/AhorroAcumulado";
 import { Th, Td, TarjetaTabla, meses } from "@/components/ui/Tabla";
 import { compararAños, formatearVariacion, type FilaComparativa, type ResumenComparativa } from "@/lib/comparativa";
@@ -148,7 +148,6 @@ export default function ComparativaPage() {
     <div className="escalonado space-y-7">
       <CabeceraPagina titulo="Comparativa interanual"
         descripcion={`Consumo y costes comparados · ${year1} vs ${year2}`}
-        insignias={<Insignia tono="brand">Análisis interanual</Insignia>}
         acciones={
           <div className="flex items-center gap-3 bg-white/70 backdrop-blur-md border border-slate-200/60 rounded-2xl px-4 py-3 shadow-card panel-hover flex-wrap">
             <SelectorAño etiqueta="Base" valor={year1} excluir={year2} onChange={setYear1} />

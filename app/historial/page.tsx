@@ -12,7 +12,7 @@ import HeatmapCosto from "@/components/HeatmapCosto";
 import { diferido } from "@/components/diferido";
 import Chips, { opcionesAño } from "@/components/ui/Chips";
 import { meses } from "@/components/ui/Tabla";
-import CabeceraPagina, { Insignia } from "@/components/ui/CabeceraPagina";
+import CabeceraPagina from "@/components/ui/CabeceraPagina";
 
 const TablaConsumo = diferido(() => import("@/components/TablaConsumo"), TableSkeleton);
 const ConsumoHCHPChart = diferido(() => import("@/components/ConsumoHCHPChart"), ChartSkeleton);
@@ -120,11 +120,6 @@ export default function HistorialPage() {
         descripcion={hayDatos
           ? `${año} · ${totalKwh.toFixed(3)} kWh consumidos · ${totalCosto.toFixed(3)} € facturado`
           : `${año} — sin registros disponibles`}
-        insignias={<>
-          <Insignia>{meses(datos.length)}</Insignia>
-          {ventajaMeses > 0 && <Insignia tono="hc">{ventajaMeses}m HC</Insignia>}
-          {mesesHP > 0 && <Insignia tono="hp">{mesesHP}m HP</Insignia>}
-        </>}
         acciones={
           <div className="flex flex-col gap-3 items-center lg:items-end">
             {hayDatos && (

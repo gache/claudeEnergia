@@ -55,18 +55,10 @@ describe('HistorialPage', () => {
     expect(screen.getByText(/HP.*€\/kWh/)).toBeInTheDocument()
   })
 
-  it('shows "0 meses" badge when no data', () => {
-    render(<HistorialPage />)
-    expect(screen.getByText('0 meses')).toBeInTheDocument()
-  })
 
   describe('with data', () => {
     beforeEach(() => mockGetByYear.mockReturnValue([kpi1, kpi2]))
 
-    it('shows month count badge', () => {
-      render(<HistorialPage />)
-      expect(screen.getByText('2 meses')).toBeInTheDocument()
-    })
 
     it('renders Export CSV button', () => {
       render(<HistorialPage />)
@@ -124,26 +116,8 @@ describe('HistorialPage', () => {
     spy.mockRestore()
   })
 
-  it('shows "1 mes" (singular) when exactly 1 month of data', () => {
-    mockGetByYear.mockReturnValue([kpi1])
-    render(<HistorialPage />)
-    expect(screen.getByText('1 mes')).toBeInTheDocument()
-  })
 
-  it('shows HC advantage badge when ventajaMeses > 0', () => {
-    const kpiHC = calcularKPI({ mes: 3, año: 2026, hc: 200, hp: 100 }) // hc >= hp → ventajaHC=true
-    mockGetByYear.mockReturnValue([kpiHC])
-    render(<HistorialPage />)
-    expect(screen.getByText(/1m HC/)).toBeInTheDocument()
-  })
 
-  it('shows HP advantage badge when some months have HP advantage', () => {
-    const kpiHC = calcularKPI({ mes: 3, año: 2026, hc: 200, hp: 100 }) // ventajaHC=true
-    const kpiHP = calcularKPI({ mes: 4, año: 2026, hc: 100, hp: 200 }) // ventajaHC=false
-    mockGetByYear.mockReturnValue([kpiHC, kpiHP])
-    render(<HistorialPage />)
-    expect(screen.getByText(/1m HP/)).toBeInTheDocument()
-  })
 
   it('does not show HP alert when HP does not dominate majority of months', () => {
     const kpiHC = calcularKPI({ mes: 3, año: 2026, hc: 200, hp: 100 }) // ventajaHC=true
