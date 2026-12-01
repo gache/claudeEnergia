@@ -110,7 +110,7 @@ export default function RegistroPage() {
               </div>
               <button
                 onClick={handleLoad}
-                className="text-xs font-semibold text-amber-700 hover:text-amber-900 border border-amber-300 bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap min-h-[32px]"
+                className="text-xs font-semibold text-amber-700 hover:text-amber-900 border border-amber-300 bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap min-h-[44px] sm:min-h-[32px]"
               >
                 Cargar valores
               </button>
@@ -138,7 +138,7 @@ export default function RegistroPage() {
             {existing && (
               <button
                 onClick={handleDelete}
-                className={`w-full flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200 min-h-[40px] ${
+                className={`w-full flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200 min-h-[44px] sm:min-h-[40px] ${
                   confirmDelete
                     ? "bg-red-600 text-white hover:bg-red-700"
                     : "bg-red-50 text-red-600 border border-red-200 hover:bg-red-100"

@@ -26,7 +26,7 @@ export default function DesplazamientoCarga({ consumo, tarifa, kwh, onChange }: 
             type="range" min={0} max={consumo.hp} step={0.5}
             value={kwh}
             onChange={e => onChange(parseFloat(e.target.value))}
-            className="w-full accent-savings-600 cursor-pointer"
+            className="w-full max-sm:h-11 accent-savings-600 cursor-pointer"
           />
           <div className="flex justify-between mt-1">
             <span className="text-[10px] text-slate-400">0 kWh</span>

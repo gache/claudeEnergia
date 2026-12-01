@@ -45,7 +45,7 @@ function SelectorAño({ etiqueta, valor, excluir, onChange }: {
     <div className="flex items-center gap-2">
       <label htmlFor={id} className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{etiqueta}</label>
       <select id={id} value={valor} onChange={e => onChange(+e.target.value)}
-        className="px-3 py-1.5 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-400/30 focus:border-brand-400 min-h-[36px]">
+        className="px-3 py-1.5 border border-slate-200 rounded-xl text-base sm:text-sm font-semibold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-400/30 focus:border-brand-400 min-h-[44px] sm:min-h-[36px]">
         {ANOS_DISPONIBLES.filter(y => y !== excluir).map(y => <option key={y} value={y}>{y}</option>)}
       </select>
     </div>

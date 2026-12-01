@@ -23,7 +23,7 @@ function SelectorPeriodo({ mesesConDatos, mes, mesActual, onMes, modo, onModo }:
           const seleccionado = mes === num;
           return (
             <button key={num} onClick={() => onMes(num)} disabled={!mesesConDatos.has(num)}
-              className={`relative px-2.5 py-1 rounded-lg text-xs font-bold transition-all duration-150 ${claseMes(seleccionado, mesesConDatos.has(num))}`}>
+              className={`relative px-2.5 py-1 max-sm:min-h-[44px] rounded-lg text-xs font-bold transition-all duration-150 ${claseMes(seleccionado, mesesConDatos.has(num))}`}>
               {nombre.slice(0, 3)}
               {num === mesActual && !seleccionado && (
                 <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-hc-500" />
@@ -36,7 +36,7 @@ function SelectorPeriodo({ mesesConDatos, mes, mesActual, onMes, modo, onModo }:
       <div className="flex rounded-lg overflow-hidden border border-slate-200 text-xs font-bold flex-shrink-0">
         {([["mes", "Mes"], ["acum", "Acumulado"]] as const).map(([m, texto]) => (
           <button key={m} onClick={() => onModo(m)} aria-pressed={modo === m}
-            className={`px-3 py-1 transition-colors ${modo === m ? "bg-slate-900 text-white" : "bg-white text-slate-500 hover:bg-slate-50"}`}>
+            className={`px-3 py-1 max-sm:min-h-[44px] transition-colors ${modo === m ? "bg-slate-900 text-white" : "bg-white text-slate-500 hover:bg-slate-50"}`}>
             {texto}
           </button>
         ))}

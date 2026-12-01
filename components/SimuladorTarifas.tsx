@@ -27,7 +27,7 @@ function CampoTarifa({ banda, texto, actual, onChange }: { banda: "hc" | "hp"; t
         type="number" min="0" step="0.00001" placeholder={actual.toFixed(5)}
         value={texto}
         onChange={e => onChange(e.target.value)}
-        className={`${banda === "hc" ? "input-hc" : "input-hp"} font-mono text-sm`}
+        className={`${banda === "hc" ? "input-hc" : "input-hp"} font-mono text-base sm:text-sm`}
       />
       <p className="text-[10px] text-slate-400 mt-1">Actual: {actual.toFixed(5)} €/kWh</p>
     </div>
