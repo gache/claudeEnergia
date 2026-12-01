@@ -1,11 +1,11 @@
 import { TrendingDown } from "lucide-react";
 import { desplazarCarga, type Consumo, type Tarifa } from "@/lib/calculadora";
+import CajaResultado from "@/components/ui/CajaResultado";
 
 type Props = { consumo: Consumo; tarifa: Tarifa; kwh: number; onChange: (kwh: number) => void };
 
 export default function DesplazamientoCarga({ consumo, tarifa, kwh, onChange }: Props) {
   const r = desplazarCarga(consumo, tarifa, kwh);
-  const ahorra = r.ahorro > 0;
 
   return (
     <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden">
@@ -49,25 +49,11 @@ export default function DesplazamientoCarga({ consumo, tarifa, kwh, onChange }: 
           </div>
         </div>
 
-        <div className={`rounded-xl p-4 border flex items-center justify-between ${ahorra ? "bg-savings-50 border-savings-200" : "bg-slate-50 border-slate-200"}`}>
-          <div>
-            <p className={`text-[10px] font-bold uppercase tracking-widest mb-1 ${ahorra ? "text-savings-500" : "text-slate-400"}`}>
-              {ahorra ? "Ahorro estimado" : "Sin ahorro"}
-            </p>
-            <p className={`text-2xl font-bold tabular-nums ${ahorra ? "text-savings-700" : "text-slate-400"}`}>
-              {ahorra ? "-" : ""}{Math.abs(r.ahorro).toFixed(3)} €
-            </p>
-            <p className="text-xs text-slate-400 mt-1">
-              Coste con desplazamiento: {r.costo.toFixed(3)} € vs {r.costoActual.toFixed(3)} € actual
-            </p>
-          </div>
-          {ahorra && (
-            <div className="text-right">
-              <p className="text-xs text-savings-600 font-semibold">Anual estimado</p>
-              <p className="text-lg font-bold text-savings-700">{(r.ahorro * 12).toFixed(2)} €</p>
-            </div>
-          )}
-        </div>
+        <CajaResultado
+          diferencia={r.diferencia}
+          titulos={{ ahorro: "Ahorro estimado", extra: "Coste adicional", igual: "Sin ahorro" }}
+          detalle={`Coste con desplazamiento: ${r.costo.toFixed(3)} € vs ${r.costoActual.toFixed(3)} € actual`}
+        />
       </div>
     </div>
   );

@@ -138,6 +138,16 @@ describe('CalculadoraPage', () => {
     expect(hc).toHaveAttribute('aria-invalid', 'true')
   })
 
+  it('shift simulator warns of an extra cost when HC is dearer than HP', () => {
+    mockGetTarifa.mockReturnValue({ hc: 0.3, hp: 0.2 })
+    render(<CalculadoraPage />)
+    fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: '100' } })
+    fireEvent.change(screen.getAllByRole('spinbutton')[1], { target: { value: '200' } })
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '50' } })
+    expect(screen.getByText('Coste adicional')).toBeInTheDocument()
+    expect(screen.getByText('+5.000 €')).toBeInTheDocument()
+  })
+
   it('tariff simulator starts from the selected month tariff, not the default one', () => {
     mockGetTarifa.mockReturnValue({ hc: 0.15, hp: 0.22 })
     render(<CalculadoraPage />)
@@ -152,7 +162,7 @@ describe('CalculadoraPage', () => {
     fireEvent.change(screen.getByRole('slider'), { target: { value: '50' } })
     // 50 × (0.27436 − 0.19008) = 4.214 € → 50.57 €/año
     expect(screen.getByText('-4.214 €')).toBeInTheDocument()
-    expect(screen.getByText('50.57 €')).toBeInTheDocument()
+    expect(screen.getByText('-50.57 €')).toBeInTheDocument()
     // HC 100 + 50 y HP 200 − 50 → ambos resultantes en 150
     expect(screen.getAllByText('150.000')).toHaveLength(2)
   })

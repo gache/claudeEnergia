@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { desplazarCarga, simularTarifa, tendencia, ratioHPHC } from '@/lib/calculadora'
+import { desplazarCarga, simularTarifa, tendencia, ratioHPHC, anualizar } from '@/lib/calculadora'
 
 const tarifa = { hc: 0.2, hp: 0.3 }
 
@@ -38,5 +38,19 @@ describe('ratioHPHC', () => {
   it('is how many times HP costs HC, or null without an HC price', () => {
     expect(ratioHPHC({ hc: 0.2, hp: 0.3 })).toBeCloseTo(1.5)
     expect(ratioHPHC({ hc: 0, hp: 0.3 })).toBeNull()
+  })
+})
+
+describe("anualizar", () => {
+  it("estimates a year as twelve times the month", () => {
+    expect(anualizar(4.214)).toBeCloseTo(50.568)
+    expect(anualizar(-10)).toBe(-120)
+  })
+})
+
+describe("desplazarCarga: diferencia", () => {
+  it("is the cost change (negative = saves); it grows if HC is dearer than HP", () => {
+    expect(desplazarCarga({ hc: 100, hp: 200 }, { hc: 0.2, hp: 0.3 }, 50).diferencia).toBeCloseTo(-5)
+    expect(desplazarCarga({ hc: 100, hp: 200 }, { hc: 0.3, hp: 0.2 }, 50).diferencia).toBeCloseTo(5)
   })
 })

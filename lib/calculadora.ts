@@ -9,7 +9,7 @@ export function desplazarCarga(c: Consumo, t: Tarifa, kwh: number) {
   const nuevo = { hc: c.hc + movido, hp: c.hp - movido };
   const costoActual = costo(c, t);
   const costoNuevo = costo(nuevo, t);
-  return { ...nuevo, costoActual, costo: costoNuevo, ahorro: costoActual - costoNuevo };
+  return { ...nuevo, costoActual, costo: costoNuevo, ahorro: costoActual - costoNuevo, diferencia: costoNuevo - costoActual };
 }
 
 /** Coste del mismo consumo con otra tarifa. diferencia < 0 = se ahorra. */
@@ -26,3 +26,6 @@ export const tendencia = (diferencia: number): Tendencia =>
 
 /** Cuántas veces cuesta HP respecto a HC; null si no hay precio HC. */
 export const ratioHPHC = (t: Tarifa): number | null => (t.hc > 0 ? t.hp / t.hc : null);
+
+/** Estimación anual a partir de un importe mensual. */
+export const anualizar = (mensual: number): number => mensual * 12;
