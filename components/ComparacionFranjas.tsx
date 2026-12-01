@@ -64,7 +64,7 @@ function AhorroPeriodo({ r }: { r: Comparacion }) {
   const mayor = Math.max(e.actual, e.todoHP, e.todoHC);
   const proporcion = (importe: number) => (mayor > 0 ? importe / mayor : 0);
   return (
-    <div data-testid="ahorro-anual" className="px-5 py-5 border-b border-slate-100 space-y-4">
+    <div data-testid="ahorro-anual" className="px-5 py-5 border-b border-slate-100 grid gap-5 lg:grid-cols-2 lg:items-center">
       <div className="grid grid-cols-2 gap-3 items-stretch">
         <Cifra banda="hc" titulo={e.ahorrado >= 0 ? "Ya ahorraste" : "Pagaste de más"} importe={Math.abs(e.ahorrado)}
           detalle={<>por tus {kwhTexto(r.hc.kwh)} en HC{pct > 0 && <>: <b>{porcentaje(pct)}</b> {e.ahorrado >= 0 ? "menos" : "más"} que todo a precio HP</>}.</>} />

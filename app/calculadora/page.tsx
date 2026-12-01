@@ -65,14 +65,16 @@ export default function CalculadoraPage() {
   const hasValues = hc > 0 || hp > 0;
 
   return (
-    <div className="escalonado space-y-7 max-w-3xl mx-auto">
+    <div className="escalonado space-y-7 max-w-6xl mx-auto">
 
       <CabeceraPagina centrada titulo="Calculadora de consumo"
         descripcion="Simula tarifas alternativas y descubre el ahorro al desplazar carga HP → HC"
         insignias={<><Insignia tono="brand">Simulador</Insignia><Insignia>Análisis what-if</Insignia></>} />
 
+      {/* Escritorio: datos a la izquierda, resultados a la derecha, sin bajar. */}
+      <div className="grid gap-7 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start">
       {/* ── Input card ── */}
-      <div className="bg-white/70 backdrop-blur-md rounded-2xl shadow-card-md border border-slate-100/40 overflow-hidden">
+      <div className="lg:sticky lg:top-20 bg-white/70 backdrop-blur-md rounded-2xl shadow-card-md border border-slate-100/40 overflow-hidden">
         <div className="h-1 bg-gradient-to-r from-hc-500 via-brand-500 to-hp-500 opacity-80" />
         <div className="p-6 space-y-5">
           <Chips etiqueta="Periodo" variante="grande" opciones={OPCIONES_VISTA} valor={vista} onChange={setVista}
@@ -98,6 +100,7 @@ export default function CalculadoraPage() {
         </div>
       </div>
 
+        <div className="space-y-7 min-w-0">
       {vista === "año" && <ResumenAnual kpis={getByYear(año)} año={año} />}
 
       {vista === "mes" && hasValues && (
@@ -135,6 +138,8 @@ export default function CalculadoraPage() {
           )}
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }
