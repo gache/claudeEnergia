@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { desplazarCarga, simularTarifa, tendencia, ratioHPHC, anualizar, aOtraFranja } from '@/lib/calculadora'
+import { desplazarCarga, simularTarifa, tendencia, ratioHPHC, anualizar, aOtraFranja, aOtraFranjaAnual } from '@/lib/calculadora'
 
 const tarifa = { hc: 0.2, hp: 0.3 }
 
@@ -67,5 +67,26 @@ describe('aOtraFranja', () => {
   it('a band without consumption costs nothing either way', () => {
     const r = aOtraFranja({ hc: 0, hp: 10 }, tarifa)
     expect(r.hc).toEqual({ kwh: 0, actual: 0, enOtra: 0, diferencia: 0 })
+  })
+})
+
+describe('aOtraFranjaAnual', () => {
+  const mes = (mesN: number, hc: number, hp: number, tarifaHC: number, tarifaHP: number) =>
+    ({ mes: mesN, año: 2026, hc, hp, tarifaHC, tarifaHP } as Parameters<typeof aOtraFranjaAnual>[0][number])
+
+  it('adds up month by month, each with its own tariff', () => {
+    const r = aOtraFranjaAnual([mes(1, 100, 50, 0.2, 0.3), mes(2, 100, 50, 0.1, 0.4)])
+    // HC: actual 100*0.2 + 100*0.1 = 30; a precio HP 100*0.3 + 100*0.4 = 70
+    expect(r.hc.kwh).toBe(200)
+    expect(r.hc.actual).toBeCloseTo(30, 9)
+    expect(r.hc.enOtra).toBeCloseTo(70, 9)
+    expect(r.hc.diferencia).toBeCloseTo(40, 9)
+    // HP: actual 50*0.3 + 50*0.4 = 35; a precio HC 50*0.2 + 50*0.1 = 15
+    expect(r.hp.actual).toBeCloseTo(35, 9)
+    expect(r.hp.enOtra).toBeCloseTo(15, 9)
+  })
+
+  it('an empty year is all zeros', () => {
+    expect(aOtraFranjaAnual([]).hc).toEqual({ kwh: 0, actual: 0, enOtra: 0, diferencia: 0 })
   })
 })

@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { Calculator, RefreshCw, ChevronDown } from "lucide-react";
+import Chips from "@/components/ui/Chips";
+import { aOtraFranja, aOtraFranjaAnual } from "@/lib/calculadora";
 import { useEnergy } from "@/lib/EnergyContext";
-import { MESES } from "@/lib/data";
+import { MESES, type KPIMensual } from "@/lib/data";
 import KwhInput from "@/components/KwhInput";
 import SelectorMesAño from "@/components/SelectorMesAño";
 import { usePeriodo } from "@/lib/usePeriodo";
@@ -13,8 +15,23 @@ import ComparacionFranjas from "@/components/ComparacionFranjas";
 import SimuladorTarifas from "@/components/SimuladorTarifas";
 import CabeceraPagina, { Insignia } from "@/components/ui/CabeceraPagina";
 
+const OPCIONES_VISTA = [{ valor: "mes" as const, texto: "Un mes" }, { valor: "año" as const, texto: "Año completo" }];
+
+/** Todo el año con la tarifa de cada mes: cuánto costó y cuánto se ahorró consumiendo en HC. */
+function ResumenAnual({ kpis, año }: { kpis: KPIMensual[]; año: number }) {
+  if (kpis.length === 0) {
+    return (
+      <div className="bg-white/70 rounded-2xl border border-slate-100/40 shadow-card p-12 text-center">
+        <Calculator className="w-10 h-10 text-slate-200 mx-auto mb-3" />
+        <p className="text-slate-500 font-medium">No hay registros en {año}</p>
+      </div>
+    );
+  }
+  return <ComparacionFranjas comparacion={aOtraFranjaAnual(kpis)} periodo={String(año)} />;
+}
+
 export default function CalculadoraPage() {
-  const { kpiFor, getTarifa } = useEnergy();
+  const { kpiFor, getTarifa, getByYear } = useEnergy();
 
   const { año, mes, setPeriodo } = usePeriodo();
   const [hcStr, setHcStr] = useState("");
@@ -23,6 +40,7 @@ export default function CalculadoraPage() {
   const [simHCRate, setSimHCRate] = useState("");
   const [simHPRate, setSimHPRate] = useState("");
   const [shift, setShift] = useState(0);
+  const [vista, setVista] = useState<"mes" | "año">("mes");
 
   const existing = kpiFor(mes, año);
   function loadExisting() {
@@ -57,11 +75,13 @@ export default function CalculadoraPage() {
       <div className="bg-white/70 backdrop-blur-md rounded-2xl shadow-card-md border border-slate-100/40 overflow-hidden">
         <div className="h-1 bg-gradient-to-r from-hc-500 via-brand-500 to-hp-500 opacity-80" />
         <div className="p-6 space-y-5">
+          <Chips etiqueta="Periodo" variante="grande" opciones={OPCIONES_VISTA} valor={vista} onChange={setVista}
+            className="flex gap-2 flex-wrap" />
 
-          <SelectorMesAño año={año} mes={mes} onChange={setPeriodo} />
+          <SelectorMesAño año={año} mes={mes} onChange={setPeriodo} soloAño={vista === "año"} />
 
           {/* Load existing button */}
-          {existing && (
+          {vista === "mes" && existing && (
             <button onClick={loadExisting} className="btn-secondary w-full gap-2 text-xs">
               <RefreshCw className="w-3.5 h-3.5" />
               Cargar datos de {MESES[mes - 1]} {año} ({existing.hc} HC · {existing.hp} HP kWh)
@@ -69,18 +89,20 @@ export default function CalculadoraPage() {
           )}
 
           {/* HC / HP inputs */}
-          <div className="grid grid-cols-2 gap-4">
+          {vista === "mes" && <div className="grid grid-cols-2 gap-4">
             <KwhInput banda="hc" etiqueta="HC — kWh" placeholder="Ej. 120"
               texto={hcStr} lectura={lecturaHC} tarifa={currentTarifa.hc} onChange={setHcStr} />
             <KwhInput banda="hp" etiqueta="HP — kWh" placeholder="Ej. 133"
               texto={hpStr} lectura={lecturaHP} tarifa={currentTarifa.hp} onChange={cambiarHP} />
-          </div>
+          </div>}
         </div>
       </div>
 
-      {hasValues && (
+      {vista === "año" && <ResumenAnual kpis={getByYear(año)} año={año} />}
+
+      {vista === "mes" && hasValues && (
         <>
-          <ComparacionFranjas consumo={consumo} tarifa={currentTarifa} />
+          <ComparacionFranjas comparacion={aOtraFranja(consumo, currentTarifa)} />
 
           <details className="group bg-white rounded-2xl border border-slate-100 shadow-card">
             <summary className="flex items-center justify-between gap-3 px-5 py-4 min-h-[56px] cursor-pointer list-none font-semibold text-slate-700">
@@ -102,7 +124,7 @@ export default function CalculadoraPage() {
         </>
       )}
 
-      {!hasValues && (
+      {vista === "mes" && !hasValues && (
         <div className="bg-white/70 rounded-2xl border border-slate-100/40 shadow-card p-12 text-center">
           <Calculator className="w-10 h-10 text-slate-200 mx-auto mb-3" />
           <p className="text-slate-500 font-medium">Introduce valores de consumo para ver el análisis</p>

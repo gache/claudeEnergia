@@ -23,13 +23,15 @@ const OPCIONES_AÑO = ANOS_DISPONIBLES.map(y => ({ valor: y, texto: String(y) })
 const OPCIONES_MES = MESES.map((m, i) => ({ valor: i + 1, texto: m }));
 
 /** Año + mes en dos desplegables etiquetados. `onChange` recibe siempre ambos. */
-export default function SelectorMesAño({ año, mes, onChange }: {
+export default function SelectorMesAño({ año, mes, onChange, soloAño = false }: {
   año: number; mes: number; onChange: (año: number, mes: number) => void;
+  /** Oculta el mes (para trabajar con el año completo). */
+  soloAño?: boolean;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-4">
+    <div className={`grid gap-4 ${soloAño ? "grid-cols-1" : "grid-cols-2"}`}>
       <Desplegable etiqueta="Año" valor={año} opciones={OPCIONES_AÑO} onChange={a => onChange(a, mes)} />
-      <Desplegable etiqueta="Mes" valor={mes} opciones={OPCIONES_MES} onChange={m => onChange(año, m)} />
+      {!soloAño && <Desplegable etiqueta="Mes" valor={mes} opciones={OPCIONES_MES} onChange={m => onChange(año, m)} />}
     </div>
   );
 }

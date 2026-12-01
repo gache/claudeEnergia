@@ -4,7 +4,8 @@ import { calcularKPI } from '@/lib/data'
 import type { EnergyContextType } from '@/lib/EnergyContext'
 import CalculadoraPage from '@/app/calculadora/page'
 
-const { mockKpiFor, mockGetTarifa } = vi.hoisted(() => ({
+const { mockKpiFor, mockGetTarifa, mockGetByYear } = vi.hoisted(() => ({
+  mockGetByYear: vi.fn<EnergyContextType['getByYear']>(() => []),
   mockKpiFor: vi.fn<EnergyContextType['kpiFor']>(() => null),
   mockGetTarifa: vi.fn(() => ({ hc: 0.19008, hp: 0.27436 })),
 }))
@@ -15,13 +16,14 @@ vi.mock('@/lib/EnergyContext', () => ({
     getTarifa: mockGetTarifa,
     registros: [], tarifas: [], syncStatus: 'ok' as const,
     addOrUpdate: vi.fn(), removeRegistro: vi.fn(),
-    setTarifa: vi.fn(), getByYear: vi.fn<EnergyContextType['getByYear']>(() => []),
+    setTarifa: vi.fn(), getByYear: mockGetByYear,
   }),
 }))
 
 describe('CalculadoraPage', () => {
   beforeEach(() => {
     mockKpiFor.mockReturnValue(null)
+    mockGetByYear.mockReturnValue([])
     mockGetTarifa.mockReturnValue({ hc: 0.19008, hp: 0.27436 })
   })
 
@@ -112,6 +114,36 @@ describe('CalculadoraPage', () => {
     expect(detalle).not.toHaveAttribute('open')
     expect(detalle).toContainElement(screen.getByText(/simulador de tarifas alternativas/i))
     expect(detalle).toContainElement(screen.getByText(/desplazamiento de carga/i))
+  })
+
+  describe('whole year', () => {
+    const año = [
+      calcularKPI({ mes: 1, año: 2026, hc: 100, hp: 50 }, { hc: 0.2, hp: 0.3 }),
+      calcularKPI({ mes: 2, año: 2026, hc: 100, hp: 50 }, { hc: 0.1, hp: 0.4 }),
+    ]
+
+    it('loads the year and shows how much using HC saved against paying everything at HP', () => {
+      mockGetByYear.mockReturnValue(año)
+      render(<CalculadoraPage />)
+      fireEvent.click(screen.getByRole('button', { name: /año completo/i }))
+      const tabla = screen.getByRole('table', { name: /comparación hc y hp/i })
+      const filas = Array.from(tabla.querySelectorAll('tbody tr')).map(f => Array.from(f.querySelectorAll('td,th')).map(c => c.textContent))
+      expect(filas[0]).toEqual(['HC · 200 kWh', '30.000 €', '70.000 €', '+40.000 €'])
+      expect(screen.getByTestId('ahorro-anual')).toHaveTextContent('40.000 €')
+    })
+
+    it('hides the manual kWh inputs while the year is loaded', () => {
+      mockGetByYear.mockReturnValue(año)
+      render(<CalculadoraPage />)
+      fireEvent.click(screen.getByRole('button', { name: /año completo/i }))
+      expect(screen.queryAllByRole('spinbutton')).toHaveLength(0)
+    })
+
+    it('says so when the year has no records', () => {
+      render(<CalculadoraPage />)
+      fireEvent.click(screen.getByRole('button', { name: /año completo/i }))
+      expect(screen.getByText(/no hay registros/i)).toBeInTheDocument()
+    })
   })
 
   it('shows inline HC cost preview when HC value entered', () => {

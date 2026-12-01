@@ -30,6 +30,18 @@ export const aOtraFranja = (c: Consumo, t: Tarifa) => ({
   hp: aOtroPrecio(c.hp, t.hp, t.hc),
 });
 
+type MesConTarifa = { hc: number; hp: number; tarifaHC: number; tarifaHP: number };
+export type Comparacion = ReturnType<typeof aOtraFranja>;
+
+/** `aOtraFranja` de varios meses sumados; cada mes con su propia tarifa. */
+export function aOtraFranjaAnual(meses: MesConTarifa[]): Comparacion {
+  const suma = (banda: "hc" | "hp") =>
+    meses.map(m => aOtraFranja({ hc: m.hc, hp: m.hp }, { hc: m.tarifaHC, hp: m.tarifaHP })[banda])
+      .reduce((a, b) => ({ kwh: a.kwh + b.kwh, actual: a.actual + b.actual, enOtra: a.enOtra + b.enOtra, diferencia: a.diferencia + b.diferencia }),
+        { kwh: 0, actual: 0, enOtra: 0, diferencia: 0 });
+  return { hc: suma("hc"), hp: suma("hp") };
+}
+
 export type Tendencia = "ahorro" | "extra" | "igual";
 
 export const tendencia = (diferencia: number): Tendencia =>
