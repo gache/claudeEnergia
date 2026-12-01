@@ -98,19 +98,8 @@ export default function CalculadoraPage() {
 
       {hasValues && (
         <>
-          <div className="lg:col-start-2 lg:row-start-1 [&>div]:h-full">
-            <SimuladorTarifas
-              consumo={consumo}
-              actual={currentTarifa}
-              textoHC={simHCRate}
-              textoHP={simHPRate}
-              onChangeHC={setSimHCRate}
-              onChangeHP={setSimHPRate}
-            />
-          </div>
-
           {/* ── Coste actual ── */}
-          <div className="lg:col-start-1 lg:row-start-2 bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden">
+          <div className="lg:col-start-2 lg:row-start-1 bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
               <Zap className="w-4 h-4 text-brand-500" />
               <h2 className="section-title text-base">Coste actual</h2>
@@ -126,6 +115,17 @@ export default function CalculadoraPage() {
               <ResultRow label="Coste HP" value={(hp * currentTarifa.hp).toFixed(3)} unit="€" highlight="red" />
               <ResultRow label="Coste total" value={costoActual.toFixed(3)} unit="€" highlight="blue" />
             </div>
+          </div>
+
+          <div className="lg:col-start-1 lg:row-start-2 [&>div]:h-full">
+            <SimuladorTarifas
+              consumo={consumo}
+              actual={currentTarifa}
+              textoHC={simHCRate}
+              textoHP={simHPRate}
+              onChangeHC={setSimHCRate}
+              onChangeHP={setSimHPRate}
+            />
           </div>
 
           {hp > 0 && (

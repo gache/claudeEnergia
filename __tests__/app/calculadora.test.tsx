@@ -78,15 +78,15 @@ describe('CalculadoraPage', () => {
     expect(screen.getByText(/simulador de tarifas alternativas/i)).toBeInTheDocument()
   })
 
-  it('puts the tariff simulator right after the inputs, before the current-cost table', () => {
+  it('reads in order: inputs, current cost, tariff simulator, load shift', () => {
     render(<CalculadoraPage />)
     fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: '100' } })
     fireEvent.change(screen.getAllByRole('spinbutton')[1], { target: { value: '100' } })
     const simulador = screen.getByText(/simulador de tarifas alternativas/i)
     const coste = screen.getByRole('heading', { name: /coste actual/i })
     const desplazamiento = screen.getByRole('heading', { name: /desplazamiento de carga/i })
-    expect(simulador.compareDocumentPosition(coste) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(coste.compareDocumentPosition(desplazamiento) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(coste.compareDocumentPosition(simulador) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(simulador.compareDocumentPosition(desplazamiento) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('shows inline HC cost preview when HC value entered', () => {
