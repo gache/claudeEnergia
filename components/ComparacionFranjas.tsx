@@ -1,5 +1,6 @@
-import { ArrowLeftRight, PiggyBank } from "lucide-react";
-import { type Comparacion } from "@/lib/calculadora";
+import { ArrowLeftRight } from "lucide-react";
+import type { ReactNode } from "react";
+import { escenarios, type Comparacion } from "@/lib/calculadora";
 import { euros, eurosConSigno, kwhTexto, porcentaje } from "@/lib/formato";
 import { Th, Td } from "@/components/ui/Tabla";
 
@@ -40,30 +41,42 @@ function Barra({ etiqueta, importe, proporcion, color }: { etiqueta: string; imp
   );
 }
 
-/** Lo que supuso consumir en HC frente a pagar esos mismos kWh a precio HP: la cifra, el porcentaje y las dos barras. */
-function AhorroPeriodo({ periodo, hc }: { periodo: string; hc: Comparacion["hc"] }) {
-  const ahorro = hc.diferencia;
-  const positivo = ahorro >= 0;
-  const mayor = Math.max(hc.actual, hc.enOtra);
-  const pct = hc.enOtra > 0 ? (Math.abs(ahorro) / hc.enOtra) * 100 : 0;
-  const tono = positivo
-    ? { caja: "bg-savings-50 border-savings-200", etiqueta: "text-savings-600", cifra: "text-savings-700", icono: "text-savings-600" }
-    : { caja: "bg-red-50 border-red-200", etiqueta: "text-red-500", cifra: "text-red-600", icono: "text-red-500" };
+/** Una cifra destacada, teñida con el color de la franja a la que se refiere. */
+function Cifra({ banda, titulo, importe, detalle }: { banda: Banda; titulo: string; importe: number; detalle: ReactNode }) {
+  const caja = banda === "hc" ? "bg-hc-50 border-hc-100" : "bg-hp-50 border-hp-100";
+  const etiqueta = banda === "hc" ? "text-hc-600" : "text-hp-600";
   return (
-    <div data-testid="ahorro-anual" className={`px-5 py-5 border-b ${tono.caja}`}>
-      <div className="flex items-center gap-2 mb-1">
-        <PiggyBank className={`w-4 h-4 ${tono.icono}`} />
-        <p className={`text-[11px] font-bold uppercase tracking-widest ${tono.etiqueta}`}>
-          {positivo ? `Ahorro ${periodo}` : `Sobrecoste ${periodo}`} por consumir en HC
-        </p>
+    <div className={`rounded-xl border p-4 ${caja}`}>
+      <p className={`text-[10px] font-bold uppercase tracking-widest mb-1 ${etiqueta}`}>{titulo}</p>
+      <p className={`text-3xl font-black tabular-nums leading-tight ${COLOR[banda]}`}>{euros(importe)}</p>
+      <p className="text-xs text-slate-600 mt-1">{detalle}</p>
+    </div>
+  );
+}
+
+/**
+ * Qué supuso el reparto HC/HP de un periodo: lo que ya se ahorró por consumir en HC,
+ * lo que aún se ahorraría pasando el HP a HC, y el coste frente a los dos extremos.
+ */
+function AhorroPeriodo({ r }: { r: Comparacion }) {
+  const e = escenarios(r);
+  const pct = e.todoHP > 0 ? (Math.abs(e.ahorrado) / e.todoHP) * 100 : 0;
+  const mayor = Math.max(e.actual, e.todoHP, e.todoHC);
+  const proporcion = (importe: number) => (mayor > 0 ? importe / mayor : 0);
+  return (
+    <div data-testid="ahorro-anual" className="px-5 py-5 border-b border-slate-100 space-y-4">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Cifra banda="hc" titulo={e.ahorrado >= 0 ? "Ya ahorraste" : "Pagaste de más"} importe={Math.abs(e.ahorrado)}
+          detalle={<>por tus {kwhTexto(r.hc.kwh)} en HC{pct > 0 && <>: <b>{porcentaje(pct)}</b> {e.ahorrado >= 0 ? "menos" : "más"} que todo a precio HP</>}.</>} />
+        {e.potencial > 0 && (
+          <Cifra banda="hp" titulo="Aún podrías ahorrar" importe={e.potencial}
+            detalle={<>si pasaras tus {kwhTexto(r.hp.kwh)} de HP a HC.</>} />
+        )}
       </div>
-      <p className={`text-4xl font-black tabular-nums leading-tight ${tono.cifra}`}>{euros(Math.abs(ahorro))}</p>
-      <p className="text-sm text-slate-600 mt-1">
-        {pct > 0 ? <><b>{porcentaje(pct)}</b> {positivo ? "menos" : "más"} que pagar esos kWh a precio HP.</> : "Igual que pagar esos kWh a precio HP."}
-      </p>
-      <div className="mt-4 space-y-3">
-        <Barra etiqueta="Pagaste (HC)" importe={hc.actual} proporcion={mayor > 0 ? hc.actual / mayor : 0} color="bg-hc-500" />
-        <Barra etiqueta="A precio HP serían" importe={hc.enOtra} proporcion={mayor > 0 ? hc.enOtra / mayor : 0} color="bg-hp-500" />
+      <div className="space-y-3">
+        <Barra etiqueta="Pagaste" importe={e.actual} proporcion={proporcion(e.actual)} color="bg-slate-700" />
+        <Barra etiqueta="Todo a precio HP" importe={e.todoHP} proporcion={proporcion(e.todoHP)} color="bg-hp-500" />
+        <Barra etiqueta="Todo a precio HC" importe={e.todoHC} proporcion={proporcion(e.todoHC)} color="bg-hc-500" />
       </div>
     </div>
   );
@@ -82,7 +95,7 @@ export default function ComparacionFranjas({ comparacion: r, periodo }: { compar
         <ArrowLeftRight className="w-4 h-4 text-brand-500" />
         <h2 className="section-title text-base">{periodo ? `Tu ahorro en ${periodo}` : "¿Cuánto costaría en la otra franja?"}</h2>
       </div>
-      {periodo ? <AhorroPeriodo periodo={periodo} hc={r.hc} /> : <Conclusion banda={mayor} datos={r[mayor]} />}
+      {periodo ? <AhorroPeriodo r={r} /> : <Conclusion banda={mayor} datos={r[mayor]} />}
       <div className="overflow-x-auto">
         <table className="w-full text-xs sm:text-sm max-sm:[&_th]:px-2 max-sm:[&_td]:px-2" aria-label="Comparación HC y HP">
           <thead>
@@ -99,7 +112,7 @@ export default function ComparacionFranjas({ comparacion: r, periodo }: { compar
                 <Td className={`font-bold ${COLOR[b]}`}>{NOMBRE[b]}<span className="block sm:inline whitespace-nowrap font-normal text-slate-500"> · {kwhTexto(r[b].kwh)}</span></Td>
                 <Td num className="whitespace-nowrap">{euros(r[b].actual)}</Td>
                 <Td num className={`whitespace-nowrap ${COLOR[OTRA[b]]}`}>{euros(r[b].enOtra)}</Td>
-                <Td num className={`whitespace-nowrap font-bold ${r[b].diferencia > 0 ? "text-hp-700" : "text-savings-700"}`}>
+                <Td num className="whitespace-nowrap font-bold text-slate-700">
                   {eurosConSigno(r[b].diferencia)}
                 </Td>
               </tr>
@@ -114,7 +127,7 @@ export default function ComparacionFranjas({ comparacion: r, periodo }: { compar
         </table>
       </div>
       <p className="px-5 py-3 text-[11px] text-slate-400 border-t border-slate-50">
-        «En la otra franja»: lo que costarían esos kWh si se cobraran al precio de la otra. Diferencia en rojo = saldría más caro; en verde = más barato.
+        «En la otra franja»: lo que costarían esos kWh si se cobraran al precio de la otra. Azul = HC, rojo = HP. Con signo + saldría más caro; con signo − más barato.
       </p>
     </div>
   );

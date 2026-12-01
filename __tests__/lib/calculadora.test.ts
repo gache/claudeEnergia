@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { desplazarCarga, simularTarifa, tendencia, ratioHPHC, anualizar, aOtraFranja, aOtraFranjaAnual } from '@/lib/calculadora'
+import { desplazarCarga, simularTarifa, tendencia, ratioHPHC, anualizar, aOtraFranja, aOtraFranjaAnual, escenarios } from '@/lib/calculadora'
 
 const tarifa = { hc: 0.2, hp: 0.3 }
 
@@ -88,5 +88,28 @@ describe('aOtraFranjaAnual', () => {
 
   it('an empty year is all zeros', () => {
     expect(aOtraFranjaAnual([]).hc).toEqual({ kwh: 0, actual: 0, enOtra: 0, diferencia: 0 })
+  })
+})
+
+describe('escenarios', () => {
+  // 100 kWh HC a 0,2 y 300 kWh HP a 0,3: se paga 20 + 90 = 110
+  const comparacion = aOtraFranja({ hc: 100, hp: 300 }, { hc: 0.2, hp: 0.3 })
+
+  it('prices the same consumption all at HP, all at HC and as it was', () => {
+    const e = escenarios(comparacion)
+    expect(e.actual).toBeCloseTo(110, 9)
+    expect(e.todoHP).toBeCloseTo(120, 9) // 400 * 0,3
+    expect(e.todoHC).toBeCloseTo(80, 9)  // 400 * 0,2
+  })
+
+  it('already saved = what the HC kWh would have cost extra at HP; could still save = HP kWh moved to HC', () => {
+    const e = escenarios(comparacion)
+    expect(e.ahorrado).toBeCloseTo(10, 9)   // 120 - 110
+    expect(e.potencial).toBeCloseTo(30, 9)  // 110 - 80
+  })
+
+  it('nothing consumed means nothing saved', () => {
+    const e = escenarios(aOtraFranja({ hc: 0, hp: 0 }, { hc: 0.2, hp: 0.3 }))
+    expect([e.actual, e.ahorrado, e.potencial]).toEqual([0, 0, 0])
   })
 })

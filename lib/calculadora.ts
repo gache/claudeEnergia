@@ -42,6 +42,17 @@ export function aOtraFranjaAnual(meses: MesConTarifa[]): Comparacion {
   return { hc: suma("hc"), hp: suma("hp") };
 }
 
+/**
+ * El mismo consumo en tres escenarios: como fue, todo a precio HP y todo a precio HC.
+ * `ahorrado` = lo que se evitó pagar por consumir en HC; `potencial` = lo que aún se ahorraría pasando el HP a HC.
+ */
+export function escenarios(c: Comparacion) {
+  const actual = c.hc.actual + c.hp.actual;
+  const todoHP = c.hc.enOtra + c.hp.actual;
+  const todoHC = c.hc.actual + c.hp.enOtra;
+  return { actual, todoHP, todoHC, ahorrado: todoHP - actual, potencial: actual - todoHC };
+}
+
 export type Tendencia = "ahorro" | "extra" | "igual";
 
 export const tendencia = (diferencia: number): Tendencia =>

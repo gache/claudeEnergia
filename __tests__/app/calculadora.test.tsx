@@ -130,9 +130,13 @@ describe('CalculadoraPage', () => {
       const filas = Array.from(tabla.querySelectorAll('tbody tr')).map(f => Array.from(f.querySelectorAll('td,th')).map(c => c.textContent))
       expect(filas[0]).toEqual(['HC · 200 kWh', '30,00 €', '70,00 €', '+40,00 €'])
       const ahorro = screen.getByTestId('ahorro-anual')
+      // already saved: 105 € (all at HP) - 65 € paid = 40 €, 38,1 % of 105
+      expect(ahorro).toHaveTextContent('Ya ahorraste')
       expect(ahorro).toHaveTextContent('40,00 €')
-      // 40 € saved out of 70 € at HP price = 57.1 %
-      expect(ahorro).toHaveTextContent('57,1 %')
+      expect(ahorro).toHaveTextContent('38,1 %')
+      // could still save: 65 € paid - 45 € (all at HC) = 20 €
+      expect(ahorro).toHaveTextContent('Aún podrías ahorrar')
+      expect(ahorro).toHaveTextContent('20,00 €')
       expect(ahorro).toHaveTextContent('Pagaste')
       // the year view does not repeat the same figure in a sentence
       expect(screen.queryByTestId('conclusion')).not.toBeInTheDocument()
