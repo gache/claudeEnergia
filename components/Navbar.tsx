@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Zap, LayoutDashboard, History, BarChart2, PenLine,
+  Zap, LayoutDashboard, History, BarChart2, PenLine, Calculator,
   TrendingUp, Pencil, Check, X, ChevronDown,
 } from "lucide-react";
 import { useEnergy } from "@/lib/EnergyContext";
@@ -16,6 +16,7 @@ const nav = [
   { href: "/",            label: "Dashboard",   icon: LayoutDashboard },
   { href: "/historial",   label: "Historial",   icon: History },
   { href: "/comparativa", label: "Comparativa", icon: BarChart2 },
+  { href: "/calculadora", label: "Calculadora", icon: Calculator },
   { href: "/registro",    label: "Registrar",   icon: PenLine },
 ];
 

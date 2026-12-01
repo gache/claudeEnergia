@@ -30,12 +30,20 @@ describe('Navbar', () => {
     mockGetTarifa.mockReturnValue({ hc: 0.19008, hp: 0.27436 })
   })
 
-  it('renders all 4 nav links', () => {
+  it('renders all 5 nav links, Calculadora included', () => {
     render(<Navbar />)
     expect(screen.getByRole('link', { name: /dashboard/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /historial/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /comparativa/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /calculadora/i })).toHaveAttribute('href', '/calculadora')
     expect(screen.getByRole('link', { name: /registrar/i })).toBeInTheDocument()
+  })
+
+  it('marks Calculadora as active when pathname is "/calculadora"', () => {
+    mockPathname.mockReturnValue('/calculadora')
+    render(<Navbar />)
+    expect(screen.getByRole('link', { name: /calculadora/i })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: /dashboard/i })).not.toHaveAttribute('aria-current')
   })
 
   it('marks Dashboard link as active (aria-current) when pathname is "/"', () => {
