@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState } from "react";
 import { Save, CheckCircle, AlertCircle, Trash2 } from "lucide-react";
 import { useEnergy } from "@/lib/EnergyContext";
 import { MESES, calcularKPI } from "@/lib/data";
 import { leerKwh, estadoGuardado, type EstadoGuardado } from "@/lib/registro";
-import KPISkeleton from "@/components/KPISkeleton";
 import KwhInput from "@/components/KwhInput";
 import SelectorMesAño from "@/components/SelectorMesAño";
 import RegistroPreview from "@/components/RegistroPreview";
@@ -172,9 +171,7 @@ export default function RegistroPage() {
       </div>
 
       {/* ── Live KPI preview ── */}
-      <Suspense fallback={<KPISkeleton count={9} />}>
-        {preview && <RegistroPreview kpi={preview} />}
-      </Suspense>
+      {preview && <RegistroPreview kpi={preview} />}
     </div>
   );
 }

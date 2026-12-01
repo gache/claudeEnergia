@@ -1,21 +1,22 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Zap, BarChart3, PenLine, Wallet, ArrowLeftRight, AlertTriangle } from "lucide-react";
 import { useEnergy } from "@/lib/EnergyContext";
 import { MESES, KPIMensual } from "@/lib/data";
 import { variacionPct, proyectarAño } from "@/lib/proyeccion";
 import { resumenPeriodo, type Modo } from "@/lib/dashboard";
+import ChartSkeleton from "@/components/ChartSkeleton";
+import { diferido } from "@/components/diferido";
 import ComparativaMeses from "@/components/ComparativaMeses";
 import KpiCard, { type Comparacion } from "@/components/KpiCard";
 import DashboardHeader from "@/components/DashboardHeader";
 import AhorroAcumulado from "@/components/AhorroAcumulado";
 import ProyeccionAnual from "@/components/ProyeccionAnual";
 
-const ConsumoHCHPChart = dynamic(() => import("@/components/ConsumoHCHPChart"), { ssr: false });
-const CostoEvolucionChart = dynamic(() => import("@/components/CostoEvolucionChart"), { ssr: false });
-const DonutHCHP = dynamic(() => import("@/components/DonutHCHP"), { ssr: false });
+const ConsumoHCHPChart = diferido(() => import("@/components/ConsumoHCHPChart"), ChartSkeleton);
+const CostoEvolucionChart = diferido(() => import("@/components/CostoEvolucionChart"), ChartSkeleton);
+const DonutHCHP = diferido(() => import("@/components/DonutHCHP"));
 
 const UMBRAL_ALERTA = 15;
 

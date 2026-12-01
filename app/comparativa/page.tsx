@@ -1,20 +1,19 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useState, Suspense, useMemo, useId } from "react";
+import { useState, useMemo, useId } from "react";
 import { ArrowRight, Award } from "lucide-react";
 import { useEnergy } from "@/lib/EnergyContext";
 import { MESES, ANOS_DISPONIBLES } from "@/lib/data";
 import ChartSkeleton from "@/components/ChartSkeleton";
-import TableSkeleton from "@/components/TableSkeleton";
+import { diferido } from "@/components/diferido";
 import VarBadge from "@/components/VarBadge";
 import CabeceraPagina, { Insignia } from "@/components/ui/CabeceraPagina";
 import { TarjetaAhorro } from "@/components/AhorroAcumulado";
 import { Th, Td, TarjetaTabla, meses } from "@/components/ui/Tabla";
 import { compararAños, formatearVariacion, type FilaComparativa, type ResumenComparativa } from "@/lib/comparativa";
 
-const ComparativaChart      = dynamic(() => import("@/components/ComparativaChart"),      { ssr: false, loading: () => <ChartSkeleton /> });
-const ComparativaHCHPChart  = dynamic(() => import("@/components/ComparativaHCHPChart"),  { ssr: false, loading: () => <ChartSkeleton /> });
+const ComparativaChart = diferido(() => import("@/components/ComparativaChart"), ChartSkeleton);
+const ComparativaHCHPChart = diferido(() => import("@/components/ComparativaHCHPChart"), ChartSkeleton);
 
 type TonoDato = "bien" | "mal" | "neutro";
 const COLOR_DATO: Record<TonoDato, string> = { bien: "text-emerald-700", mal: "text-red-600", neutro: "text-slate-800" };
@@ -169,24 +168,18 @@ export default function ComparativaPage() {
 
       <div className="escalonado grid grid-cols-1 xl:grid-cols-2 gap-5">
         {(["consumo", "costo"] as const).map(modo => (
-          <Suspense key={modo} fallback={<ChartSkeleton />}>
-            <ComparativaChart data={filas} mode={modo} year1={year1} year2={year2}
-              title={`${modo === "consumo" ? "Consumo total (kWh)" : "Coste total (€)"} — ${year1} vs ${year2}`} />
-          </Suspense>
+          <ComparativaChart key={modo} data={filas} mode={modo} year1={year1} year2={year2}
+            title={`${modo === "consumo" ? "Consumo total (kWh)" : "Coste total (€)"} — ${year1} vs ${year2}`} />
         ))}
       </div>
 
       <div className="">
-        <Suspense fallback={<ChartSkeleton />}>
-          <ComparativaHCHPChart data={filas} year1={year1} year2={year2} />
-        </Suspense>
+        <ComparativaHCHPChart data={filas} year1={year1} year2={year2} />
       </div>
 
-      <Suspense fallback={<TableSkeleton rows={5} />}>
-        <div className="">
-          <TablaComparativa filas={filas} r={resumen} year1={year1} year2={year2} />
-        </div>
-      </Suspense>
+      <div className="">
+        <TablaComparativa filas={filas} r={resumen} year1={year1} year2={year2} />
+      </div>
     </div>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useState, Suspense } from "react";
+import { useState } from "react";
 import { FileX, Download, AlertTriangle } from "lucide-react";
 import { useEnergy } from "@/lib/EnergyContext";
 import { ANOS_DISPONIBLES, MESES, calcularTotales, extremosPorCoste, KPIMensual } from "@/lib/data";
@@ -10,14 +9,15 @@ import { csvConsumo, descargarCSV } from "@/lib/csv";
 import ChartSkeleton from "@/components/ChartSkeleton";
 import TableSkeleton from "@/components/TableSkeleton";
 import HeatmapCosto from "@/components/HeatmapCosto";
+import { diferido } from "@/components/diferido";
 import Chips, { opcionesAño } from "@/components/ui/Chips";
 import { meses } from "@/components/ui/Tabla";
 import CabeceraPagina, { Insignia } from "@/components/ui/CabeceraPagina";
 
-const TablaConsumo = dynamic(() => import("@/components/TablaConsumo"), { ssr: false });
-const ConsumoHCHPChart = dynamic(() => import("@/components/ConsumoHCHPChart"), { ssr: false, loading: () => <ChartSkeleton /> });
-const CostoEvolucionChart = dynamic(() => import("@/components/CostoEvolucionChart"), { ssr: false, loading: () => <ChartSkeleton /> });
-const EficienciaHCChart = dynamic(() => import("@/components/EficienciaHCChart"), { ssr: false, loading: () => <ChartSkeleton /> });
+const TablaConsumo = diferido(() => import("@/components/TablaConsumo"), TableSkeleton);
+const ConsumoHCHPChart = diferido(() => import("@/components/ConsumoHCHPChart"), ChartSkeleton);
+const CostoEvolucionChart = diferido(() => import("@/components/CostoEvolucionChart"), ChartSkeleton);
+const EficienciaHCChart = diferido(() => import("@/components/EficienciaHCChart"), ChartSkeleton);
 
 const OPCIONES_AÑO = opcionesAño(ANOS_DISPONIBLES);
 
@@ -88,25 +88,17 @@ function Graficos({ datos, previos, año }: { datos: KPIMensual[]; previos: KPIM
   return (
     <>
       <div className="escalonado grid grid-cols-1 xl:grid-cols-2 gap-5">
-        <Suspense fallback={<ChartSkeleton />}>
-          <ConsumoHCHPChart data={datos} title={`Consumo HC/HP — ${año}`} prevData={previos} prevYear={año - 1} />
-        </Suspense>
-        <Suspense fallback={<ChartSkeleton />}>
-          <CostoEvolucionChart data={datos} title={`Evolución de costes — ${año} (€)`} prevData={previos} prevYear={año - 1} />
-        </Suspense>
+        <ConsumoHCHPChart data={datos} title={`Consumo HC/HP — ${año}`} prevData={previos} prevYear={año - 1} />
+        <CostoEvolucionChart data={datos} title={`Evolución de costes — ${año} (€)`} prevData={previos} prevYear={año - 1} />
       </div>
       <div className="">
         <HeatmapCosto />
       </div>
       <div className="">
-        <Suspense fallback={<ChartSkeleton />}>
-          <EficienciaHCChart data={datos} prevData={previos} year={año} />
-        </Suspense>
+        <EficienciaHCChart data={datos} prevData={previos} year={año} />
       </div>
       <div className="">
-        <Suspense fallback={<TableSkeleton rows={5} />}>
-          <TablaConsumo data={datos} />
-        </Suspense>
+        <TablaConsumo data={datos} />
       </div>
     </>
   );

@@ -11,7 +11,6 @@ const { mockAddOrUpdate, mockRemoveRegistro, mockKpiFor, mockGetTarifa } = vi.ho
   mockGetTarifa: vi.fn(() => ({ hc: 0.19008, hp: 0.27436 })),
 }))
 
-vi.mock('@/components/KPISkeleton', () => ({ default: () => <div /> }))
 vi.mock('@/lib/EnergyContext', () => ({
   useEnergy: () => ({
     addOrUpdate: mockAddOrUpdate,
