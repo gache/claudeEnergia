@@ -37,7 +37,7 @@ const dividir = (t: TotalesEnergia, n: number): TotalesEnergia =>
 /**
  * Estima el cierre del año a partir de los meses ya registrados (hasta `mes`).
  * Cada mes restante usa el dato real del año anterior si existe; si no, la media del año en curso.
- * Devuelve null si no hay datos o si no quedan meses.
+ * Devuelve null si no hay datos. En diciembre no queda nada por estimar: el total es lo acumulado.
  */
 export function proyectarAño(
   acumulados: KPIMensual[],
@@ -45,7 +45,7 @@ export function proyectarAño(
   mes: number,
 ): ProyeccionAnual | null {
   const mesesRestantes = Array.from({ length: 12 - mes }, (_, i) => mes + 1 + i);
-  if (acumulados.length === 0 || mesesRestantes.length === 0) return null;
+  if (acumulados.length === 0) return null;
 
   const acumulado = acumulados.map(totalesDe).reduce(sumar, ZERO);
   const media = dividir(acumulado, acumulados.length);

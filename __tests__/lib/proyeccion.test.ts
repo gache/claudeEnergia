@@ -43,7 +43,11 @@ describe('proyectarAño', () => {
     expect(proyectarAño([], [kpi(5, 2025, 1, 1)], 4)).toBeNull()
   })
 
-  it('is null in December, when no months remain', () => {
-    expect(proyectarAño([kpi(12, 2026, 1, 1)], [], 12)).toBeNull()
+  it('in December nothing remains: the total is what is accumulated', () => {
+    const p = proyectarAño([kpi(11, 2026, 10, 20), kpi(12, 2026, 1, 1)], [], 12)!
+    expect(p.mesesRestantes).toBe(0)
+    expect(p.usaAñoAnterior).toBe(false)
+    expect(p.restante.kwh).toBe(0)
+    expect(p.total).toEqual(p.acumulado)
   })
 })
