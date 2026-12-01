@@ -70,7 +70,7 @@ export default function CalculadoraPage() {
         descripcion="Simula tarifas alternativas y descubre el ahorro al desplazar carga HP → HC"
         insignias={<><Insignia tono="brand">Simulador</Insignia><Insignia>Análisis what-if</Insignia></>} />
 
-      <div className="grid gap-7 lg:grid-cols-2 lg:items-start">
+      <div className="grid gap-7 lg:grid-cols-2">
       {/* ── Input card ── */}
       <div className="lg:col-start-1 lg:row-start-1 bg-white/70 backdrop-blur-md rounded-2xl shadow-card-md border border-slate-100/40 overflow-hidden">
         <div className="h-1 bg-gradient-to-r from-hc-500 via-brand-500 to-hp-500 opacity-80" />
@@ -98,7 +98,7 @@ export default function CalculadoraPage() {
 
       {hasValues && (
         <>
-          <div className="lg:col-start-2 lg:row-start-1">
+          <div className="lg:col-start-2 lg:row-start-1 [&>div]:h-full">
             <SimuladorTarifas
               consumo={consumo}
               actual={currentTarifa}
@@ -129,7 +129,7 @@ export default function CalculadoraPage() {
           </div>
 
           {hp > 0 && (
-            <div className="lg:col-start-2 lg:row-start-2">
+            <div className="lg:col-start-2 lg:row-start-2 [&>div]:h-full">
               <DesplazamientoCarga consumo={consumo} tarifa={currentTarifa} kwh={shift} onChange={setShift} />
             </div>
           )}
