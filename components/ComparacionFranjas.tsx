@@ -46,9 +46,9 @@ function Cifra({ banda, titulo, importe, detalle }: { banda: Banda; titulo: stri
   const caja = banda === "hc" ? "bg-hc-50 border-hc-100" : "bg-hp-50 border-hp-100";
   const etiqueta = banda === "hc" ? "text-hc-600" : "text-hp-600";
   return (
-    <div className={`rounded-xl border p-4 ${caja}`}>
-      <p className={`text-[10px] font-bold uppercase tracking-widest mb-1 ${etiqueta}`}>{titulo}</p>
-      <p className={`text-3xl font-black tabular-nums leading-tight ${COLOR[banda]}`}>{euros(importe)}</p>
+    <div className={`rounded-xl border p-3 sm:p-4 ${caja}`}>
+      <p className={`text-[10px] font-bold uppercase tracking-wider sm:tracking-widest mb-1 ${etiqueta}`}>{titulo}</p>
+      <p className={`text-xl min-[400px]:text-2xl sm:text-3xl font-black tabular-nums leading-tight ${COLOR[banda]}`}>{euros(importe)}</p>
       <p className="text-xs text-slate-600 mt-1">{detalle}</p>
     </div>
   );
@@ -65,11 +65,11 @@ function AhorroPeriodo({ r }: { r: Comparacion }) {
   const proporcion = (importe: number) => (mayor > 0 ? importe / mayor : 0);
   return (
     <div data-testid="ahorro-anual" className="px-5 py-5 border-b border-slate-100 space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3 items-stretch">
         <Cifra banda="hc" titulo={e.ahorrado >= 0 ? "Ya ahorraste" : "Pagaste de más"} importe={Math.abs(e.ahorrado)}
           detalle={<>por tus {kwhTexto(r.hc.kwh)} en HC{pct > 0 && <>: <b>{porcentaje(pct)}</b> {e.ahorrado >= 0 ? "menos" : "más"} que todo a precio HP</>}.</>} />
         {e.potencial > 0 && (
-          <Cifra banda="hp" titulo="Aún podrías ahorrar" importe={e.potencial}
+          <Cifra banda="hp" titulo="Podrías ahorrar" importe={e.potencial}
             detalle={<>si pasaras tus {kwhTexto(r.hp.kwh)} de HP a HC.</>} />
         )}
       </div>

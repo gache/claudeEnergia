@@ -135,7 +135,7 @@ describe('CalculadoraPage', () => {
       expect(ahorro).toHaveTextContent('40,00 €')
       expect(ahorro).toHaveTextContent('38,1 %')
       // could still save: 65 € paid - 45 € (all at HC) = 20 €
-      expect(ahorro).toHaveTextContent('Aún podrías ahorrar')
+      expect(ahorro).toHaveTextContent('Podrías ahorrar')
       expect(ahorro).toHaveTextContent('20,00 €')
       expect(ahorro).toHaveTextContent('Pagaste')
       // the year view does not repeat the same figure in a sentence
