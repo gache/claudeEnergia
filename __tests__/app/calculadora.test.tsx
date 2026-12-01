@@ -87,12 +87,12 @@ describe('CalculadoraPage', () => {
     const tabla = screen.getByRole('table', { name: /comparación hc y hp/i })
     const celdas = Array.from(tabla.querySelectorAll('tbody tr')).map(f => Array.from(f.querySelectorAll('td,th')).map(c => c.textContent))
     // HC: 100 kWh = 19.008 €; a precio HP = 27.436 € (+8.428 €)
-    expect(celdas[0]).toEqual(['HC · 100 kWh', '19.008 €', '27.436 €', '+8.428 €'])
+    expect(celdas[0]).toEqual(['HC · 100 kWh', '19,01 €', '27,44 €', '+8,43 €'])
     // HP: 40 kWh = 10.974 €; a precio HC = 7.603 € (-3.371 €)
-    expect(celdas[1]).toEqual(['HP · 40 kWh', '10.974 €', '7.603 €', '-3.371 €'])
+    expect(celdas[1]).toEqual(['HP · 40 kWh', '10,97 €', '7,60 €', '-3,37 €'])
     // Total actual
     expect(celdas[2][0]).toBe('Total · 140 kWh')
-    expect(celdas[2][1]).toBe('29.982 €')
+    expect(celdas[2][1]).toBe('29,98 €')
   })
 
   it('says in one sentence what the main band would cost at the other price', () => {
@@ -101,8 +101,8 @@ describe('CalculadoraPage', () => {
     fireEvent.change(screen.getAllByRole('spinbutton')[1], { target: { value: '40' } })
     const frase = screen.getByTestId('conclusion')
     expect(frase).toHaveTextContent('Tus 100 kWh de HC')
-    expect(frase).toHaveTextContent('27.436 € a precio HP')
-    expect(frase).toHaveTextContent('8.428 € más')
+    expect(frase).toHaveTextContent('27,44 € a precio HP')
+    expect(frase).toHaveTextContent('8,43 € más')
   })
 
   it('keeps load shift and the tariff simulator folded under "Más simulaciones"', () => {
@@ -128,8 +128,14 @@ describe('CalculadoraPage', () => {
       fireEvent.click(screen.getByRole('button', { name: /año completo/i }))
       const tabla = screen.getByRole('table', { name: /comparación hc y hp/i })
       const filas = Array.from(tabla.querySelectorAll('tbody tr')).map(f => Array.from(f.querySelectorAll('td,th')).map(c => c.textContent))
-      expect(filas[0]).toEqual(['HC · 200 kWh', '30.000 €', '70.000 €', '+40.000 €'])
-      expect(screen.getByTestId('ahorro-anual')).toHaveTextContent('40.000 €')
+      expect(filas[0]).toEqual(['HC · 200 kWh', '30,00 €', '70,00 €', '+40,00 €'])
+      const ahorro = screen.getByTestId('ahorro-anual')
+      expect(ahorro).toHaveTextContent('40,00 €')
+      // 40 € saved out of 70 € at HP price = 57.1 %
+      expect(ahorro).toHaveTextContent('57,1 %')
+      expect(ahorro).toHaveTextContent('Pagaste')
+      // the year view does not repeat the same figure in a sentence
+      expect(screen.queryByTestId('conclusion')).not.toBeInTheDocument()
     })
 
     it('hides the manual kWh inputs while the year is loaded', () => {
