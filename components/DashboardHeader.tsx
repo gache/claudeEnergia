@@ -61,9 +61,8 @@ export default function DashboardHeader({ año, años, onAño, mes, mesesConDato
           <p className="text-xs font-semibold text-slate-500 uppercase tracking-widest font-mono">
             {modo === "mes" ? `${nombreMes} ${año}` : `Ene–${nombreMes} ${año}`}
           </p>
-          <h1 className="text-3xl font-black text-slate-900 leading-tight tracking-tight">
-            Dashboard Energético
-          </h1>
+          <h1 className="titulo-pagina">Dashboard Energético</h1>
+          <div className="h-1 w-12 rounded-full bg-gradient-to-r from-hc-500 to-hp-500 mt-2" />
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           {tarifa && (

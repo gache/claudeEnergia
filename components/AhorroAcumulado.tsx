@@ -27,7 +27,7 @@ export default function AhorroAcumulado({ kwh, eur, añoAnterior, nombreMes }: {
 }) {
   return (
     <div className="">
-      <h2 className="text-xl font-black text-slate-900 tracking-tight mb-4">
+      <h2 className="section-title mb-4">
         Ahorro acumulado — Ene–{nombreMes}
       </h2>
       <div className="grid grid-cols-2 gap-4">

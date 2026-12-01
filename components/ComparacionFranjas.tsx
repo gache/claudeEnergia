@@ -93,7 +93,7 @@ export default function ComparacionFranjas({ comparacion: r, periodo }: { compar
     <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden">
       <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
         <ArrowLeftRight className="w-4 h-4 text-brand-500" />
-        <h2 className="section-title text-base">{periodo ? `Tu ahorro en ${periodo}` : "¿Cuánto costaría en la otra franja?"}</h2>
+        <h2 className="section-title text-lg">{periodo ? `Tu ahorro en ${periodo}` : "¿Cuánto costaría en la otra franja?"}</h2>
       </div>
       {periodo ? <AhorroPeriodo r={r} /> : <Conclusion banda={mayor} datos={r[mayor]} />}
       <div className="overflow-x-auto">

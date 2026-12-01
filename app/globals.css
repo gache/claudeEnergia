@@ -88,7 +88,17 @@ body {
 
   /* Section header */
   .section-title {
-    @apply text-xl font-black text-slate-900 tracking-tight;
+    @apply text-xl font-black text-slate-900 tracking-tight inline-flex items-center gap-2.5;
+  }
+  /* Marca de color delante de cada título de sección: HC (azul) → HP (rojo). */
+  .section-title::before {
+    content: "";
+    @apply w-1 h-[1.1em] rounded-full flex-none bg-gradient-to-b from-hc-500 to-hp-500;
+  }
+
+  /* Título de página */
+  .titulo-pagina {
+    @apply text-3xl sm:text-4xl font-black text-slate-900 leading-tight tracking-tight;
   }
 
   /* Badge base */

@@ -67,7 +67,7 @@ function AlertaConsumo({ actual, previo, etiqueta, añoAnterior }: {
 
 function Reparto({ d }: { d: KPIMensual }) {
   const tarjeta = "bg-white rounded-2xl shadow-card-md border border-slate-100/40 p-6 panel-hover";
-  const titulo = "text-xl font-black text-slate-900 mb-5 tracking-tight";
+  const titulo = "section-title mb-5";
   return (
     <div className="escalonado grid grid-cols-1 xl:grid-cols-2 gap-5">
       <div className={tarjeta}>

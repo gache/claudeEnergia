@@ -100,7 +100,7 @@ export default function ComparativaMeses({ meses, anteriores, año, mesSeleccion
 
   return (
     <div className="">
-      <h2 className="text-xl font-black text-slate-900 tracking-tight mb-4">
+      <h2 className="section-title mb-4">
         {meses.length === 1 ? "Mes seleccionado" : `Últimos ${meses.length} meses`} — {año} vs {año - 1}
       </h2>
       <div className={`grid gap-4 ${COLUMNAS[Math.min(meses.length, 3) - 1]}`}>

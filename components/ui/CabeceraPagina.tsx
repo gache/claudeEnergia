@@ -23,7 +23,8 @@ export default function CabeceraPagina({ titulo, descripcion, insignias, accione
   const texto = (
     <div>
       {insignias && <div className={`flex items-center gap-2 mb-1 ${centrada ? "justify-center" : ""}`}>{insignias}</div>}
-      <h1 className="text-2xl font-bold text-slate-900 leading-tight">{titulo}</h1>
+      <h1 className="titulo-pagina">{titulo}</h1>
+      <div className={`h-1 w-12 rounded-full bg-gradient-to-r from-hc-500 to-hp-500 mt-2 ${centrada ? "mx-auto" : ""}`} />
       <p className="text-slate-500 text-sm mt-1">{descripcion}</p>
     </div>
   );

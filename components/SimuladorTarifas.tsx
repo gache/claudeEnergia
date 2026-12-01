@@ -42,7 +42,7 @@ export default function SimuladorTarifas({ consumo, actual, textoHC, textoHP, on
     <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden">
       <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
         <ArrowRight className="w-4 h-4 text-violet-500" />
-        <h2 className="section-title text-base">Simulador de tarifas alternativas</h2>
+        <h2 className="section-title text-lg">Simulador de tarifas alternativas</h2>
       </div>
       <div className="p-5 space-y-4">
         <p className="text-xs text-slate-400">
