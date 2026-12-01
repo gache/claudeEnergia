@@ -13,7 +13,7 @@ import { leerKwh } from "@/lib/registro";
 import DesplazamientoCarga from "@/components/DesplazamientoCarga";
 import ComparacionFranjas from "@/components/ComparacionFranjas";
 import SimuladorTarifas from "@/components/SimuladorTarifas";
-import CabeceraPagina, { Insignia } from "@/components/ui/CabeceraPagina";
+import CabeceraPagina from "@/components/ui/CabeceraPagina";
 
 const OPCIONES_VISTA = [{ valor: "mes" as const, texto: "Un mes" }, { valor: "año" as const, texto: "Año completo" }];
 
@@ -68,8 +68,7 @@ export default function CalculadoraPage() {
     <div className="escalonado space-y-7 max-w-6xl mx-auto">
 
       <CabeceraPagina centrada titulo="Calculadora de consumo"
-        descripcion="Simula tarifas alternativas y descubre el ahorro al desplazar carga HP → HC"
-        insignias={<><Insignia tono="brand">Simulador</Insignia><Insignia>Análisis what-if</Insignia></>} />
+        descripcion="Simula tarifas alternativas y descubre el ahorro al desplazar carga HP → HC" />
 
       {/* Escritorio: datos a la izquierda, resultados a la derecha, sin bajar. */}
       <div className="grid gap-7 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start">
