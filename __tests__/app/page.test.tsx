@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { calcularKPI } from '@/lib/data'
 import type { EnergyContextType } from '@/lib/EnergyContext'
 import DashboardPage from '@/app/page'
@@ -66,19 +66,19 @@ describe('DashboardPage', () => {
     it('renders Consumo HC card with correct value', () => {
       render(<DashboardPage />)
       expect(screen.getByText('Consumo HC')).toBeInTheDocument()
-      expect(screen.getAllByText('150.000').length).toBeGreaterThan(0)
+      expect(screen.getAllByText('150,00').length).toBeGreaterThan(0)
     })
 
     it('renders Consumo HP card with correct value', () => {
       render(<DashboardPage />)
       expect(screen.getByText('Consumo HP')).toBeInTheDocument()
-      expect(screen.getAllByText('250.000').length).toBeGreaterThan(0)
+      expect(screen.getAllByText('250,00').length).toBeGreaterThan(0)
     })
 
     it('renders Consumo Total card with correct value', () => {
       render(<DashboardPage />)
       expect(screen.getByText('Consumo Total')).toBeInTheDocument()
-      expect(screen.getAllByText('400.000').length).toBeGreaterThan(0)
+      expect(screen.getAllByText('400,00').length).toBeGreaterThan(0)
     })
 
     it('renders Costo Total card', () => {
@@ -107,8 +107,8 @@ describe('DashboardPage', () => {
     it('estimates HC and HP for the year from the monthly average', () => {
       render(<DashboardPage />)
       // Jan: HC 150, HP 250 → 11 more months at the same average
-      expect(screen.getByText('150 + ~1650')).toBeInTheDocument()
-      expect(screen.getByText('250 + ~2750')).toBeInTheDocument()
+      expect(screen.getByText('150 + ~1.650')).toBeInTheDocument()
+      expect(screen.getByText('250 + ~2.750')).toBeInTheDocument()
     })
   })
 
@@ -130,9 +130,9 @@ describe('DashboardPage', () => {
     it('KPI cards show how much more was consumed than last year', () => {
       render(<DashboardPage />)
       // HC 150 vs 0 → sin base, no se muestra diferencia; HP 250 vs 200; total 400 vs 200
-      expect(screen.queryByText('+150.000 kWh')).not.toBeInTheDocument()
-      expect(screen.getByText('+50.000 kWh')).toBeInTheDocument()
-      expect(screen.getByText('+200.000 kWh')).toBeInTheDocument()
+      expect(screen.queryByText('+150,00 kWh')).not.toBeInTheDocument()
+      expect(screen.getByText('+50,00 kWh')).toBeInTheDocument()
+      expect(screen.getByText('+200,00 kWh')).toBeInTheDocument()
     })
 
     it('warns when consumption grew more than 15 % against last year', () => {
@@ -155,8 +155,8 @@ describe('DashboardPage', () => {
     mockGetByYear.mockImplementation(año => (año === 2026 ? [kpiJan] : año === 2025 ? [prevJan] : []))
     render(<DashboardPage />)
     // HC 150 vs 300 → 150 menos, −50 %; total 400 vs 800 → 400 menos, −50 %
-    expect(screen.getByText('150.000 kWh')).toBeInTheDocument()
-    expect(screen.getAllByText('400.000 kWh').length).toBeGreaterThan(1)
+    expect(screen.getByText('150,00 kWh')).toBeInTheDocument()
+    expect(screen.getByText('400,00 kWh')).toBeInTheDocument()
     expect(screen.getAllByText('50%').length).toBeGreaterThan(0)
   })
 
@@ -165,8 +165,8 @@ describe('DashboardPage', () => {
     mockKpiFor.mockImplementation((mes, año) => (año === 2026 ? kpiJan : año === 2025 ? prevJan : null))
     mockGetByYear.mockImplementation(año => (año === 2026 ? [kpiJan] : año === 2025 ? [prevJan] : []))
     render(<DashboardPage />)
-    expect(screen.getByRole("heading", { name: /ahorro acumulado/i })).toBeInTheDocument()
-    expect(screen.getByText("400 kWh")).toBeInTheDocument()
+    const ahorro = screen.getByRole("heading", { name: /ahorro acumulado/i }).parentElement!
+    expect(within(ahorro).getByText("400 kWh")).toBeInTheDocument()
     expect(screen.getByText("menos consumo")).toBeInTheDocument()
     expect(screen.getByText("gastado menos")).toBeInTheDocument()
   })
@@ -183,5 +183,25 @@ describe('DashboardPage', () => {
   it('does not show year-end estimate when there is no data', () => {
     render(<DashboardPage />)
     expect(screen.queryByRole('heading', { name: /estimado/i })).not.toBeInTheDocument()
+  })
+})
+
+describe('DashboardPage con el mes en curso', () => {
+  const prevJan = calcularKPI({ mes: 1, año: 2025, hc: 50, hp: 50 })
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 0, 15)) // enero 2026 sigue abierto
+    mockKpiFor.mockImplementation((mes, año) => (año === 2026 ? kpiJan : año === 2025 ? prevJan : null))
+    mockGetByYear.mockImplementation(año => (año === 2026 ? [kpiJan] : año === 2025 ? [prevJan] : []))
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('explains that the month is partial and does not compare it with the previous year', () => {
+    render(<DashboardPage />)
+    expect(screen.getByText(/mes en curso/i)).toBeInTheDocument()
+    // enero 2026 (400 kWh) frente a enero 2025 (100 kWh) sería +300 %: ni alerta ni variación
+    expect(screen.queryByText(/consumo \+\d+% vs/)).not.toBeInTheDocument()
+    expect(screen.queryByText('+300%')).not.toBeInTheDocument()
+    expect(screen.queryByText(/ahorro acumulado/i)).not.toBeInTheDocument()
   })
 })

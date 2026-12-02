@@ -1,6 +1,7 @@
 import { MESES } from "@/lib/data";
 import Chips, { opcionesAño } from "@/components/ui/Chips";
 
+import { numero } from "@/lib/formato";
 export type Modo = "mes" | "acum";
 
 const activo = "bg-slate-900 text-white shadow-sm";
@@ -70,11 +71,11 @@ export default function DashboardHeader({ año, años, onAño, mes, mesesConDato
             <>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-hc-700 bg-hc-50 border border-hc-200 px-2.5 py-1 rounded-lg">
                 <span className="w-1.5 h-1.5 rounded-full bg-hc-500 inline-block" />
-                HC {tarifa.hc.toFixed(3)} €/kWh
+                HC {numero(tarifa.hc, 3)} €/kWh
               </span>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-hp-700 bg-hp-50 border border-hp-200 px-2.5 py-1 rounded-lg">
                 <span className="w-1.5 h-1.5 rounded-full bg-hp-500 inline-block" />
-                HP {tarifa.hp.toFixed(3)} €/kWh
+                HP {numero(tarifa.hp, 3)} €/kWh
               </span>
             </>
           )}

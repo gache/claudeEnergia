@@ -13,7 +13,7 @@ function Desplegable({ etiqueta, valor, opciones, onChange }: {
         <select id={id} value={valor} onChange={e => onChange(+e.target.value)} className="input-base appearance-none pr-9">
           {opciones.map(o => <option key={o.valor} value={o.valor}>{o.texto}</option>)}
         </select>
-        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
       </div>
     </div>
   );

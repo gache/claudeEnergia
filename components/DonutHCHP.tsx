@@ -2,6 +2,7 @@
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { COLOR, ANIMACION } from "@/components/chart/tema";
 
+import { numero, porcentaje } from "@/lib/formato";
 interface Props {
   hcPct: number;
   hpPct: number;
@@ -16,8 +17,8 @@ interface Props {
 
 /** Estilo de cada lado. Clases literales para Tailwind. */
 const LADOS = [
-  { banda: "HC", color: COLOR.hc, etiqueta: "text-hc-600", cifra: "text-hc-700", cantidad: "text-hc-500" },
-  { banda: "HP", color: COLOR.hp, etiqueta: "text-hp-600", cifra: "text-hp-700", cantidad: "text-hp-500" },
+  { banda: "HC", color: COLOR.hc, etiqueta: "text-hc-600", cifra: "text-hc-700", cantidad: "text-hc-600" },
+  { banda: "HP", color: COLOR.hp, etiqueta: "text-hp-600", cifra: "text-hp-700", cantidad: "text-hp-600" },
 ] as const;
 
 /** Cuanto más larga la cifra central, más pequeña la letra para que quepa en el hueco. */
@@ -33,8 +34,8 @@ function Lado({ lado, pct, cantidad, unit, decimals }: {
     <div className="flex-1 min-w-0 text-center space-y-1">
       <div className="w-3 h-3 rounded-full mx-auto mb-2" style={{ backgroundColor: lado.color }} />
       <p className={`text-[10px] font-bold uppercase tracking-wider ${lado.etiqueta}`}>{lado.banda}</p>
-      <p className={`text-2xl sm:text-4xl font-black tabular-nums leading-none ${lado.cifra}`}>{pct.toFixed(1)}<span className="text-base sm:text-xl">%</span></p>
-      <p className={`text-xs font-mono ${lado.cantidad}`}>{cantidad.toFixed(decimals)} {unit}</p>
+      <p className={`text-2xl sm:text-4xl font-black tabular-nums leading-none ${lado.cifra}`}>{numero(pct, 1)}<span className="text-base sm:text-xl">%</span></p>
+      <p className={`text-xs font-mono ${lado.cantidad}`}>{numero(cantidad, decimals)} {unit}</p>
     </div>
   );
 }
@@ -44,7 +45,7 @@ export default function DonutHCHP({
   hcPct, hpPct, hcKwh, hpKwh, total,
   unit = "kWh", decimals = 0, totalDecimals, showUnitInline = false,
 }: Props) {
-  const totalTexto = total.toFixed(totalDecimals ?? decimals);
+  const totalTexto = numero(total, totalDecimals ?? decimals);
   const valores = [{ pct: hcPct, cantidad: hcKwh }, { pct: hpPct, cantidad: hpKwh }];
   const data = LADOS.map((l, i) => ({ name: l.banda, value: parseFloat(valores[i].pct.toFixed(1)) }));
 
@@ -60,7 +61,7 @@ export default function DonutHCHP({
                 dataKey="value" startAngle={90} endAngle={-270} strokeWidth={0} {...ANIMACION}>
                 {LADOS.map(l => <Cell key={l.banda} fill={l.color} />)}
               </Pie>
-              <Tooltip formatter={(v: number) => [`${v.toFixed(1)}%`]}
+              <Tooltip formatter={(v: number) => [porcentaje(v)]}
                 contentStyle={{ borderRadius: 12, border: "none", boxShadow: "0 4px 16px rgba(0,0,0,.10)", fontSize: 12, padding: "8px 12px" }} />
             </PieChart>
           </ResponsiveContainer>
@@ -68,7 +69,7 @@ export default function DonutHCHP({
             <span className={`font-black text-slate-900 tabular-nums leading-none ${tamañoCentral(totalTexto)}`}>
               {totalTexto}{showUnitInline ? unit : ""}
             </span>
-            <span className="text-xs text-slate-400 font-medium mt-0.5">{showUnitInline ? "total" : `${unit} total`}</span>
+            <span className="text-xs text-slate-500 font-medium mt-0.5">{showUnitInline ? "total" : `${unit} total`}</span>
           </div>
         </div>
       </div>

@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Zap, BarChart3, PenLine, Wallet, ArrowLeftRight, AlertTriangle } from "lucide-react";
+import { Zap, BarChart3, PenLine, Wallet, ArrowLeftRight, AlertTriangle, Clock } from "lucide-react";
 import { useEnergy } from "@/lib/EnergyContext";
 import { MESES, KPIMensual } from "@/lib/data";
 import { variacionPct, proyectarAño } from "@/lib/proyeccion";
-import { resumenPeriodo, ultimoMesCerrado, type Modo } from "@/lib/dashboard";
+import { resumenPeriodo, ultimoMesCerrado, esMesEnCurso, type Modo } from "@/lib/dashboard";
 import ChartSkeleton from "@/components/ChartSkeleton";
 import { diferido } from "@/components/diferido";
 import ComparativaMeses from "@/components/ComparativaMeses";
@@ -14,6 +14,7 @@ import DashboardHeader from "@/components/DashboardHeader";
 import AhorroAcumulado from "@/components/AhorroAcumulado";
 import ProyeccionAnual from "@/components/ProyeccionAnual";
 
+import { euros, kwhTexto } from "@/lib/formato";
 const ConsumoHCHPChart = diferido(() => import("@/components/ConsumoHCHPChart"), ChartSkeleton);
 const CostoEvolucionChart = diferido(() => import("@/components/CostoEvolucionChart"), ChartSkeleton);
 const DonutHCHP = diferido(() => import("@/components/DonutHCHP"));
@@ -32,16 +33,27 @@ function SinDatos({ nombreMes, año }: { nombreMes: string; año: number }) {
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
       <div className="w-20 h-20 rounded-2xl bg-slate-100 flex items-center justify-center">
-        <Zap className="w-10 h-10 text-slate-300" />
+        <Zap className="w-10 h-10 text-slate-500" />
       </div>
       <div>
         <p className="text-slate-700 font-semibold text-lg">Sin datos para {nombreMes} {año}</p>
-        <p className="text-slate-400 text-sm mt-1">Ve a Registrar para añadir consumo.</p>
+        <p className="text-slate-500 text-sm mt-1">Ve a Registrar para añadir consumo.</p>
       </div>
       <a href="/registro" className="btn-primary mt-2">
         <PenLine className="w-4 h-4" />
         Registrar consumo
       </a>
+    </div>
+  );
+}
+
+function AvisoMesEnCurso({ nombreMes, añoAnterior }: { nombreMes: string; añoAnterior: number }) {
+  return (
+    <div className="flex items-start gap-2.5 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+      <Clock className="w-4 h-4 text-slate-500 mt-0.5 flex-shrink-0" />
+      <p className="text-sm text-slate-600">
+        <span className="font-bold text-slate-700">{nombreMes} es el mes en curso:</span> sus datos son parciales y aún no se comparan con {añoAnterior}.
+      </p>
     </div>
   );
 }
@@ -79,7 +91,7 @@ function Reparto({ d }: { d: KPIMensual }) {
         <DonutHCHP
           hcPct={pctDe(d.costoHC, d.costoTotal)} hpPct={pctDe(d.costoHP, d.costoTotal)}
           hcKwh={d.costoHC} hpKwh={d.costoHP}
-          total={d.costoTotal} unit="€" decimals={3} totalDecimals={0} showUnitInline
+          total={d.costoTotal} unit="€" decimals={2} totalDecimals={0} showUnitInline
         />
       </div>
     </div>
@@ -90,16 +102,16 @@ function TarjetasKpi({ d, p }: { d: KPIMensual; p: KPIMensual | null }) {
   const dif = Math.abs(d.difHCHP);
   return (
     <div className="escalonado grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-4">
-      <KpiCard label="Consumo HC" value={d.hc} unit="kWh" subLabel={`${d.costoHC.toFixed(3)} €`}
+      <KpiCard label="Consumo HC" value={d.hc} unit="kWh" subLabel={euros(d.costoHC)}
         comparacion={comparar(d.hc, p?.hc, "kWh")} accent="hc" icon={Zap} />
-      <KpiCard label="Consumo HP" value={d.hp} unit="kWh" subLabel={`${d.costoHP.toFixed(3)} €`}
+      <KpiCard label="Consumo HP" value={d.hp} unit="kWh" subLabel={euros(d.costoHP)}
         comparacion={comparar(d.hp, p?.hp, "kWh")} accent="hp" icon={Zap} />
-      <KpiCard label="Consumo Total" value={d.total} unit="kWh" subLabel={`${d.costoTotal.toFixed(3)} €`}
-        comparacion={comparar(d.total, p?.total, "kWh")} accent="indigo" icon={BarChart3} />
+      <KpiCard label="Consumo Total" value={d.total} unit="kWh" subLabel={euros(d.costoTotal)}
+        comparacion={comparar(d.total, p?.total, "kWh")} accent="violet" icon={BarChart3} />
       <KpiCard label="Diferencia" value={dif} unit="kWh" subLabel={d.ventajaHC ? "Ventaja HC" : "Domina HP"}
-        comparacion={comparar(dif, p ? Math.abs(p.difHCHP) : undefined, "kWh")} accent="violet" icon={ArrowLeftRight} />
-      <KpiCard label="Costo Total" value={d.costoTotal} unit="€" subLabel={`${d.total.toFixed(3)} kWh`}
-        comparacion={comparar(d.costoTotal, p?.costoTotal, "€")} accent="emerald" icon={Wallet} />
+        comparacion={comparar(dif, p ? Math.abs(p.difHCHP) : undefined, "kWh")} accent="brand" icon={ArrowLeftRight} />
+      <KpiCard label="Costo Total" value={d.costoTotal} unit="€" subLabel={kwhTexto(d.total)}
+        comparacion={comparar(d.costoTotal, p?.costoTotal, "€")} accent="violet" icon={Wallet} />
     </div>
   );
 }
@@ -125,7 +137,11 @@ export default function DashboardPage() {
   const [mes, setMes] = useState(() => mesInicial(kpisAño, mesHoy));
 
   const nombreMes = MESES[mes - 1];
-  const r = resumenPeriodo({ modo, mes, año: kpisAño, anterior: kpisAnterior });
+  // El mes en curso es parcial: no se compara con el año anterior y el ahorro acumulado solo cuenta meses cerrados.
+  const hoy = { año: añoHoy, mes: mesHoy };
+  const enCurso = esMesEnCurso(año, mes, hoy);
+  const cierre = ultimoMesCerrado({ año, mes, hoy });
+  const r = resumenPeriodo({ modo, mes, año: kpisAño, anterior: kpisAnterior, cierre });
 
   const header = (
     <DashboardHeader
@@ -146,15 +162,15 @@ export default function DashboardPage() {
     );
   }
 
-  // El mes en curso es parcial: la estimación del año se apoya solo en meses cerrados.
-  const cierre = ultimoMesCerrado({ año, mes, hoy: { año: añoHoy, mes: mesHoy } });
+  // La estimación del año también se apoya solo en meses cerrados.
   const proyeccion = proyectarAño(r.hastaMes.filter(k => k.mes <= cierre), kpisAnterior, cierre);
 
   return (
     <div className="escalonado space-y-7">
       {header}
-      <TarjetasKpi d={r.actual} p={r.previo} />
-      <AlertaConsumo actual={r.actual} previo={r.previo} etiqueta={`${nombreMes} ${año}`} añoAnterior={año - 1} />
+      {enCurso && <AvisoMesEnCurso nombreMes={nombreMes} añoAnterior={año - 1} />}
+      <TarjetasKpi d={r.actual} p={enCurso ? null : r.previo} />
+      {!enCurso && <AlertaConsumo actual={r.actual} previo={r.previo} etiqueta={`${nombreMes} ${año}`} añoAnterior={año - 1} />}
       <Reparto d={r.actual} />
 
       <div className="escalonado grid grid-cols-1 xl:grid-cols-2 gap-5">
@@ -162,9 +178,10 @@ export default function DashboardPage() {
         <CostoEvolucionChart data={kpisAño} highlightMonth={mes} title={`Evolución de costes — ${año} (€)`} />
       </div>
 
-      {r.ahorro && <AhorroAcumulado kwh={r.ahorro.kwh} eur={r.ahorro.eur} añoAnterior={año - 1} nombreMes={nombreMes} />}
+      {r.ahorro && <AhorroAcumulado kwh={r.ahorro.kwh} eur={r.ahorro.eur} añoAnterior={año - 1} nombreMes={MESES[cierre - 1]} />}
       {proyeccion && <ProyeccionAnual proyeccion={proyeccion} año={año} />}
-      <ComparativaMeses meses={r.hastaMes.slice(-3)} anteriores={kpisAnterior} año={año} mesSeleccionado={mes} />
+      <ComparativaMeses meses={r.hastaMes.slice(-3)} anteriores={kpisAnterior} año={año} mesSeleccionado={mes}
+        mesEnCurso={año === añoHoy ? mesHoy : undefined} />
     </div>
   );
 }

@@ -67,15 +67,15 @@ describe('Navbar', () => {
   it('opens tarifas panel showing HC and HP values', () => {
     render(<Navbar />)
     fireEvent.click(screen.getByRole('button', { name: /tarifas/i }))
-    expect(screen.getByText(/0\.19008/)).toBeInTheDocument()
-    expect(screen.getByText(/0\.27436/)).toBeInTheDocument()
+    expect(screen.getByText(/0,19008/)).toBeInTheDocument()
+    expect(screen.getByText(/0,27436/)).toBeInTheDocument()
   })
 
   it('tarifas panel shows the HP/HC ratio, and "—" when HC is 0', () => {
     mockGetTarifa.mockReturnValue({ hc: 0.2, hp: 0.3 })
     const { unmount } = render(<Navbar />)
     fireEvent.click(screen.getByRole('button', { name: /tarifas/i }))
-    expect(screen.getByText('1.500×')).toBeInTheDocument()
+    expect(screen.getByText('1,500×')).toBeInTheDocument()
     unmount()
     mockGetTarifa.mockReturnValue({ hc: 0, hp: 0.3 })
     render(<Navbar />)

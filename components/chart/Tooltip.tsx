@@ -16,12 +16,12 @@ export function FilaTooltip({ nombre, valor, color, tenue = false }: {
 }) {
   return (
     <div className="flex items-center justify-between gap-4">
-      <span className={`flex items-center gap-2 text-xs ${tenue ? "text-slate-400" : "text-slate-500"}`}>
+      <span className={`flex items-center gap-2 text-xs ${tenue ? "text-slate-500" : "text-slate-500"}`}>
         {color && <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: color }} />}
         {nombre}
       </span>
       <span
-        className={`tabular-nums ${tenue ? "text-xs font-mono text-slate-400" : "text-sm font-bold"}`}
+        className={`tabular-nums ${tenue ? "text-xs font-mono text-slate-500" : "text-sm font-bold"}`}
         style={tenue ? undefined : { color }}
       >
         {valor}
@@ -34,7 +34,7 @@ export function FilaTooltip({ nombre, valor, color, tenue = false }: {
 export function SeccionTooltip({ titulo, children }: { titulo: ReactNode; children: ReactNode }) {
   return (
     <div className="pt-2 mt-1 border-t border-slate-100 space-y-1.5">
-      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{titulo}</p>
+      <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{titulo}</p>
       {children}
     </div>
   );
@@ -49,6 +49,6 @@ export function valorSerie(payload: PropsTooltip["payload"], clave: string): num
 /** Props que Recharts pasa a un tooltip personalizado. */
 export type PropsTooltip = {
   active?: boolean;
-  payload?: { dataKey?: unknown; value?: unknown }[];
+  payload?: { dataKey?: unknown; value?: unknown; payload?: Record<string, unknown> }[];
   label?: string;
 };

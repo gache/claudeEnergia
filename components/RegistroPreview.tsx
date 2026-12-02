@@ -2,13 +2,14 @@ import { Calculator } from "lucide-react";
 import type { KPIMensual } from "@/lib/data";
 import { MESES } from "@/lib/data";
 
+import { numero, porcentaje } from "@/lib/formato";
 type Dato = { label: string; valor: number; unidad: "kWh" | "€"; color: string };
 
 function datos(k: KPIMensual): Dato[] {
   return [
     { label: "Consumo HC",    valor: k.hc,         unidad: "kWh", color: "text-hc-700" },
     { label: "Consumo HP",    valor: k.hp,         unidad: "kWh", color: "text-hp-700" },
-    { label: "Consumo total", valor: k.total,      unidad: "kWh", color: "text-indigo-700" },
+    { label: "Consumo total", valor: k.total,      unidad: "kWh", color: "text-violet-700" },
     { label: "Coste HC",      valor: k.costoHC,    unidad: "€",   color: "text-hc-700" },
     { label: "Coste HP",      valor: k.costoHP,    unidad: "€",   color: "text-hp-700" },
     { label: "Coste total",   valor: k.costoTotal, unidad: "€",   color: "text-violet-700" },
@@ -16,7 +17,7 @@ function datos(k: KPIMensual): Dato[] {
 }
 
 const tarjeta = "bg-white rounded-xl p-4 border border-slate-100";
-const etiqueta = "text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5";
+const etiqueta = "text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5";
 
 export default function RegistroPreview({ kpi }: { kpi: KPIMensual }) {
   return (
@@ -38,8 +39,8 @@ export default function RegistroPreview({ kpi }: { kpi: KPIMensual }) {
           <div key={d.label} className={tarjeta}>
             <p className={etiqueta}>{d.label}</p>
             <p className={`text-xl font-bold tabular-nums ${d.color}`}>
-              {d.valor.toFixed(3)}
-              <span className="text-xs font-normal ml-1 text-slate-400">{d.unidad}</span>
+              {numero(d.valor, 2)}
+              <span className="text-xs font-normal ml-1 text-slate-500">{d.unidad}</span>
             </p>
           </div>
         ))}
@@ -47,17 +48,17 @@ export default function RegistroPreview({ kpi }: { kpi: KPIMensual }) {
         <div className={tarjeta}>
           <p className={etiqueta}>% HC / % HP</p>
           <p className="text-xl font-bold tabular-nums">
-            <span className="text-hc-600">{kpi.pctHC.toFixed(1)}%</span>
-            <span className="text-slate-300 mx-1">/</span>
-            <span className="text-hp-600">{kpi.pctHP.toFixed(1)}%</span>
+            <span className="text-hc-600">{porcentaje(kpi.pctHC)}</span>
+            <span className="text-slate-500 mx-1">/</span>
+            <span className="text-hp-600">{porcentaje(kpi.pctHP)}</span>
           </p>
         </div>
 
         <div className={tarjeta}>
           <p className={etiqueta}>Dif. HP − HC</p>
           <p className={`text-xl font-bold tabular-nums ${kpi.difHCHP > 0 ? "text-hp-700" : "text-hc-700"}`}>
-            {Math.abs(kpi.difHCHP).toFixed(3)}
-            <span className="text-xs font-normal ml-1 text-slate-400">kWh</span>
+            {numero(Math.abs(kpi.difHCHP), 2)}
+            <span className="text-xs font-normal ml-1 text-slate-500">kWh</span>
           </p>
         </div>
       </div>
@@ -68,8 +69,8 @@ export default function RegistroPreview({ kpi }: { kpi: KPIMensual }) {
           <div className="bg-hp-500 rounded-r-full transition-all duration-500" style={{ width: `${kpi.pctHP}%` }} />
         </div>
         <div className="flex justify-between mt-1.5">
-          <span className="text-xs text-hc-600 font-semibold">HC {kpi.pctHC.toFixed(1)}%</span>
-          <span className="text-xs text-hp-600 font-semibold">HP {kpi.pctHP.toFixed(1)}%</span>
+          <span className="text-xs text-hc-600 font-semibold">HC {porcentaje(kpi.pctHC)}</span>
+          <span className="text-xs text-hp-600 font-semibold">HP {porcentaje(kpi.pctHP)}</span>
         </div>
       </div>
     </div>

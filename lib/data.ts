@@ -74,10 +74,6 @@ export function acumularKPIs(kpis: KPIMensual[]): KPIAcumulado {
   return { hc, hp, ...repartoHCHP(hc, hp), costoHC, costoHP, costoTotal: costoHC + costoHP };
 }
 
-export function fmt(n: number, dec = 3): string {
-  return n.toFixed(dec);
-}
-
 export function fmtNum(n: number, dec = 3): number {
   return Math.round(n * Math.pow(10, dec)) / Math.pow(10, dec);
 }

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { calcularKPI } from '@/lib/data'
 import type { EnergyContextType } from '@/lib/EnergyContext'
@@ -75,9 +75,9 @@ describe('ComparativaPage', () => {
     it('shows the average consumption variation and the accumulated totals', () => {
       render(<ComparativaPage />)
       // ene 230→300 (+30,4 %), feb 250→300 (+20 %) → media +25,2 %
-      expect(screen.getByText('+25.2%')).toBeInTheDocument()
-      expect(screen.getByText('480.000')).toBeInTheDocument()
-      expect(screen.getByText('600.000')).toBeInTheDocument()
+      expect(screen.getByText('▲ +25,2%')).toBeInTheDocument()
+      expect(screen.getByText('480,00')).toBeInTheDocument()
+      expect(screen.getByText('600,00')).toBeInTheDocument()
     })
 
     it('shows the comparison table headers', () => {
@@ -96,14 +96,14 @@ describe('ComparativaPage', () => {
       render(<ComparativaPage />)
       // coste 2026 > 2025 → gasto extra con "+"
       expect(screen.getByText(/Ahorro total acumulado/)).toBeInTheDocument()
-      expect(screen.getByText(/^\+\d+\.\d{2} €$/)).toBeInTheDocument()
+      expect(screen.getByText(/^\+[\d.]+,\d{2} €$/)).toBeInTheDocument()
       expect(screen.getAllByText('2 meses comparados').length).toBeGreaterThan(0)
     })
 
     it('shows best and worst month with a signed variation', () => {
       render(<ComparativaPage />)
-      expect(screen.getByText('+20.0% vs 2025')).toBeInTheDocument()
-      expect(screen.getByText('+30.4% vs 2025')).toBeInTheDocument()
+      expect(screen.getByText('▲ +20,0% vs 2025')).toBeInTheDocument()
+      expect(screen.getByText('▲ +30,4% vs 2025')).toBeInTheDocument()
     })
 
     it('does not print "+-" for the worst month when every month improved', () => {
@@ -113,8 +113,8 @@ describe('ComparativaPage', () => {
           : []
       )
       render(<ComparativaPage />)
-      expect(screen.getByText('-13.0% vs 2025')).toBeInTheDocument()
-      expect(screen.getByText('-4.0% vs 2025')).toBeInTheDocument()
+      expect(screen.getByText('▼ -13,0% vs 2025')).toBeInTheDocument()
+      expect(screen.getByText('▼ -4,0% vs 2025')).toBeInTheDocument()
     })
   })
 
@@ -122,5 +122,20 @@ describe('ComparativaPage', () => {
     render(<ComparativaPage />)
     expect(screen.getByText('0 meses comparados')).toBeInTheDocument()
     expect(screen.getAllByText('Sin datos')).toHaveLength(2)
+  })
+})
+
+describe('ComparativaPage con el mes en curso', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('leaves the open month out of the averages and flags it in the table', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 1, 10)) // febrero 2026 sigue abierto
+    mockGetByYear.mockImplementation((y: number) => (y === 2025 ? kpi2025 : y === 2026 ? kpi2026 : []))
+    mockRegistros.value = [{ mes: 1, año: 2026, hc: 0, hp: 0 }]
+    render(<ComparativaPage />)
+    // solo enero cuenta: 230 → 300 = +30,4 %
+    expect(screen.getByText('▲ +30,4%')).toBeInTheDocument()
+    expect(screen.getAllByText('en curso').length).toBeGreaterThan(0)
   })
 })

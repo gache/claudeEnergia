@@ -133,7 +133,7 @@ describe('CalculadoraPage', () => {
       // already saved: 105 € (all at HP) - 65 € paid = 40 €, 38,1 % of 105
       expect(ahorro).toHaveTextContent('Ya ahorraste')
       expect(ahorro).toHaveTextContent('40,00 €')
-      expect(ahorro).toHaveTextContent('38,1 %')
+      expect(ahorro).toHaveTextContent('38,1%')
       // could still save: 65 € paid - 45 € (all at HC) = 20 €
       expect(ahorro).toHaveTextContent('Podrías ahorrar')
       expect(ahorro).toHaveTextContent('20,00 €')
@@ -160,7 +160,7 @@ describe('CalculadoraPage', () => {
     render(<CalculadoraPage />)
     fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: '100' } })
     // 100 * 0.19008 = 19.008
-    expect(screen.getByText(/→ 19\.008 €/)).toBeInTheDocument()
+    expect(screen.getByText(/→ 19,01 €/)).toBeInTheDocument()
   })
 
   it('shows inline HP cost preview when HP value entered', () => {
@@ -168,7 +168,7 @@ describe('CalculadoraPage', () => {
     fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: '100' } })
     fireEvent.change(screen.getAllByRole('spinbutton')[1], { target: { value: '200' } })
     // 200 * 0.27436 = 54.872
-    expect(screen.getByText(/→ 54\.872 €/)).toBeInTheDocument()
+    expect(screen.getByText(/→ 54,87 €/)).toBeInTheDocument()
   })
 
   it('shows "Sin ahorro" when shift slider is at 0 with HP > 0', () => {
@@ -223,7 +223,7 @@ describe('CalculadoraPage', () => {
     fireEvent.change(screen.getAllByRole('spinbutton')[1], { target: { value: '200' } })
     fireEvent.change(screen.getByRole('slider'), { target: { value: '50' } })
     expect(screen.getByText('Coste adicional')).toBeInTheDocument()
-    expect(screen.getByText('+5.000 €')).toBeInTheDocument()
+    expect(screen.getByText('+5,00 €')).toBeInTheDocument()
   })
 
   it('tariff simulator starts from the selected month tariff, not the default one', () => {
@@ -239,18 +239,18 @@ describe('CalculadoraPage', () => {
     fireEvent.change(screen.getAllByRole('spinbutton')[1], { target: { value: '200' } })
     fireEvent.change(screen.getByRole('slider'), { target: { value: '50' } })
     // 50 × (0.27436 − 0.19008) = 4.214 € → 50.57 €/año
-    expect(screen.getByText('-4.214 €')).toBeInTheDocument()
-    expect(screen.getByText('-50.57 €')).toBeInTheDocument()
+    expect(screen.getByText('-4,21 €')).toBeInTheDocument()
+    expect(screen.getByText('-50,57 €')).toBeInTheDocument()
     // HC 100 + 50 y HP 200 − 50 → ambos resultantes en 150
-    expect(screen.getAllByText('150.000')).toHaveLength(2)
+    expect(screen.getAllByText('150,00')).toHaveLength(2)
   })
 
   it('tariff simulator shows the signed monthly and yearly difference', () => {
     render(<CalculadoraPage />)
     fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: '100' } })
     fireEvent.change(screen.getAllByRole('spinbutton')[2], { target: { value: '0.29008' } })
-    expect(screen.getByText('+10.000 €')).toBeInTheDocument()
-    expect(screen.getByText('+120.00 €')).toBeInTheDocument()
+    expect(screen.getByText('+10,00 €')).toBeInTheDocument()
+    expect(screen.getByText('+120,00 €')).toBeInTheDocument()
   })
 
   it('tariff simulator shows "Ahorro con tarifa simulada" when sim tariff is lower', () => {

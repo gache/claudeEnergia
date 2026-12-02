@@ -1,5 +1,6 @@
 import { Leaf, DollarSign } from "lucide-react";
 
+import { numero } from "@/lib/formato";
 /** Tarjeta de ahorro: verde si valor ≥ 0 (se ahorró), roja con "+" si se gastó más. */
 export function TarjetaAhorro({ icono: Icono, titulo, valor, decimales, unidad, nota }: {
   icono: React.ElementType; titulo: string; valor: number; decimales: number; unidad: string; nota: string;
@@ -7,15 +8,15 @@ export function TarjetaAhorro({ icono: Icono, titulo, valor, decimales, unidad, 
   const ahorra = valor >= 0;
   return (
     <div className="bg-white border border-slate-100 rounded-2xl p-4 flex items-center gap-4">
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${ahorra ? "bg-emerald-100" : "bg-red-100"}`}>
-        <Icono className={`w-5 h-5 ${ahorra ? "text-emerald-600" : "text-red-500"}`} />
+      <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${ahorra ? "bg-savings-100" : "bg-red-100"}`}>
+        <Icono className={`w-5 h-5 ${ahorra ? "text-savings-600" : "text-red-500"}`} />
       </div>
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">{titulo}</p>
-        <p className={`text-xl font-black tabular-nums ${ahorra ? "text-emerald-700" : "text-red-600"}`}>
-          {ahorra ? "" : "+"}{Math.abs(valor).toFixed(decimales)} {unidad}
+        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">{titulo}</p>
+        <p className={`text-xl font-black tabular-nums ${ahorra ? "text-savings-700" : "text-red-600"}`}>
+          {ahorra ? "" : "+"}{numero(Math.abs(valor), decimales)} {unidad}
         </p>
-        <p className="text-[11px] text-slate-400 font-medium">{nota}</p>
+        <p className="text-[11px] text-slate-500 font-medium">{nota}</p>
       </div>
     </div>
   );

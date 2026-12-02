@@ -10,14 +10,15 @@ import VarBadge from "@/components/VarBadge";
 import CabeceraPagina from "@/components/ui/CabeceraPagina";
 import { TarjetaAhorro } from "@/components/AhorroAcumulado";
 import { Th, Td, TarjetaTabla, meses } from "@/components/ui/Tabla";
-import { compararAños, formatearVariacion, type FilaComparativa, type ResumenComparativa } from "@/lib/comparativa";
+import { compararAños, variacionConFlecha, type FilaComparativa, type ResumenComparativa } from "@/lib/comparativa";
 
+import { numero } from "@/lib/formato";
 const ComparativaChart = diferido(() => import("@/components/ComparativaChart"), ChartSkeleton);
 const ComparativaHCHPChart = diferido(() => import("@/components/ComparativaHCHPChart"), ChartSkeleton);
 
 type TonoDato = "bien" | "mal" | "neutro";
-const COLOR_DATO: Record<TonoDato, string> = { bien: "text-emerald-700", mal: "text-red-600", neutro: "text-slate-800" };
-const COLOR_ICONO: Record<TonoDato, string> = { bien: "text-emerald-500", mal: "text-red-400", neutro: "text-slate-400" };
+const COLOR_DATO: Record<TonoDato, string> = { bien: "text-savings-700", mal: "text-red-600", neutro: "text-slate-800" };
+const COLOR_ICONO: Record<TonoDato, string> = { bien: "text-savings-700", mal: "text-red-400", neutro: "text-slate-500" };
 
 /** Bajar es bueno: tono de una variación (o neutro si no hay dato). */
 const tonoDe = (v: number | undefined): TonoDato => (v === undefined ? "neutro" : v < 0 ? "bien" : "mal");
@@ -29,10 +30,10 @@ function TarjetaDato({ label, value, subLabel, tono, icono: Icono }: {
     <div className="rounded-2xl p-5 border border-slate-100 bg-white shadow-card-md panel-hover">
       <div className="flex items-center gap-1.5 mb-2">
         {Icono && <Icono className={`w-3.5 h-3.5 ${COLOR_ICONO[tono]}`} />}
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-400">{label}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-500">{label}</p>
       </div>
       <p className={`text-3xl font-bold tabular-nums leading-none ${COLOR_DATO[tono]}`}>{value ?? "—"}</p>
-      {subLabel && <p className="text-xs text-slate-400 mt-2">{subLabel}</p>}
+      {subLabel && <p className="text-xs text-slate-500 mt-2">{subLabel}</p>}
     </div>
   );
 }
@@ -54,12 +55,12 @@ function SelectorAño({ etiqueta, valor, excluir, onChange }: {
 
 function Resumen({ r, year1, year2 }: { r: ResumenComparativa | null; year1: number; year2: number }) {
   const mesDestacado = (clave: "mejorMes" | "peorMes") =>
-    r ? { value: MESES[r[clave].mes - 1], subLabel: `${formatearVariacion(r[clave].v)} vs ${year1}` } : { value: null, subLabel: "Sin datos" };
+    r ? { value: MESES[r[clave].mes - 1], subLabel: `${variacionConFlecha(r[clave].v)} vs ${year1}` } : { value: null, subLabel: "Sin datos" };
   return (
     <div className="escalonado grid grid-cols-2 sm:grid-cols-4 gap-4">
-      <TarjetaDato label="Var. media consumo" value={r && formatearVariacion(r.varTotal)}
+      <TarjetaDato label="Var. media consumo" value={r && variacionConFlecha(r.varTotal)}
         subLabel={`${year2} vs ${year1} · ${r?.meses ?? 0}m`} tono={tonoDe(r?.varTotal)} />
-      <TarjetaDato label="Var. media coste" value={r && formatearVariacion(r.varCosto)}
+      <TarjetaDato label="Var. media coste" value={r && variacionConFlecha(r.varCosto)}
         subLabel="impacto económico" tono={tonoDe(r?.varCosto)} />
       <TarjetaDato label="Mejor mes" icono={Award} tono="bien" {...mesDestacado("mejorMes")} />
       <TarjetaDato label="Peor mes" icono={Award} tono="mal" {...mesDestacado("peorMes")} />
@@ -68,7 +69,7 @@ function Resumen({ r, year1, year2 }: { r: ResumenComparativa | null; year1: num
 }
 
 /** Una cifra del año base (tenue, "—" si no hay) y otra del comparado (destacada). */
-const base = (v: number) => (v ? v.toFixed(3) : "—");
+const base = (v: number) => (v ? numero(v, 2) : "—");
 
 function TablaComparativa({ filas, r, year1, year2 }: { filas: FilaComparativa[]; r: ResumenComparativa | null; year1: number; year2: number }) {
   const n = r?.meses ?? 0;
@@ -98,27 +99,27 @@ function TablaComparativa({ filas, r, year1, year2 }: { filas: FilaComparativa[]
                 </div>
               </Td>
               <Td num className="text-slate-500">{base(d.total1)}</Td>
-              <Td num fondo="brand" className="font-bold text-slate-800">{d.total2.toFixed(3)}</Td>
-              <Td alinear="right"><VarBadge pct={d.varTotal} /></Td>
-              <Td alinear="right"><VarBadge pct={d.varHC} /></Td>
-              <Td alinear="right"><VarBadge pct={d.varHP} /></Td>
-              <Td num className="text-xs text-slate-400">{base(d.costo1)}</Td>
-              <Td num fondo="brand" className="text-xs font-semibold text-slate-700">{d.costo2.toFixed(3)}</Td>
-              <Td extremo alinear="right"><VarBadge pct={d.varCosto} /></Td>
+              <Td num fondo="brand" className="font-bold text-slate-800">{numero(d.total2, 2)}</Td>
+              <Td alinear="right"><VarBadge pct={d.varTotal} parcial={d.parcial} /></Td>
+              <Td alinear="right"><VarBadge pct={d.varHC} parcial={d.parcial} /></Td>
+              <Td alinear="right"><VarBadge pct={d.varHP} parcial={d.parcial} /></Td>
+              <Td num className="text-xs text-slate-500">{base(d.costo1)}</Td>
+              <Td num fondo="brand" className="text-xs font-semibold text-slate-700">{numero(d.costo2, 2)}</Td>
+              <Td extremo alinear="right"><VarBadge pct={d.varCosto} parcial={d.parcial} /></Td>
             </tr>
           ))}
         </tbody>
         {r && (
           <tfoot>
             <tr className="border-t-2 border-slate-200 bg-slate-50">
-              <Td pie extremo><span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Acumulado</span></Td>
-              <Td pie num className="font-bold text-slate-400">{r.total1.toFixed(3)}</Td>
-              <Td pie num className="font-bold text-slate-900">{r.total2.toFixed(3)}</Td>
+              <Td pie extremo><span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Acumulado</span></Td>
+              <Td pie num className="font-bold text-slate-500">{numero(r.total1, 2)}</Td>
+              <Td pie num className="font-bold text-slate-900">{numero(r.total2, 2)}</Td>
               <Td pie alinear="right"><VarBadge pct={r.varTotal} /></Td>
               <Td pie alinear="right"><VarBadge pct={r.varHC} /></Td>
               <Td pie alinear="right"><VarBadge pct={r.varHP} /></Td>
-              <Td pie num className="text-xs font-bold text-slate-400">{r.costo1.toFixed(3)}</Td>
-              <Td pie num className="text-xs font-bold text-slate-900">{r.costo2.toFixed(3)}</Td>
+              <Td pie num className="text-xs font-bold text-slate-500">{numero(r.costo1, 2)}</Td>
+              <Td pie num className="text-xs font-bold text-slate-900">{numero(r.costo2, 2)}</Td>
               <Td pie extremo alinear="right"><VarBadge pct={r.varCosto} /></Td>
             </tr>
           </tfoot>
@@ -142,7 +143,7 @@ export default function ComparativaPage() {
 
   const k1 = getByYear(year1);
   const k2 = getByYear(year2);
-  const { filas, resumen } = useMemo(() => compararAños(k1, k2), [k1, k2]);
+  const { filas, resumen } = useMemo(() => { const hoy = new Date(); return compararAños(k1, k2, { año: hoy.getFullYear(), mes: hoy.getMonth() + 1 }); }, [k1, k2]);
 
   return (
     <div className="escalonado space-y-7">
@@ -151,7 +152,7 @@ export default function ComparativaPage() {
         acciones={
           <div className="flex items-center gap-3 bg-white/70 backdrop-blur-md border border-slate-200/60 rounded-2xl px-4 py-3 shadow-card panel-hover flex-wrap">
             <SelectorAño etiqueta="Base" valor={year1} excluir={year2} onChange={setYear1} />
-            <ArrowRight className="w-4 h-4 text-slate-400 flex-shrink-0" />
+            <ArrowRight className="w-4 h-4 text-slate-500 flex-shrink-0" />
             <SelectorAño etiqueta="Comp." valor={year2} excluir={year1} onChange={setYear2} />
           </div>
         } />

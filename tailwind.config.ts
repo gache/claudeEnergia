@@ -71,19 +71,6 @@ const config: Config = {
           600: "#059669",
           700: "#047857",
         },
-        // Legacy green (kept for compatibility)
-        energia: {
-          50:  "#f0fdf4",
-          100: "#dcfce7",
-          200: "#bbf7d0",
-          300: "#86efac",
-          400: "#4ade80",
-          500: "#22c55e",
-          600: "#16a34a",
-          700: "#15803d",
-          800: "#166534",
-          900: "#14532d",
-        },
       },
       fontFamily: {
         sans: ["var(--font-jakarta)", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],

@@ -7,6 +7,7 @@ import Leyenda from "@/components/chart/Leyenda";
 import { TooltipCaja, FilaTooltip, SeccionTooltip, valorSerie, type PropsTooltip } from "@/components/chart/Tooltip";
 import { COLOR, REJILLA, EJE_X, EJE_Y, SERIE_PREVIA, CURSOR_LINEA, ANIMACION } from "@/components/chart/tema";
 
+import { porcentaje } from "@/lib/formato";
 interface Props {
   data: KPIMensual[];
   prevData?: KPIMensual[];
@@ -14,11 +15,11 @@ interface Props {
 }
 
 const BANDAS = [
-  { banda: "HC", clave: "pctHC", color: COLOR.hc, suave: COLOR.hcSuave, insignia: "bg-blue-50 text-blue-700 border-blue-200" },
+  { banda: "HC", clave: "pctHC", color: COLOR.hc, suave: COLOR.hcSuave, insignia: "bg-hc-50 text-hc-700 border-hc-200" },
   { banda: "HP", clave: "pctHP", color: COLOR.hp, suave: COLOR.hpSuave, insignia: "bg-red-50 text-red-600 border-red-200" },
 ] as const;
 
-const pct = (v: number) => `${v.toFixed(1)}%`;
+const pct = (v: number) => porcentaje(v);
 const unDecimal = (v: number | undefined) => (v === undefined ? null : parseFloat(v.toFixed(1)));
 const media = (xs: number[]) => (xs.length > 0 ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 

@@ -14,7 +14,7 @@ export default function Leyenda({ items }: { items: ItemLeyenda[] }) {
   return (
     <div className="flex items-center gap-x-4 gap-y-1 flex-wrap">
       {items.map(i => (
-        <span key={i.texto} className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
+        <span key={i.texto} className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
           <Muestra color={i.color} forma={i.forma} />
           {i.texto}
         </span>

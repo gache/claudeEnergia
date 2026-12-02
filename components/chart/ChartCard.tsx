@@ -9,7 +9,7 @@ function TablaDatos({ titulo, columnas, filas }: { titulo: string; columnas: Col
   const alinear = (i: number) => (i === 0 ? "text-left pr-3" : i === columnas.length - 1 ? "text-right pl-2" : "text-right px-2");
   return (
     <details className="mt-3">
-      <summary className="text-xs text-slate-400 cursor-pointer hover:text-slate-600 transition-colors select-none w-fit">
+      <summary className="text-xs text-slate-500 cursor-pointer hover:text-slate-600 transition-colors select-none w-fit">
         Ver datos en tabla
       </summary>
       <div className="mt-2 overflow-x-auto">
@@ -57,7 +57,7 @@ export default function ChartCard({ titulo, subtitulo, extra, anchoMinimo = "min
       <div className="mb-5 flex items-start justify-between gap-2">
         <div>
           <h2 className="section-title">{titulo}</h2>
-          {subtitulo && <div className="text-xs text-slate-400 mt-1">{subtitulo}</div>}
+          {subtitulo && <div className="text-xs text-slate-500 mt-1">{subtitulo}</div>}
         </div>
         {extra && <div className="flex items-center gap-2 flex-shrink-0 flex-wrap justify-end">{extra}</div>}
       </div>

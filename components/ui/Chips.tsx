@@ -16,7 +16,7 @@ const VARIANTES = {
   oscuro: {
     base: "px-2 py-0.5 max-sm:min-h-[44px] rounded-md text-[10px] font-bold transition-colors",
     on: "bg-brand-600 text-white",
-    off: "bg-white/10 text-slate-400 hover:bg-white/20 hover:text-slate-200",
+    off: "bg-white/10 text-slate-500 hover:bg-white/20 hover:text-slate-200",
   },
 } as const;
 

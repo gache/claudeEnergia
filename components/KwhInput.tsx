@@ -1,6 +1,7 @@
 import { AlertCircle } from "lucide-react";
 import type { LecturaKwh } from "@/lib/registro";
 
+import { euros, tarifaTexto } from "@/lib/formato";
 // Clases literales para que Tailwind las detecte.
 const ESTILO = {
   hc: { label: "text-hc-600", input: "input-hc", nota: "text-hc-600" },
@@ -47,9 +48,9 @@ export default function KwhInput({ banda, etiqueta, placeholder, texto, lectura,
         </p>
       ) : (
         <p className={`text-xs mt-1.5 font-mono ${estilo.nota}`}>
-          Tarifa: {tarifa.toFixed(5)} €/kWh
+          Tarifa: {tarifaTexto(tarifa)} €/kWh
           {lectura.kwh > 0 && (
-            <span className="ml-2 font-semibold">→ {(lectura.kwh * tarifa).toFixed(3)} €</span>
+            <span className="ml-2 font-semibold">→ {euros(lectura.kwh * tarifa)}</span>
           )}
         </p>
       )}

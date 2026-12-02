@@ -4,7 +4,7 @@ import PantallaEstado from "@/components/ui/PantallaEstado";
 export default function NotFound() {
   return (
     <PantallaEstado
-      icono={<SearchX className="w-10 h-10 text-slate-400" />}
+      icono={<SearchX className="w-10 h-10 text-slate-500" />}
       titulo="Página no encontrada"
       texto="La dirección que buscas no existe o ha cambiado de sitio."
     >

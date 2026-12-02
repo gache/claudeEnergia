@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { calcularKPI } from '@/lib/data'
 import type { EnergyContextType } from '@/lib/EnergyContext'
@@ -90,8 +90,8 @@ describe('HistorialPage', () => {
     mockGetByYear.mockReturnValue([kpi1, kpi2])
     render(<HistorialPage />)
     // ene 73.88 €, feb 70.29 €
-    expect(screen.getByText('Mejor mes').parentElement).toHaveTextContent('Mejor mesFeb70.29 €290.0 kWh')
-    expect(screen.getByText('Peor mes').parentElement).toHaveTextContent('Peor mesEne73.88 €300.0 kWh')
+    expect(screen.getByText('Mejor mes').parentElement).toHaveTextContent('Mejor mesFeb70,29 €290 kWh')
+    expect(screen.getByText('Peor mes').parentElement).toHaveTextContent('Peor mesEne73,88 €300 kWh')
   })
 
   it('clicking Export CSV button triggers file download', () => {
@@ -140,5 +140,23 @@ describe('HistorialPage', () => {
     render(<HistorialPage />)
     expect(screen.getByText(/HC total:/)).toBeInTheDocument()
     expect(screen.getByText(/HP total:/)).toBeInTheDocument()
+  })
+})
+
+describe('HistorialPage con el mes en curso', () => {
+  // enero 73,88 €, febrero 70,29 €, marzo (en curso, recién empezado) 0,46 €
+  const mar = calcularKPI({ mes: 3, año: 2026, hc: 1, hp: 1 })
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 2, 5)) // 5 de marzo de 2026
+    mockGetByYear.mockImplementation(a => (a === 2026 ? [kpi1, kpi2, mar] : []))
+    mockGetTarifa.mockReturnValue({ hc: 0.19008, hp: 0.27436 })
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('the open month cannot be the "best month" just because it has barely spent', () => {
+    render(<HistorialPage />)
+    expect(screen.getByText('Mejor mes').parentElement).toHaveTextContent('Feb')
+    expect(screen.getByText('Mejor mes').parentElement).not.toHaveTextContent('Mar')
   })
 })

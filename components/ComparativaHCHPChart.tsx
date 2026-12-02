@@ -8,6 +8,7 @@ import Leyenda from "@/components/chart/Leyenda";
 import { TooltipCaja, FilaTooltip, SeccionTooltip, valorSerie, type PropsTooltip } from "@/components/chart/Tooltip";
 import { COLOR, REJILLA, EJE_X, EJE_Y, ANIMACION, CURSOR_BARRA } from "@/components/chart/tema";
 
+import { kwhTexto } from "@/lib/formato";
 type Props = {
   data: Pick<FilaComparativa, "mes" | "hc1" | "hc2" | "hp1" | "hp2">[];
   year1: number;
@@ -30,7 +31,7 @@ function Detalle({ active, payload, label, años }: PropsTooltip & { años: Reco
         <SeccionTooltip key={año} titulo={años[año]}>
           {SERIES.filter(s => s.año === año).map(s => {
             const v = valorSerie(payload, s.clave);
-            return v === null ? null : <FilaTooltip key={s.clave} nombre={s.banda} valor={`${v.toFixed(3)} kWh`} color={s.color} tenue={año === 1} />;
+            return v === null ? null : <FilaTooltip key={s.clave} nombre={s.banda} valor={kwhTexto(v)} color={s.color} tenue={año === 1} />;
           })}
         </SeccionTooltip>
       ))}

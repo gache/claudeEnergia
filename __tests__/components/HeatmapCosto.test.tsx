@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { calcularKPI } from '@/lib/data'
 import type { EnergyContextType } from '@/lib/EnergyContext'
@@ -25,8 +25,22 @@ describe('HeatmapCosto', () => {
     expect(screen.getByRole('heading', { name: /mapa de calor/i })).toBeInTheDocument()
     expect(screen.getByText('2026')).toBeInTheDocument()
     expect(screen.queryByText('2025')).not.toBeInTheDocument()
-    expect(screen.getByTitle('Ene 2026 · 50.00 € · 200.0 kWh')).toHaveTextContent('50.0€')
-    expect(screen.getByText('5.00 € mín')).toBeInTheDocument()
-    expect(screen.getByText('50.00 € máx')).toBeInTheDocument()
+    expect(screen.getByTitle('Ene 2026 · 50,00 € · 200 kWh')).toHaveTextContent('50,0€')
+    expect(screen.getByText('5,00 € mín')).toBeInTheDocument()
+    expect(screen.getByText('50,00 € máx')).toBeInTheDocument()
+  })
+})
+
+describe('HeatmapCosto con el mes en curso', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('the open month does not set the scale: the minimum comes from the closed months', () => {
+    const mar = calcularKPI({ mes: 3, año: 2026, hc: 1, hp: 1 }, t) // 0,50 €: parcial
+    mockGetByYear.mockImplementation(año => (año === 2026 ? [ene, feb, mar] : []))
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 2, 5))
+    render(<HeatmapCosto />)
+    expect(screen.getByText('5,00 € mín')).toBeInTheDocument()
+    expect(screen.getByTitle(/Mar 2026 · 0,50 €.*mes en curso/)).toBeInTheDocument()
   })
 })

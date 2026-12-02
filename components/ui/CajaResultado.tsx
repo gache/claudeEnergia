@@ -1,11 +1,11 @@
-import { conSigno } from "@/lib/formato";
+import { eurosConSigno } from "@/lib/formato";
 import { anualizar, tendencia, type Tendencia } from "@/lib/calculadora";
 
 // Clases literales para que Tailwind las detecte.
 const ESTILO: Record<Tendencia, { caja: string; titulo: string; cifra: string; anual: string }> = {
-  ahorro: { caja: "bg-savings-50 border-savings-200", titulo: "text-savings-500", cifra: "text-savings-700", anual: "text-savings-600" },
+  ahorro: { caja: "bg-savings-50 border-savings-200", titulo: "text-savings-700", cifra: "text-savings-700", anual: "text-savings-600" },
   extra:  { caja: "bg-red-50 border-red-200",         titulo: "text-red-500",     cifra: "text-red-600",     anual: "text-red-500" },
-  igual:  { caja: "bg-slate-50 border-slate-200",     titulo: "text-slate-400",   cifra: "text-slate-400",   anual: "text-slate-400" },
+  igual:  { caja: "bg-slate-50 border-slate-200",     titulo: "text-slate-500",   cifra: "text-slate-500",   anual: "text-slate-500" },
 };
 
 /**
@@ -21,13 +21,13 @@ export default function CajaResultado({ diferencia, titulos, detalle }: {
     <div className={`rounded-xl p-4 border flex items-center justify-between ${e.caja}`}>
       <div>
         <p className={`text-[10px] font-bold uppercase tracking-widest mb-1 ${e.titulo}`}>{titulos[t]}</p>
-        <p className={`text-2xl font-bold tabular-nums ${e.cifra}`}>{conSigno(diferencia, 3)} €</p>
-        <p className="text-xs text-slate-400 mt-1">{detalle}</p>
+        <p className={`text-2xl font-bold tabular-nums ${e.cifra}`}>{eurosConSigno(diferencia)}</p>
+        <p className="text-xs text-slate-500 mt-1">{detalle}</p>
       </div>
       {t !== "igual" && (
         <div className="text-right">
           <p className={`text-xs font-semibold ${e.anual}`}>Anual estimado</p>
-          <p className={`text-lg font-bold ${e.cifra}`}>{conSigno(anualizar(diferencia), 2)} €</p>
+          <p className={`text-lg font-bold ${e.cifra}`}>{eurosConSigno(anualizar(diferencia))}</p>
         </div>
       )}
     </div>

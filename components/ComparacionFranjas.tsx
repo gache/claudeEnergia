@@ -126,7 +126,7 @@ export default function ComparacionFranjas({ comparacion: r, periodo }: { compar
           </tbody>
         </table>
       </div>
-      <p className="px-5 py-3 text-[11px] text-slate-400 border-t border-slate-50">
+      <p className="px-5 py-3 text-[11px] text-slate-500 border-t border-slate-50">
         «En la otra franja»: lo que costarían esos kWh si se cobraran al precio de la otra. Azul = HC, rojo = HP. Con signo + saldría más caro; con signo − más barato.
       </p>
     </div>

@@ -106,7 +106,7 @@ body {
     @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold;
   }
   .badge-hc {
-    @apply badge bg-blue-50 text-blue-700 border border-blue-200;
+    @apply badge bg-hc-50 text-hc-700 border border-hc-200;
   }
   .badge-hp {
     @apply badge bg-red-50 text-red-700 border border-red-200;
@@ -115,7 +115,7 @@ body {
     @apply badge bg-red-50 text-red-600;
   }
   .badge-negative {
-    @apply badge bg-emerald-50 text-emerald-700;
+    @apply badge bg-savings-50 text-savings-700;
   }
 
   /* Form inputs */
@@ -123,7 +123,7 @@ body {
     @apply w-full px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-base sm:text-sm
            bg-white transition-all duration-150
            focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-400
-           placeholder:text-slate-300;
+           placeholder:text-slate-500;
   }
   .input-hc {
     @apply input-base focus:ring-hc-500/30 focus:border-hc-400 border-hc-200;

@@ -108,8 +108,8 @@ export default function CalculadoraPage() {
 
           <details className="group bg-white rounded-2xl border border-slate-100 shadow-card">
             <summary className="flex items-center justify-between gap-3 px-5 py-4 min-h-[56px] cursor-pointer list-none font-semibold text-slate-700">
-              <span>Más simulaciones <span className="font-normal text-sm text-slate-400">· desplazar carga y probar otras tarifas</span></span>
-              <ChevronDown className="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" />
+              <span>Más simulaciones <span className="font-normal text-sm text-slate-500">· desplazar carga y probar otras tarifas</span></span>
+              <ChevronDown className="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180" />
             </summary>
             <div className="p-4 pt-0 space-y-5">
               {hp > 0 && <DesplazamientoCarga consumo={consumo} tarifa={currentTarifa} kwh={shift} onChange={setShift} />}

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { calcularKPI } from '@/lib/data'
 import ConsumoHCHPChart from '@/components/ConsumoHCHPChart'
@@ -28,8 +28,8 @@ describe('ConsumoHCHPChart', () => {
     expect(screen.getByText(/Evolución mensual HC/)).toBeInTheDocument()
     expect(filas(screen.getByRole('table', { name: 'Consumo 2026', hidden: true }))).toEqual([
       ['Mes', 'HC (kWh)', 'HP (kWh)', 'Total (kWh)'],
-      ['Ene', '100.000', '300.000', '400.000'],
-      ['Feb', '50.000', '50.000', '100.000'],
+      ['Ene', '100,00', '300,00', '400,00'],
+      ['Feb', '50,00', '50,00', '100,00'],
     ])
   })
 
@@ -47,7 +47,7 @@ describe('CostoEvolucionChart', () => {
     expect(screen.getByRole('heading', { name: 'Costes' })).toBeInTheDocument()
     expect(filas(screen.getByRole('table', { name: 'Costes', hidden: true }))).toEqual([
       ['Mes', 'Coste HC (€)', 'Coste HP (€)', 'Total (€)'],
-      ['Ene', '20.000', '90.000', '110.000'],
+      ['Ene', '20,00', '90,00', '110,00'],
     ])
   })
 })
@@ -64,14 +64,14 @@ describe('ComparativaChart', () => {
     expect(screen.getByText('2025 (base)')).toBeInTheDocument()
     expect(filas(screen.getByRole('table', { hidden: true }))).toEqual([
       ['Mes', '2025 kWh', '2026 kWh', 'Variación'],
-      ['Ene', '400.0', '300.0', '-25.0%'],
-      ['Feb', '0.0', '50.0', '—'],
+      ['Ene', '400,0', '300,0', '▼ -25,0%'],
+      ['Feb', '0,0', '50,0', '—'],
     ])
   })
 
-  it('cost mode: three decimals', () => {
+  it('cost mode: two decimals', () => {
     render(<ComparativaChart data={data} mode="costo" year1={2025} year2={2026} title="Coste" />)
-    expect(filas(screen.getByRole('table', { name: 'Coste', hidden: true }))[1]).toEqual(['Ene', '100.000', '120.000', '+20.0%'])
+    expect(filas(screen.getByRole('table', { name: 'Coste', hidden: true }))[1]).toEqual(['Ene', '100,00', '120,00', '▲ +20,0%'])
   })
 })
 
@@ -88,7 +88,26 @@ describe('EficienciaHCChart', () => {
     render(<EficienciaHCChart data={[ene, feb]} year={2026} />)
     expect(screen.getByRole('heading', { name: 'Eficiencia HC / HP' })).toBeInTheDocument()
     // ene 25 % HC, feb 50 % HC → media 37,5 %
-    expect(screen.getByText('HC 37.5%')).toBeInTheDocument()
-    expect(screen.getByText('HP 62.5%')).toBeInTheDocument()
+    expect(screen.getByText('HC 37,5%')).toBeInTheDocument()
+    expect(screen.getByText('HP 62,5%')).toBeInTheDocument()
+  })
+})
+
+describe('mes en curso en los gráficos', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('keeps the open month in the data table and adds no extra legend entry for its dashed segment', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 1, 10)) // 10 feb 2026: febrero sigue abierto
+    render(<ConsumoHCHPChart data={[ene, feb]} title="Consumo 2026" />)
+    expect(filas(screen.getByRole('table', { name: 'Consumo 2026', hidden: true })).map(f => f[0])).toEqual(['Mes', 'Ene', 'Feb'])
+    expect(screen.queryByText(/mes en curso/i)).not.toBeInTheDocument()
+  })
+
+  it('renders the cost chart with an open month too', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 1, 10))
+    render(<CostoEvolucionChart data={[ene, feb]} title="Coste 2026" />)
+    expect(filas(screen.getByRole('table', { name: 'Coste 2026', hidden: true })).map(f => f[0])).toEqual(['Mes', 'Ene', 'Feb'])
   })
 })

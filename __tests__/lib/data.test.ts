@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { porMes, extremosPorCoste,
-  calcularKPI, calcularTotales, acumularKPIs, fmt, fmtNum,
+  calcularKPI, calcularTotales, acumularKPIs, fmtNum,
   TARIFA_HC, TARIFA_HP,
 } from '@/lib/data'
 
@@ -75,17 +75,6 @@ describe('calcularTotales', () => {
     expect(totals.totalHP).toBe(150)
     expect(totals.totalKwh).toBe(300)
     expect(totals.ventajaMeses).toBe(1)
-  })
-})
-
-describe('fmt', () => {
-  it('formats to 3 decimal places by default', () => {
-    expect(fmt(1.23456)).toBe('1.235')
-  })
-
-  it('formats to specified decimal places', () => {
-    expect(fmt(1.23456, 2)).toBe('1.23')
-    expect(fmt(1.23456, 0)).toBe('1')
   })
 })
 

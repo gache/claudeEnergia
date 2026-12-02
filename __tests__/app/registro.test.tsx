@@ -79,16 +79,16 @@ describe('RegistroPage', () => {
   it('shows the cost of each band next to its tariff', () => {
     render(<RegistroPage />)
     fireEvent.change(screen.getByLabelText(/HC — Heures Creuses/i), { target: { value: '100' } })
-    expect(screen.getByText(/→ 19\.008 €/)).toBeInTheDocument()
+    expect(screen.getByText(/→ 19,01 €/)).toBeInTheDocument()
   })
 
   it('preview shows totals and the HC/HP split', () => {
     render(<RegistroPage />)
     fireEvent.change(screen.getByLabelText(/HC — Heures Creuses/i), { target: { value: '100' } })
     fireEvent.change(screen.getByLabelText(/HP — Heures Pleines/i), { target: { value: '300' } })
-    expect(screen.getByText('400.000')).toBeInTheDocument()
-    expect(screen.getByText('HC 25.0%')).toBeInTheDocument()
-    expect(screen.getByText('HP 75.0%')).toBeInTheDocument()
+    expect(screen.getByText('400,00')).toBeInTheDocument()
+    expect(screen.getByText('HC 25,0%')).toBeInTheDocument()
+    expect(screen.getByText('HP 75,0%')).toBeInTheDocument()
   })
 
   it('shows "¡Guardado correctamente!" after saving', () => {

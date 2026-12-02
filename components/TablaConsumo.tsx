@@ -1,13 +1,16 @@
 "use client";
 
-import { KPIMensual, MESES, fmt, calcularTotales } from "@/lib/data";
+import { KPIMensual, MESES, calcularTotales } from "@/lib/data";
 import VarBadge from "@/components/VarBadge";
 import { Th, Td, TarjetaTabla, meses } from "@/components/ui/Tabla";
 import { variacion } from "@/lib/proyeccion";
 
+import { numero } from "@/lib/formato";
 type Props = {
   data: KPIMensual[];
   showVarPct?: boolean;
+  /** Mes que aún no ha terminado: en vez de una variación, muestra "en curso". */
+  mesEnCurso?: number;
 };
 
 function SplitBar({ pctHC, pctHP }: { pctHC: number; pctHP: number }) {
@@ -23,7 +26,7 @@ function SplitBar({ pctHC, pctHP }: { pctHC: number; pctHP: number }) {
   );
 }
 
-export default function TablaConsumo({ data, showVarPct = true }: Props) {
+export default function TablaConsumo({ data, showVarPct = true, mesEnCurso }: Props) {
   const { totalHC, totalHP, totalKwh, totalCostoHC, totalCostoHP, totalCosto, sumPctHC, sumPctHP } = calcularTotales(data);
   const avgPctHC = data.length > 0 ? sumPctHC / data.length : 0;
   const avgPctHP = data.length > 0 ? sumPctHP / data.length : 0;
@@ -60,29 +63,29 @@ export default function TablaConsumo({ data, showVarPct = true }: Props) {
                     </div>
                   </div>
                 </Td>
-                <Td num fondo="hc" className="font-semibold text-hc-700">{d.hc.toFixed(3)}</Td>
-                <Td num fondo="hp" className="font-semibold text-hp-700">{d.hp.toFixed(3)}</Td>
-                <Td num className="font-bold text-slate-800">{d.total.toFixed(3)}</Td>
-                <Td num fondo="hc" className="text-xs text-hc-600">{fmt(d.costoHC)}</Td>
-                <Td num fondo="hp" className="text-xs text-hp-600">{fmt(d.costoHP)}</Td>
-                <Td num className="text-xs font-bold text-slate-700">{fmt(d.costoTotal)}</Td>
+                <Td num fondo="hc" className="font-semibold text-hc-700">{numero(d.hc, 2)}</Td>
+                <Td num fondo="hp" className="font-semibold text-hp-700">{numero(d.hp, 2)}</Td>
+                <Td num className="font-bold text-slate-800">{numero(d.total, 2)}</Td>
+                <Td num fondo="hc" className="text-xs text-hc-600">{numero(d.costoHC, 2)}</Td>
+                <Td num fondo="hp" className="text-xs text-hp-600">{numero(d.costoHP, 2)}</Td>
+                <Td num className="text-xs font-bold text-slate-700">{numero(d.costoTotal, 2)}</Td>
                 <Td alinear="center"><SplitBar pctHC={d.pctHC} pctHP={d.pctHP} /></Td>
-                {showVarPct && <Td extremo alinear="right"><VarBadge pct={variacion(d.total, data[i - 1]?.total)} /></Td>}
+                {showVarPct && <Td extremo alinear="right"><VarBadge pct={variacion(d.total, data[i - 1]?.total)} parcial={d.mes === mesEnCurso} /></Td>}
               </tr>
             );
           })}
         </tbody>
         <tfoot>
           <tr className="border-t-2 border-slate-200 bg-gradient-to-r from-slate-50 to-white">
-            <Td pie extremo><span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Acumulado</span></Td>
-            <Td pie num fondo="hc" className="font-bold text-hc-700">{totalHC.toFixed(3)}</Td>
-            <Td pie num fondo="hp" className="font-bold text-hp-700">{totalHP.toFixed(3)}</Td>
-            <Td pie num className="font-bold text-slate-900">{totalKwh.toFixed(3)}</Td>
-            <Td pie num fondo="hc" className="text-xs font-bold text-hc-700">{fmt(totalCostoHC)}</Td>
-            <Td pie num fondo="hp" className="text-xs font-bold text-hp-700">{fmt(totalCostoHP)}</Td>
-            <Td pie num className="text-xs font-bold text-slate-900">{fmt(totalCosto)}</Td>
+            <Td pie extremo><span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Acumulado</span></Td>
+            <Td pie num fondo="hc" className="font-bold text-hc-700">{numero(totalHC, 2)}</Td>
+            <Td pie num fondo="hp" className="font-bold text-hp-700">{numero(totalHP, 2)}</Td>
+            <Td pie num className="font-bold text-slate-900">{numero(totalKwh, 2)}</Td>
+            <Td pie num fondo="hc" className="text-xs font-bold text-hc-700">{numero(totalCostoHC, 2)}</Td>
+            <Td pie num fondo="hp" className="text-xs font-bold text-hp-700">{numero(totalCostoHP, 2)}</Td>
+            <Td pie num className="text-xs font-bold text-slate-900">{numero(totalCosto, 2)}</Td>
             <Td pie alinear="center"><SplitBar pctHC={avgPctHC} pctHP={avgPctHP} /></Td>
-            {showVarPct && <Td pie num extremo className="text-xs text-slate-400">—</Td>}
+            {showVarPct && <Td pie num extremo className="text-xs text-slate-500">—</Td>}
           </tr>
         </tfoot>
       </table>

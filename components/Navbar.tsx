@@ -13,6 +13,7 @@ import { ratioHPHC } from "@/lib/calculadora";
 import { usePeriodo } from "@/lib/usePeriodo";
 import Chips, { opcionesAño } from "@/components/ui/Chips";
 
+import { numero, tarifaTexto } from "@/lib/formato";
 const nav = [
   { href: "/",            label: "Dashboard",   icon: LayoutDashboard },
   { href: "/historial",   label: "Historial",   icon: History },
@@ -23,7 +24,7 @@ const nav = [
 
 /** Estilo de cada franja en el panel oscuro. Clases literales para Tailwind. */
 const BANDAS = [
-  { clave: "hc", nombre: "HC", punto: "bg-blue-400", valor: "text-blue-300", etiqueta: "text-blue-400", input: "text-blue-200 focus:border-blue-400/50" },
+  { clave: "hc", nombre: "HC", punto: "bg-hc-400", valor: "text-hc-300", etiqueta: "text-hc-400", input: "text-hc-200 focus:border-hc-400/50" },
   { clave: "hp", nombre: "HP", punto: "bg-red-400",  valor: "text-red-300",  etiqueta: "text-red-400",  input: "text-red-200 focus:border-red-400/50" },
 ] as const;
 
@@ -107,12 +108,12 @@ function TarifasPanel() {
                 <span className="flex items-center gap-2 text-xs text-slate-400 font-medium">
                   <span className={`w-2 h-2 rounded-full flex-shrink-0 ${b.punto}`} />{b.nombre}
                 </span>
-                <span className={`text-xs font-semibold font-mono ${b.valor}`}>{tarifa[b.clave].toFixed(5)} €/kWh</span>
+                <span className={`text-xs font-semibold font-mono ${b.valor}`}>{tarifaTexto(tarifa[b.clave])} €/kWh</span>
               </div>
             ))}
             <div className="pt-2 mt-1 border-t border-white/10 flex items-center justify-between">
               <span className="text-[10px] text-slate-500">Ratio HP/HC</span>
-              <span className="text-[10px] font-semibold text-slate-400 font-mono">{ratio === null ? "—" : ratio.toFixed(3)}×</span>
+              <span className="text-[10px] font-semibold text-slate-400 font-mono">{ratio === null ? "—" : numero(ratio, 3)}×</span>
             </div>
           </>
         )}
