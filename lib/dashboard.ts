@@ -14,8 +14,10 @@ export type ResumenPeriodo = {
 };
 
 /** Qué enseña el dashboard para un mes y un modo. null si el mes no tiene datos. */
-export function resumenPeriodo({ modo, mes, año, anterior }: {
+export function resumenPeriodo({ modo, mes, año, anterior, cierre = mes }: {
   modo: Modo; mes: number; año: KPIMensual[]; anterior: KPIMensual[];
+  /** Último mes completo: el ahorro acumulado solo cuenta hasta él (el mes en curso no se puede comparar). */
+  cierre?: number;
 }): ResumenPeriodo | null {
   const delMes = año.find(k => k.mes === mes);
   if (!delMes) return null;
@@ -30,9 +32,9 @@ export function resumenPeriodo({ modo, mes, año, anterior }: {
     ? anterior.find(k => k.mes === mes) ?? null
     : hayPrevio ? sumado(previoHastaMes) : null;
 
-  const acumActual = acumularKPIs(hastaMes);
-  const acumPrevio = acumularKPIs(previoHastaMes);
-  const ahorro = hayPrevio
+  const acumActual = acumularKPIs(hastaMes.filter(k => k.mes <= cierre));
+  const acumPrevio = acumularKPIs(previoHastaMes.filter(k => k.mes <= cierre));
+  const ahorro = hayPrevio && cierre > 0
     ? { kwh: acumPrevio.total - acumActual.total, eur: acumPrevio.costoTotal - acumActual.costoTotal }
     : null;
 
@@ -46,3 +48,11 @@ export function resumenPeriodo({ modo, mes, año, anterior }: {
 export function ultimoMesCerrado({ año, mes, hoy }: { año: number; mes: number; hoy: { año: number; mes: number } }): number {
   return año === hoy.año && mes >= hoy.mes ? hoy.mes - 1 : mes;
 }
+
+/** Posición en `kpis` del mes que aún no ha terminado (el de `hoy`); -1 si los datos no lo incluyen. */
+export const indiceMesEnCurso = (kpis: KPIMensual[], hoy: { año: number; mes: number }): number =>
+  kpis.findIndex(k => k.año === hoy.año && k.mes === hoy.mes);
+
+/** ¿Es `mes` de `año` el mes en curso? Sus datos son parciales y no se comparan con un mes entero. */
+export const esMesEnCurso = (año: number, mes: number, hoy: { año: number; mes: number }): boolean =>
+  año === hoy.año && mes === hoy.mes;
