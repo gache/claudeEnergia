@@ -3,6 +3,7 @@ import { simularTarifa, type Consumo, type Tarifa } from "@/lib/calculadora";
 import CajaResultado from "@/components/ui/CajaResultado";
 
 import { euros, tarifaTexto } from "@/lib/formato";
+import Tarjeta from "@/components/ui/Tarjeta";
 type Props = {
   consumo: Consumo;
   actual: Tarifa;
@@ -40,7 +41,7 @@ export default function SimuladorTarifas({ consumo, actual, textoHC, textoHP, on
   const r = simularTarifa(consumo, actual, simulada);
 
   return (
-    <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden">
+    <Tarjeta className="overflow-hidden">
       <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
         <ArrowRight className="w-4 h-4 text-violet-600" />
         <h2 className="section-title text-lg">Simulador de tarifas alternativas</h2>
@@ -60,6 +61,6 @@ export default function SimuladorTarifas({ consumo, actual, textoHC, textoHP, on
           detalle={`Coste simulado: ${euros(r.costo)} vs ${euros(r.costoActual)} actual`}
         />
       </div>
-    </div>
+    </Tarjeta>
   );
 }

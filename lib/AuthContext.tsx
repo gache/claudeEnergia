@@ -32,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           await signInAnonymously(auth);
         }
       } catch (error) {
-        console.error("Anonymous sign-in error:", error);
+        console.warn("Anonymous sign-in error:", error);
       }
 
       unsubscribe = onAuthStateChanged(auth, (currentUser) => {

@@ -1,9 +1,11 @@
+import { hoy } from "./fecha";
+
 export const TARIFA_HC = 0.19008; // €/kWh — default 2026
 export const TARIFA_HP = 0.27436; // €/kWh — default 2026
 
 export const MESES = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
 export const ANOS_DISPONIBLES: number[] = (() => {
-  const current = new Date().getFullYear();
+  const current = hoy().año;
   const end = Math.max(current, 2026);
   return Array.from({ length: end - 2022 + 1 }, (_, i) => 2022 + i);
 })();

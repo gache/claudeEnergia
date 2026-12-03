@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Tarjeta from "@/components/ui/Tarjeta";
 
 /** Barra gris que sustituye a un texto mientras carga. Tamaño con clases de Tailwind (alto, ancho, margen). */
 export function Barra({ tamaño, suave = false }: { tamaño: string; suave?: boolean }) {
@@ -8,8 +9,8 @@ export function Barra({ tamaño, suave = false }: { tamaño: string; suave?: boo
 /** Tarjeta pulsante que contiene un esqueleto. */
 export function TarjetaEsqueleto({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`bg-white rounded-2xl shadow-card-md border border-slate-100 animate-pulse ${className}`}>
+    <Tarjeta className={`animate-pulse ${className}`}>
       {children}
-    </div>
+    </Tarjeta>
   );
 }

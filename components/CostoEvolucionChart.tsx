@@ -10,6 +10,7 @@ import { conTramoParcial, valorConParcial, PARCIAL } from "@/components/chart/pa
 import { COLOR, REJILLA, EJE_X, EJE_Y, LEYENDA, ANIMACION, SERIE_PREVIA, CURSOR_LINEA } from "@/components/chart/tema";
 
 import { euros, numero } from "@/lib/formato";
+import { hoy } from "@/lib/fecha";
 const SERIES = [
   { clave: "Coste HC", color: COLOR.hc, ancho: 2.5, punto: 4 },
   { clave: "Coste HP", color: COLOR.hp, ancho: 2.5, punto: 4 },
@@ -40,8 +41,7 @@ function Detalle({ active, payload, label, prevYear }: PropsTooltip & { prevYear
 export default function CostoEvolucionChart({ data, title = "Evolución del coste (€)", highlightMonth, prevData, prevYear }: PropsGraficoMensual) {
   const previo = porMes(prevData ?? []);
   const hayPrevio = previo.size > 0;
-  const hoy = new Date();
-  const parcial = indiceMesEnCurso(data, { año: hoy.getFullYear(), mes: hoy.getMonth() + 1 });
+  const parcial = indiceMesEnCurso(data, hoy());
   const completas = data.map(d => {
     const p = previo.get(d.mes);
     return {

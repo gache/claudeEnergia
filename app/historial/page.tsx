@@ -15,6 +15,11 @@ import { meses } from "@/components/ui/Tabla";
 import CabeceraPagina from "@/components/ui/CabeceraPagina";
 
 import { euros, kwhTexto, numero } from "@/lib/formato";
+import EstadoVacio from "@/components/ui/EstadoVacio";
+import Link from "next/link";
+import Tarjeta from "@/components/ui/Tarjeta";
+import { hoy } from "@/lib/fecha";
+import { esMesEnCurso } from "@/lib/dashboard";
 const TablaConsumo = diferido(() => import("@/components/TablaConsumo"), TableSkeleton);
 const ConsumoHCHPChart = diferido(() => import("@/components/ConsumoHCHPChart"), ChartSkeleton);
 const CostoEvolucionChart = diferido(() => import("@/components/CostoEvolucionChart"), ChartSkeleton);
@@ -29,7 +34,7 @@ function Separador() {
 function FranjaTarifas({ año, tarifa, totales }: { año: number; tarifa: Tarifa; totales: { hc: number; hp: number } | null }) {
   const ratio = ratioHPHC(tarifa);
   return (
-    <div className="flex flex-wrap gap-4 p-4 bg-white/70 backdrop-blur-md rounded-2xl border border-slate-100/40 shadow-card panel-hover items-center">
+    <Tarjeta tono="suave" sombra="sm" interactiva className="flex flex-wrap gap-4 p-4 items-center">
       <span className="flex items-center gap-2 text-xs text-slate-500 font-medium"><span className="w-2 h-2 rounded-full bg-slate-300" />Tarifas {año}:</span>
       <span className="flex items-center gap-2 text-xs font-semibold text-hc-700 font-mono"><span className="w-2 h-2 rounded-full bg-hc-500" />HC {numero(tarifa.hc, 3)} €/kWh</span>
       <span className="flex items-center gap-2 text-xs font-semibold text-hp-700 font-mono"><span className="w-2 h-2 rounded-full bg-hp-500" />HP {numero(tarifa.hp, 3)} €/kWh</span>
@@ -42,18 +47,18 @@ function FranjaTarifas({ año, tarifa, totales }: { año: number; tarifa: Tarifa
           <span className="text-xs text-slate-500 font-mono">HP total: <span className="font-semibold text-hp-700">{kwhTexto(totales.hp)}</span></span>
         </>
       )}
-    </div>
+    </Tarjeta>
   );
 }
 
 function TarjetaMes({ titulo, d, color }: { titulo: string; d: KPIMensual; color: string }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 p-4">
+    <Tarjeta sombra="ninguna" className="p-4">
       <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">{titulo}</p>
       <p className={`text-lg font-bold tabular-nums ${color}`}>{MESES[d.mes - 1]}</p>
       <p className="text-sm font-semibold text-slate-700 tabular-nums mt-0.5">{euros(d.costoTotal)}</p>
       <p className="text-xs text-slate-500 mt-1">{kwhTexto(d.total)}</p>
-    </div>
+    </Tarjeta>
   );
 }
 
@@ -73,19 +78,12 @@ function AlertaHP({ mesesHP, total }: { mesesHP: number; total: number }) {
 
 function SinDatos({ año }: { año: number }) {
   return (
-    <div className="bg-white/70 backdrop-blur-md rounded-2xl border border-slate-100/40 shadow-card panel-hover p-16 text-center">
-      <div className="w-16 h-16 rounded-2xl bg-slate-50 flex items-center justify-center mx-auto mb-4">
-        <FileX className="w-8 h-8 text-slate-500" />
-      </div>
-      <p className="text-slate-600 font-semibold text-base">Sin datos para {año}</p>
-      <p className="text-slate-500 text-sm mt-1">
-        Ve a <a href="/registro" className="text-brand-600 font-semibold hover:underline">Registrar</a> para añadir consumo.
-      </p>
-    </div>
+    <EstadoVacio icono={FileX} titulo={`Sin datos para ${año}`}
+      descripcion={<>Ve a <Link href="/registro" className="text-brand-600 font-semibold hover:underline">Registrar</Link> para añadir consumo.</>} />
   );
 }
 
-function Graficos({ datos, previos, año, mesEnCurso }: { datos: KPIMensual[]; previos: KPIMensual[]; año: number; mesEnCurso?: number }) {
+function Graficos({ datos, previos, todos, año, mesEnCurso }: { datos: KPIMensual[]; previos: KPIMensual[]; todos: KPIMensual[]; año: number; mesEnCurso?: number }) {
   return (
     <>
       <div className="escalonado grid grid-cols-1 xl:grid-cols-2 gap-5">
@@ -99,7 +97,7 @@ function Graficos({ datos, previos, año, mesEnCurso }: { datos: KPIMensual[]; p
         <EficienciaHCChart data={datos} prevData={previos} year={año} />
       </div>
       <div className="">
-        <TablaConsumo data={datos} mesEnCurso={mesEnCurso} />
+        <TablaConsumo data={todos} mesEnCurso={mesEnCurso} añoEnCurso={hoy().año} />
       </div>
     </>
   );
@@ -107,16 +105,16 @@ function Graficos({ datos, previos, año, mesEnCurso }: { datos: KPIMensual[]; p
 
 export default function HistorialPage() {
   const { getByYear, getTarifa } = useEnergy();
-  const [año, setAño] = useState(new Date().getFullYear());
+  const [año, setAño] = useState(hoy().año);
 
   const datos = getByYear(año);
   const hayDatos = datos.length > 0;
   const { totalKwh, totalCosto, totalHC, totalHP, ventajaMeses } = calcularTotales(datos);
   const mesesHP = datos.length - ventajaMeses;
   // El mes en curso es parcial: no puede ser "el mejor mes" solo porque aún ha gastado poco.
-  const hoy = new Date();
-  const mesEnCurso = año === hoy.getFullYear() ? hoy.getMonth() + 1 : undefined;
-  const cerrados = datos.filter(d => d.mes !== mesEnCurso);
+  const ahora = hoy();
+  const mesEnCurso = ahora.mes;
+  const cerrados = datos.filter(d => !esMesEnCurso(año, d.mes, ahora));
   const extremos = extremosPorCoste(cerrados);
 
   return (
@@ -148,7 +146,7 @@ export default function HistorialPage() {
         </div>
       )}
 
-      {hayDatos ? <Graficos datos={datos} previos={getByYear(año - 1)} año={año} mesEnCurso={mesEnCurso} /> : <SinDatos año={año} />}
+      {hayDatos ? <Graficos datos={datos} previos={getByYear(año - 1)} todos={ANOS_DISPONIBLES.flatMap(getByYear)} año={año} mesEnCurso={mesEnCurso} /> : <SinDatos año={año} />}
     </div>
   );
 }

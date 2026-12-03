@@ -19,4 +19,10 @@ describe('ComparativaMeses', () => {
     expect(screen.queryAllByText('▼', { selector: '[aria-hidden="true"]' })).toHaveLength(0)
     expect(screen.getAllByText('▲', { selector: '[aria-hidden="true"]' }).length).toBeGreaterThan(0)
   })
+
+  it('the bars grow from zero when the card appears', () => {
+    const { container } = render(<ComparativaMeses meses={[k(1, 2026, 200, 100)]} anteriores={[k(1, 2025, 100, 50)]} año={2026} mesSeleccionado={1} />)
+    // HC, HP y total del mes, más la barra gris del año anterior de cada uno
+    expect(container.querySelectorAll('.animate-crecer')).toHaveLength(6)
+  })
 })

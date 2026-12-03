@@ -3,6 +3,7 @@ import type { KPIMensual } from "@/lib/data";
 import { MESES } from "@/lib/data";
 
 import { numero, porcentaje } from "@/lib/formato";
+import Tarjeta from "@/components/ui/Tarjeta";
 type Dato = { label: string; valor: number; unidad: "kWh" | "€"; color: string };
 
 function datos(k: KPIMensual): Dato[] {
@@ -21,7 +22,7 @@ const etiqueta = "text-[10px] font-bold uppercase tracking-widest text-slate-500
 
 export default function RegistroPreview({ kpi }: { kpi: KPIMensual }) {
   return (
-    <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden">
+    <Tarjeta className="overflow-hidden">
       <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
         <div className="w-6 h-6 rounded-lg bg-brand-50 flex items-center justify-center">
           <Calculator className="w-3.5 h-3.5 text-brand-600" />
@@ -73,6 +74,6 @@ export default function RegistroPreview({ kpi }: { kpi: KPIMensual }) {
           <span className="text-xs text-hp-600 font-semibold">HP {porcentaje(kpi.pctHP)}</span>
         </div>
       </div>
-    </div>
+    </Tarjeta>
   );
 }

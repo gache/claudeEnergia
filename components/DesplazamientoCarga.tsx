@@ -3,13 +3,14 @@ import { desplazarCarga, type Consumo, type Tarifa } from "@/lib/calculadora";
 import CajaResultado from "@/components/ui/CajaResultado";
 
 import { euros, numero } from "@/lib/formato";
+import Tarjeta from "@/components/ui/Tarjeta";
 type Props = { consumo: Consumo; tarifa: Tarifa; kwh: number; onChange: (kwh: number) => void };
 
 export default function DesplazamientoCarga({ consumo, tarifa, kwh, onChange }: Props) {
   const r = desplazarCarga(consumo, tarifa, kwh);
 
   return (
-    <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden">
+    <Tarjeta className="overflow-hidden">
       <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
         <TrendingDown className="w-4 h-4 text-savings-600" />
         <h2 className="section-title text-lg">Desplazamiento de carga HP → HC</h2>
@@ -56,6 +57,6 @@ export default function DesplazamientoCarga({ consumo, tarifa, kwh, onChange }: 
           detalle={`Coste con desplazamiento: ${euros(r.costo)} vs ${euros(r.costoActual)} actual`}
         />
       </div>
-    </div>
+    </Tarjeta>
   );
 }

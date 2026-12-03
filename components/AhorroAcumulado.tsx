@@ -1,4 +1,5 @@
 import { Leaf, DollarSign } from "lucide-react";
+import Tarjeta from "@/components/ui/Tarjeta";
 
 import { numero } from "@/lib/formato";
 /** Tarjeta de ahorro: verde si valor ≥ 0 (se ahorró), roja con "+" si se gastó más. */
@@ -7,18 +8,18 @@ export function TarjetaAhorro({ icono: Icono, titulo, valor, decimales, unidad, 
 }) {
   const ahorra = valor >= 0;
   return (
-    <div className="bg-white border border-slate-100 rounded-2xl p-4 flex items-center gap-4">
+    <Tarjeta acento={ahorra ? "savings" : "hp"} sombra="ninguna" className="p-3 sm:p-4 flex items-center gap-3 sm:gap-4 min-w-0">
       <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${ahorra ? "bg-savings-100" : "bg-red-100"}`}>
         <Icono className={`w-5 h-5 ${ahorra ? "text-savings-600" : "text-red-500"}`} />
       </div>
-      <div>
+      <div className="min-w-0">
         <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">{titulo}</p>
         <p className={`text-xl font-black tabular-nums ${ahorra ? "text-savings-700" : "text-red-600"}`}>
           {ahorra ? "" : "+"}{numero(Math.abs(valor), decimales)} {unidad}
         </p>
         <p className="text-[11px] text-slate-500 font-medium">{nota}</p>
       </div>
-    </div>
+    </Tarjeta>
   );
 }
 

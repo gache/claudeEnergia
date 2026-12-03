@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { TrendingDown, TrendingUp, Minus } from "lucide-react";
 import { movimientoReducido } from "@/components/chart/tema";
 
-import { numero } from "@/lib/formato";
+import { numero, flecha } from "@/lib/formato";
+import Tarjeta from "@/components/ui/Tarjeta";
 /** Anima un número desde su valor anterior hasta `target`. */
 function useCountUp(target: number, duration = 450): number {
   const [val, setVal] = useState(target);
@@ -33,38 +33,37 @@ function useCountUp(target: number, duration = 450): number {
 export type KpiAccent = "brand" | "hc" | "hp" | "violet";
 
 const ACCENT: Record<KpiAccent, { value: string; label: string; iconBg: string; icon: string }> = {
-  brand:   { value: "text-brand-700",   label: "text-slate-500",   iconBg: "bg-brand-50",    icon: "text-brand-600"   },
-  hc:      { value: "text-hc-700",      label: "text-hc-600",      iconBg: "bg-hc-100",      icon: "text-hc-600"      },
-  hp:      { value: "text-hp-700",      label: "text-hp-600",      iconBg: "bg-hp-100",      icon: "text-hp-600"      },
-  violet:  { value: "text-violet-700",  label: "text-violet-600",  iconBg: "bg-violet-100",  icon: "text-violet-600"  },
+  brand:   { value: "text-brand-700",   label: "text-slate-600",   iconBg: "bg-white",       icon: "text-brand-600"   },
+  hc:      { value: "text-hc-700",      label: "text-hc-700",      iconBg: "bg-hc-100",      icon: "text-hc-600"      },
+  hp:      { value: "text-hp-700",      label: "text-hp-700",      iconBg: "bg-hp-100",      icon: "text-hp-600"      },
+  violet:  { value: "text-violet-700",  label: "text-violet-700",  iconBg: "bg-violet-100",  icon: "text-violet-600"  },
 };
 
 /** Comparación con el año anterior: variación % y cuánto queda de margen (anterior − actual). */
-export type Comparacion = { pct: number; margen: number; unidad: string };
+export type Comparacion = {
+  pct: number; margen: number; unidad: string;
+  /** El periodo comparado aún no ha terminado: la variación no es un ahorro ni un exceso, así que va en gris. */
+  parcial?: boolean;
+};
 
-function Tendencia({ c, accent }: { c: Comparacion; accent: KpiAccent }) {
-  const cfg = ACCENT[accent];
-  const sube = c.pct > 0;
-  const baja = c.pct < 0;
-  const Flecha = baja ? TrendingDown : sube ? TrendingUp : Minus;
-  const superado = c.margen < 0;
-
-  const claseMargen = superado ? `${cfg.value} font-bold`
-    : c.margen > 0 ? "text-savings-600 font-bold"
-    : "text-slate-500 font-semibold";
-  const claseBadge = baja ? "bg-savings-50 text-savings-700 border border-savings-200"
-    : sube ? `${cfg.iconBg} ${cfg.icon} border border-slate-100`
-    : "bg-slate-50 text-slate-500 border border-slate-200";
+/** Diferencia con el periodo anterior: magnitud en kWh (o €) y su % con flecha, que indica si subió o bajó. */
+function Tendencia({ c }: { c: Comparacion }) {
+  const tono = c.parcial ? "text-slate-500 bg-slate-50 border-slate-200"
+    : c.pct < 0 ? "text-savings-700 bg-savings-50 border-savings-200"
+    : c.pct > 0 ? "text-hp-700 bg-hp-50 border-hp-100"
+    : "text-slate-500 bg-slate-50 border-slate-200";
 
   return (
-    <div className="flex items-center gap-1.5 mt-3 pt-3 border-t border-slate-50 flex-wrap">
-      <span className={`flex items-center gap-1 text-xs font-mono font-semibold ${claseMargen}`}>
-        <Flecha className="w-3.5 h-3.5" />
-        {superado ? `+${numero(Math.abs(c.margen), 2)} ${c.unidad}` : `${numero(c.margen, 2)} ${c.unidad}`}
-      </span>
-      <span className={`px-1.5 py-0.5 rounded-md text-xs font-bold ${claseBadge}`}>
-        {sube ? "+" : ""}{Math.abs(c.pct)}%
-      </span>
+    <div className="mt-auto pt-3 border-t border-black/5">
+      <div className="flex items-center gap-1.5 flex-wrap">
+        <span className="text-xs font-mono font-semibold text-slate-700">
+          {numero(Math.abs(c.margen), 3)} {c.unidad}
+        </span>
+        <span className={`px-1.5 py-0.5 rounded-md text-xs font-bold border ${tono}`}>
+          {flecha(c.pct)} {Math.abs(c.pct)}%
+        </span>
+        {c.parcial && <span className="text-[11px] font-semibold text-slate-500">parcial</span>}
+      </div>
     </div>
   );
 }
@@ -80,12 +79,12 @@ type Props = {
   decimals?: number;
 };
 
-export default function KpiCard({ label, value, unit, subLabel, comparacion, accent = "brand", icon: Icon, decimals = 2 }: Props) {
+export default function KpiCard({ label, value, unit, subLabel, comparacion, accent = "brand", icon: Icon, decimals = 3 }: Props) {
   const mostrado = numero(useCountUp(value), decimals);
   const cfg = ACCENT[accent];
 
   return (
-    <div className="bg-white border border-slate-100 rounded-2xl shadow-card-md p-5 tarjeta-hover group">
+    <Tarjeta data-kpi acento={accent} interactiva className="p-5 tarjeta-hover group flex flex-col">
       <div className="flex items-start justify-between mb-3">
         <p className={`text-sm font-bold uppercase tracking-widest ${cfg.label}`}>{label}</p>
         {Icon && (
@@ -104,7 +103,7 @@ export default function KpiCard({ label, value, unit, subLabel, comparacion, acc
         <p className="text-xs text-slate-600 mt-1 group-hover:text-slate-700 transition-colors">{subLabel}</p>
       )}
 
-      {comparacion && <Tendencia c={comparacion} accent={accent} />}
-    </div>
+      {comparacion && <Tendencia c={comparacion} />}
+    </Tarjeta>
   );
 }

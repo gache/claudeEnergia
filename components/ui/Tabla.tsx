@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Tarjeta from "@/components/ui/Tarjeta";
 
 /** Color de una columna: el mismo para su cabecera y para el fondo de sus celdas. */
 export type Tono = "neutro" | "brand" | "hc" | "hp";
@@ -48,22 +49,24 @@ export function Td({ children, num = false, fondo = "neutro", pie = false, extre
 }
 
 /** Tarjeta de tabla: puntos de color, título, insignia a la derecha y tabla con scroll horizontal. */
-export function TarjetaTabla({ titulo, puntos, insignia, children }: {
-  titulo: ReactNode; puntos: [string, string]; insignia: ReactNode; children: ReactNode;
+export function TarjetaTabla({ titulo, puntos, insignia, controles, children }: {
+  titulo: ReactNode; puntos: [string, string]; insignia?: ReactNode; children: ReactNode;
+  /** Sustituye a la insignia: controles (p. ej. un selector) en el extremo derecho de la cabecera. */
+  controles?: ReactNode;
 }) {
   return (
-    <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden panel-hover">
-      <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+    <Tarjeta interactiva className="overflow-hidden">
+      <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-3">
           <div className="flex gap-1">
             {puntos.map(p => <div key={p} className={`w-2.5 h-2.5 rounded-full ${p}`} />)}
           </div>
           <h2 className="section-title">{titulo}</h2>
         </div>
-        <span className="badge bg-slate-50 text-slate-500 border border-slate-200 text-[10px]">{insignia}</span>
+        {controles ?? (insignia && <span className="badge bg-slate-50 text-slate-500 border border-slate-200 text-[10px]">{insignia}</span>)}
       </div>
       <div className="overflow-x-auto">{children}</div>
-    </div>
+    </Tarjeta>
   );
 }
 

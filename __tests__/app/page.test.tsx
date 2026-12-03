@@ -66,19 +66,19 @@ describe('DashboardPage', () => {
     it('renders Consumo HC card with correct value', () => {
       render(<DashboardPage />)
       expect(screen.getByText('Consumo HC')).toBeInTheDocument()
-      expect(screen.getAllByText('150,00').length).toBeGreaterThan(0)
+      expect(screen.getAllByText('150,000').length).toBeGreaterThan(0)
     })
 
     it('renders Consumo HP card with correct value', () => {
       render(<DashboardPage />)
       expect(screen.getByText('Consumo HP')).toBeInTheDocument()
-      expect(screen.getAllByText('250,00').length).toBeGreaterThan(0)
+      expect(screen.getAllByText('250,000').length).toBeGreaterThan(0)
     })
 
     it('renders Consumo Total card with correct value', () => {
       render(<DashboardPage />)
       expect(screen.getByText('Consumo Total')).toBeInTheDocument()
-      expect(screen.getAllByText('400,00').length).toBeGreaterThan(0)
+      expect(screen.getAllByText('400,000').length).toBeGreaterThan(0)
     })
 
     it('renders Costo Total card', () => {
@@ -130,9 +130,9 @@ describe('DashboardPage', () => {
     it('KPI cards show how much more was consumed than last year', () => {
       render(<DashboardPage />)
       // HC 150 vs 0 → sin base, no se muestra diferencia; HP 250 vs 200; total 400 vs 200
-      expect(screen.queryByText('+150,00 kWh')).not.toBeInTheDocument()
-      expect(screen.getByText('+50,00 kWh')).toBeInTheDocument()
-      expect(screen.getByText('+200,00 kWh')).toBeInTheDocument()
+      expect(screen.queryByText('150,000 kWh')).not.toBeInTheDocument()
+      expect(screen.getByText('50,000 kWh')).toBeInTheDocument()
+      expect(screen.getByText('200,000 kWh')).toBeInTheDocument()
     })
 
     it('warns when consumption grew more than 15 % against last year', () => {
@@ -155,9 +155,12 @@ describe('DashboardPage', () => {
     mockGetByYear.mockImplementation(año => (año === 2026 ? [kpiJan] : año === 2025 ? [prevJan] : []))
     render(<DashboardPage />)
     // HC 150 vs 300 → 150 menos, −50 %; total 400 vs 800 → 400 menos, −50 %
-    expect(screen.getByText('150,00 kWh')).toBeInTheDocument()
-    expect(screen.getByText('400,00 kWh')).toBeInTheDocument()
-    expect(screen.getAllByText('50%').length).toBeGreaterThan(0)
+    expect(screen.getByText('150,000 kWh')).toBeInTheDocument()
+    expect(screen.getAllByText('400,000 kWh').length).toBeGreaterThan(0)
+    const hc = screen.getByText('Consumo HC').closest('div')!.parentElement!
+    expect(hc.textContent).not.toMatch(/[-−]\d/)
+    expect(screen.getAllByText('▼ 50%').length).toBeGreaterThan(0)
+    expect(screen.queryByText('vs 2025')).not.toBeInTheDocument()
   })
 
   it("shows the accumulated saving against last year", () => {
@@ -196,12 +199,44 @@ describe('DashboardPage con el mes en curso', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it('explains that the month is partial and does not compare it with the previous year', () => {
+  it('explains that the month is partial but still shows the kWh difference on each card', () => {
     render(<DashboardPage />)
     expect(screen.getByText(/mes en curso/i)).toBeInTheDocument()
-    // enero 2026 (400 kWh) frente a enero 2025 (100 kWh) sería +300 %: ni alerta ni variación
+    // enero 2026 (HC 150, HP 250, total 400) frente a enero 2025 (50/50/100): cada tarjeta enseña cuántos kWh más
+    expect(screen.getByText('100,000 kWh')).toBeInTheDocument()
+    expect(screen.getAllByText('▲ 200%').length).toBeGreaterThan(0)
+    expect(screen.getByText('200,000 kWh')).toBeInTheDocument()
+    expect(screen.getByText('300,000 kWh')).toBeInTheDocument()
+    // pero ni alerta ni ahorro acumulado: el mes aún no ha terminado
     expect(screen.queryByText(/consumo \+\d+% vs/)).not.toBeInTheDocument()
-    expect(screen.queryByText('+300%')).not.toBeInTheDocument()
     expect(screen.queryByText(/ahorro acumulado/i)).not.toBeInTheDocument()
+  })
+
+  it('the open month badge is neutral and says it is partial, not green or red', () => {
+    render(<DashboardPage />)
+    const badge = screen.getAllByText('▲ 200%')[0]
+    expect(badge.className).toContain('text-slate-500')
+    expect(badge.className).not.toMatch(/savings|hp-/)
+    expect(screen.getAllByText('parcial').length).toBeGreaterThanOrEqual(3)
+  })
+
+  it('a closed month keeps the coloured badge and no "parcial" label', () => {
+    vi.setSystemTime(new Date(2026, 5, 15)) // junio: enero ya está cerrado
+    render(<DashboardPage />)
+    expect(screen.queryByText('parcial')).not.toBeInTheDocument()
+    expect(screen.getAllByText('▲ 200%')[0].className).toContain('text-hp-700')
+  })
+
+  it('each card shows its value with three decimals', () => {
+    render(<DashboardPage />)
+    expect(screen.getByText('150,000')).toBeInTheDocument()
+    expect(screen.getByText('250,000')).toBeInTheDocument()
+    expect(screen.getByText('400,000')).toBeInTheDocument()
+  })
+
+  it('the consumption cards do not show a price underneath', () => {
+    render(<DashboardPage />)
+    const hc = screen.getByText('Consumo HC').closest('div')!.parentElement!
+    expect(within(hc).queryByText(/€/)).not.toBeInTheDocument()
   })
 })

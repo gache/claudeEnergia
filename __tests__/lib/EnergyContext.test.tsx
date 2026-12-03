@@ -304,4 +304,54 @@ describe('EnergyContext', () => {
     // Year 2000 is before 2025 → filter yields nothing → returns hardcoded defaults
     expect(result.current.getTarifa(2000, 1)).toEqual({ hc: 0.19008, hp: 0.27436 })
   })
+
+  describe('sincronización pendiente', () => {
+    const arrancar = async () => {
+      vi.mocked(getDoc).mockResolvedValueOnce({
+        exists: () => true,
+        data: () => ({ registros: [], tarifas: [] }),
+      } as ReturnType<typeof getDoc> extends Promise<infer R> ? R : never)
+      const hook = renderHook(() => useEnergy(), { wrapper })
+      await act(async () => { await Promise.resolve() })
+      await act(async () => { await Promise.resolve() })
+      vi.mocked(setDoc).mockClear()
+      return hook
+    }
+
+    it('pasa a "pending" al cambiar un dato y vuelve a "ok" cuando se sube', async () => {
+      const { result } = await arrancar()
+      expect(result.current.syncStatus).toBe('ok')
+      await act(async () => { result.current.addOrUpdate({ mes: 8, año: 2026, hc: 60, hp: 90 }) })
+      expect(result.current.syncStatus).toBe('pending')
+      await act(async () => { await vi.runAllTimersAsync() })
+      expect(result.current.syncStatus).toBe('ok')
+    })
+
+    it('si falla la subida se queda en "error", no en "pending"', async () => {
+      const { result } = await arrancar()
+      vi.mocked(setDoc).mockRejectedValueOnce(new Error('Save failed'))
+      await act(async () => { result.current.setTarifa(2026, 8, 0.2, 0.3) })
+      await act(async () => { await vi.runAllTimersAsync() })
+      expect(result.current.syncStatus).toBe('error')
+    })
+
+    it('sube de inmediato los cambios pendientes cuando se oculta la pestaña', async () => {
+      const { result } = await arrancar()
+      await act(async () => { result.current.addOrUpdate({ mes: 8, año: 2026, hc: 60, hp: 90 }) })
+      expect(vi.mocked(setDoc)).not.toHaveBeenCalled()
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
+      await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+      expect(vi.mocked(setDoc)).toHaveBeenCalledTimes(1)
+      expect(result.current.syncStatus).toBe('ok')
+      Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
+    })
+
+    it('al ocultar la pestaña sin cambios pendientes no sube nada', async () => {
+      await arrancar()
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
+      await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+      expect(vi.mocked(setDoc)).not.toHaveBeenCalled()
+      Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
+    })
+  })
 })

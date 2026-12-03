@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Calculator, RefreshCw, ChevronDown } from "lucide-react";
 import Chips from "@/components/ui/Chips";
-import { aOtraFranja, aOtraFranjaAnual } from "@/lib/calculadora";
+import { aOtraFranja, aOtraFranjaAnual, type Tarifa, type Consumo } from "@/lib/calculadora";
 import { useEnergy } from "@/lib/EnergyContext";
 import { MESES, type KPIMensual } from "@/lib/data";
 import KwhInput from "@/components/KwhInput";
@@ -14,129 +14,139 @@ import DesplazamientoCarga from "@/components/DesplazamientoCarga";
 import ComparacionFranjas from "@/components/ComparacionFranjas";
 import SimuladorTarifas from "@/components/SimuladorTarifas";
 import CabeceraPagina from "@/components/ui/CabeceraPagina";
+import EstadoVacio from "@/components/ui/EstadoVacio";
+import Tarjeta from "@/components/ui/Tarjeta";
 
 const OPCIONES_VISTA = [{ valor: "mes" as const, texto: "Un mes" }, { valor: "año" as const, texto: "Año completo" }];
 
+type Vista = typeof OPCIONES_VISTA[number]["valor"];
+
 /** Todo el año con la tarifa de cada mes: cuánto costó y cuánto se ahorró consumiendo en HC. */
 function ResumenAnual({ kpis, año }: { kpis: KPIMensual[]; año: number }) {
-  if (kpis.length === 0) {
-    return (
-      <div className="bg-white/70 rounded-2xl border border-slate-100/40 shadow-card p-12 text-center">
-        <Calculator className="w-10 h-10 text-slate-200 mx-auto mb-3" />
-        <p className="text-slate-500 font-medium">No hay registros en {año}</p>
-      </div>
-    );
-  }
+  if (kpis.length === 0) return <EstadoVacio icono={Calculator} titulo={`No hay registros en ${año}`} />;
   return <ComparacionFranjas comparacion={aOtraFranjaAnual(kpis)} periodo={String(año)} />;
 }
 
-export default function CalculadoraPage() {
-  const { kpiFor, getTarifa, getByYear } = useEnergy();
-
-  const { año, mes, setPeriodo } = usePeriodo();
+/** HC y HP escritos a mano. Un valor no válido cuenta como 0; cambiar el HP invalida el desplazamiento elegido. */
+function useConsumoManual() {
   const [hcStr, setHcStr] = useState("");
   const [hpStr, setHpStr] = useState("");
-  // Vacío = usar la tarifa del mes seleccionado
-  const [simHCRate, setSimHCRate] = useState("");
-  const [simHPRate, setSimHPRate] = useState("");
   const [shift, setShift] = useState(0);
-  const [vista, setVista] = useState<"mes" | "año">("mes");
+  // Tarifas simuladas; vacío = usar la tarifa del mes seleccionado
+  const [simHC, setSimHC] = useState("");
+  const [simHP, setSimHP] = useState("");
+  const lecturaHC = leerKwh(hcStr);
+  const lecturaHP = leerKwh(hpStr);
+  const consumo: Consumo = { hc: lecturaHC.invalido ? 0 : lecturaHC.kwh, hp: lecturaHP.invalido ? 0 : lecturaHP.kwh };
 
-  const existing = kpiFor(mes, año);
-  function loadExisting() {
-    if (!existing) return;
-    setHcStr(String(existing.hc));
-    cambiarHP(String(existing.hp));
-  }
-
-  /** Cambiar el HP invalida el desplazamiento elegido. */
   function cambiarHP(texto: string) {
     setHpStr(texto);
     setShift(0);
   }
 
-  const currentTarifa = getTarifa(año, mes);
-  const lecturaHC = leerKwh(hcStr);
-  const lecturaHP = leerKwh(hpStr);
-  // Un valor no válido no entra en los cálculos
-  const hc = lecturaHC.invalido ? 0 : lecturaHC.kwh;
-  const hp = lecturaHP.invalido ? 0 : lecturaHP.kwh;
-  const consumo = { hc, hp };
-  const hasValues = hc > 0 || hp > 0;
+  return {
+    hcStr, hpStr, lecturaHC, lecturaHP, consumo, shift, setShift, simHC, setSimHC, simHP, setSimHP,
+    hayValores: consumo.hc > 0 || consumo.hp > 0,
+    cambiarHC: setHcStr, cambiarHP,
+    cargar: (k: KPIMensual) => { setHcStr(String(k.hc)); cambiarHP(String(k.hp)); },
+  };
+}
+
+type Manual = ReturnType<typeof useConsumoManual>;
+
+function PanelDatos({ vista, onVista, año, mes, onPeriodo, existing, tarifa, manual }: {
+  vista: Vista; onVista: (v: Vista) => void; año: number; mes: number; onPeriodo: (año: number, mes: number) => void;
+  existing: KPIMensual | null; tarifa: Tarifa; manual: Manual;
+}) {
+  const esMes = vista === "mes";
+  return (
+    <Tarjeta tono="suave" className="lg:sticky lg:top-20 overflow-hidden">
+      <div className="h-1 bg-gradient-to-r from-hc-500 via-brand-500 to-hp-500 opacity-80" />
+      <div className="p-6 space-y-5">
+        <Chips etiqueta="Periodo" variante="grande" opciones={OPCIONES_VISTA} valor={vista} onChange={onVista}
+          className="flex gap-2 flex-wrap" />
+        <SelectorMesAño año={año} mes={mes} onChange={onPeriodo} soloAño={!esMes} />
+
+        {esMes && existing && (
+          <button onClick={() => manual.cargar(existing)} className="btn-secondary w-full gap-2 text-xs">
+            <RefreshCw className="w-3.5 h-3.5" />
+            Cargar datos de {MESES[mes - 1]} {año} ({existing.hc} HC · {existing.hp} HP kWh)
+          </button>
+        )}
+
+        {esMes && (
+          <div className="grid grid-cols-2 gap-4">
+            <KwhInput banda="hc" etiqueta="HC — kWh" placeholder="Ej. 120"
+              texto={manual.hcStr} lectura={manual.lecturaHC} tarifa={tarifa.hc} onChange={manual.cambiarHC} />
+            <KwhInput banda="hp" etiqueta="HP — kWh" placeholder="Ej. 133"
+              texto={manual.hpStr} lectura={manual.lecturaHP} tarifa={tarifa.hp} onChange={manual.cambiarHP} />
+          </div>
+        )}
+      </div>
+    </Tarjeta>
+  );
+}
+
+function MasSimulaciones({ manual, tarifa }: { manual: Manual; tarifa: Tarifa }) {
+  const { consumo } = manual;
+  return (
+    <details className="group bg-white rounded-2xl border border-slate-100 shadow-card">
+      <summary className="flex items-center justify-between gap-3 px-5 py-4 min-h-[56px] cursor-pointer list-none font-semibold text-slate-700">
+        <span>Más simulaciones <span className="font-normal text-sm text-slate-500">· desplazar carga y probar otras tarifas</span></span>
+        <ChevronDown className="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="p-4 pt-0 space-y-5">
+        {consumo.hp > 0 && <DesplazamientoCarga consumo={consumo} tarifa={tarifa} kwh={manual.shift} onChange={manual.setShift} />}
+        <SimuladorTarifas consumo={consumo} actual={tarifa}
+          textoHC={manual.simHC} textoHP={manual.simHP} onChangeHC={manual.setSimHC} onChangeHP={manual.setSimHP} />
+      </div>
+    </details>
+  );
+}
+
+function ResultadosMes({ manual, tarifa, existing, mes, año }: {
+  manual: Manual; tarifa: Tarifa; existing: KPIMensual | null; mes: number; año: number;
+}) {
+  if (!manual.hayValores) {
+    return (
+      <EstadoVacio icono={Calculator} titulo="Introduce valores de consumo para ver el análisis">
+        {existing && (
+          <button onClick={() => manual.cargar(existing)} className="btn-secondary text-xs">
+            Cargar {MESES[mes - 1]} {año}
+          </button>
+        )}
+      </EstadoVacio>
+    );
+  }
+  return (
+    <>
+      <ComparacionFranjas comparacion={aOtraFranja(manual.consumo, tarifa)} />
+      <MasSimulaciones manual={manual} tarifa={tarifa} />
+    </>
+  );
+}
+
+export default function CalculadoraPage() {
+  const { kpiFor, getTarifa, getByYear } = useEnergy();
+  const { año, mes, setPeriodo } = usePeriodo();
+  const [vista, setVista] = useState<Vista>("mes");
+  const manual = useConsumoManual();
+  const existing = kpiFor(mes, año);
+  const tarifa = getTarifa(año, mes);
 
   return (
     <div className="escalonado space-y-7 max-w-6xl mx-auto">
-
       <CabeceraPagina titulo="Calculadora de consumo"
         descripcion="Simula tarifas alternativas y descubre el ahorro al desplazar carga HP → HC" />
 
       {/* Escritorio: datos a la izquierda, resultados a la derecha, sin bajar. */}
       <div className="grid gap-7 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start">
-      {/* ── Input card ── */}
-      <div className="lg:sticky lg:top-20 bg-white/70 backdrop-blur-md rounded-2xl shadow-card-md border border-slate-100/40 overflow-hidden">
-        <div className="h-1 bg-gradient-to-r from-hc-500 via-brand-500 to-hp-500 opacity-80" />
-        <div className="p-6 space-y-5">
-          <Chips etiqueta="Periodo" variante="grande" opciones={OPCIONES_VISTA} valor={vista} onChange={setVista}
-            className="flex gap-2 flex-wrap" />
-
-          <SelectorMesAño año={año} mes={mes} onChange={setPeriodo} soloAño={vista === "año"} />
-
-          {/* Load existing button */}
-          {vista === "mes" && existing && (
-            <button onClick={loadExisting} className="btn-secondary w-full gap-2 text-xs">
-              <RefreshCw className="w-3.5 h-3.5" />
-              Cargar datos de {MESES[mes - 1]} {año} ({existing.hc} HC · {existing.hp} HP kWh)
-            </button>
-          )}
-
-          {/* HC / HP inputs */}
-          {vista === "mes" && <div className="grid grid-cols-2 gap-4">
-            <KwhInput banda="hc" etiqueta="HC — kWh" placeholder="Ej. 120"
-              texto={hcStr} lectura={lecturaHC} tarifa={currentTarifa.hc} onChange={setHcStr} />
-            <KwhInput banda="hp" etiqueta="HP — kWh" placeholder="Ej. 133"
-              texto={hpStr} lectura={lecturaHP} tarifa={currentTarifa.hp} onChange={cambiarHP} />
-          </div>}
-        </div>
-      </div>
-
+        <PanelDatos vista={vista} onVista={setVista} año={año} mes={mes} onPeriodo={setPeriodo}
+          existing={existing} tarifa={tarifa} manual={manual} />
         <div className="space-y-7 min-w-0">
-      {vista === "año" && <ResumenAnual kpis={getByYear(año)} año={año} />}
-
-      {vista === "mes" && hasValues && (
-        <>
-          <ComparacionFranjas comparacion={aOtraFranja(consumo, currentTarifa)} />
-
-          <details className="group bg-white rounded-2xl border border-slate-100 shadow-card">
-            <summary className="flex items-center justify-between gap-3 px-5 py-4 min-h-[56px] cursor-pointer list-none font-semibold text-slate-700">
-              <span>Más simulaciones <span className="font-normal text-sm text-slate-500">· desplazar carga y probar otras tarifas</span></span>
-              <ChevronDown className="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180" />
-            </summary>
-            <div className="p-4 pt-0 space-y-5">
-              {hp > 0 && <DesplazamientoCarga consumo={consumo} tarifa={currentTarifa} kwh={shift} onChange={setShift} />}
-              <SimuladorTarifas
-                consumo={consumo}
-                actual={currentTarifa}
-                textoHC={simHCRate}
-                textoHP={simHPRate}
-                onChangeHC={setSimHCRate}
-                onChangeHP={setSimHPRate}
-              />
-            </div>
-          </details>
-        </>
-      )}
-
-      {vista === "mes" && !hasValues && (
-        <div className="bg-white/70 rounded-2xl border border-slate-100/40 shadow-card p-12 text-center">
-          <Calculator className="w-10 h-10 text-slate-200 mx-auto mb-3" />
-          <p className="text-slate-500 font-medium">Introduce valores de consumo para ver el análisis</p>
-          {existing && (
-            <button onClick={loadExisting} className="btn-secondary mt-4 text-xs">
-              Cargar {MESES[mes - 1]} {año}
-            </button>
-          )}
-        </div>
-      )}
+          {vista === "año"
+            ? <ResumenAnual kpis={getByYear(año)} año={año} />
+            : <ResultadosMes manual={manual} tarifa={tarifa} existing={existing} mes={mes} año={año} />}
         </div>
       </div>
     </div>

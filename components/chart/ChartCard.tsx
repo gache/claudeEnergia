@@ -1,5 +1,6 @@
 import type { KPIMensual } from "@/lib/data";
 import type { ReactNode } from "react";
+import Tarjeta from "@/components/ui/Tarjeta";
 
 export type Celda = string | { texto: string; clase: string };
 export type Columna = { titulo: string; clase?: string };
@@ -53,7 +54,7 @@ type Props = {
 /** Tarjeta común de todos los gráficos: cabecera, área con scroll y tabla de datos opcional. */
 export default function ChartCard({ titulo, subtitulo, extra, anchoMinimo = "min-w-[300px]", tabla, children }: Props) {
   return (
-    <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 p-6 panel-hover">
+    <Tarjeta acento="brand" interactiva className="p-6">
       <div className="mb-5 flex items-start justify-between gap-2">
         <div>
           <h2 className="section-title">{titulo}</h2>
@@ -65,7 +66,7 @@ export default function ChartCard({ titulo, subtitulo, extra, anchoMinimo = "min
         <div className={anchoMinimo}>{children}</div>
       </div>
       {tabla && <TablaDatos titulo={titulo} {...tabla} />}
-    </div>
+    </Tarjeta>
   );
 }
 

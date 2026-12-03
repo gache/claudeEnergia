@@ -24,3 +24,9 @@ yarn-error.log*
 # Editor
 .vscode/
 .idea/
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Coverage reports
+coverage/

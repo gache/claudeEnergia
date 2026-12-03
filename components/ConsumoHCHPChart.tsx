@@ -11,6 +11,7 @@ import { COLOR, REJILLA, EJE_X, EJE_Y, LEYENDA, ANIMACION, SERIE_PREVIA } from "
 
 
 import { kwhTexto, numero } from "@/lib/formato";
+import { hoy } from "@/lib/fecha";
 function Punto({ cx, cy, stroke }: { cx?: number; cy?: number; stroke?: string }) {
   return (
     <circle cx={cx} cy={cy} r={4} fill="#fff" stroke={stroke} strokeWidth={2.5}
@@ -55,8 +56,7 @@ const SERIES = [
 export default function ConsumoHCHPChart({ data, title = "Consumo HC / HP (kWh)", highlightMonth, prevData, prevYear }: PropsGraficoMensual) {
   const previo = porMes(prevData ?? []);
   const hayPrevio = previo.size > 0;
-  const hoy = new Date();
-  const parcial = indiceMesEnCurso(data, { año: hoy.getFullYear(), mes: hoy.getMonth() + 1 });
+  const parcial = indiceMesEnCurso(data, hoy());
   const completas = data.map(d => ({
     mes: MESES[d.mes - 1],
     HC: d.hc,
@@ -102,12 +102,12 @@ export default function ConsumoHCHPChart({ data, title = "Consumo HC / HP (kWh)"
           {SERIES.map(s => (
             <Area key={s.clave} type="monotone" dataKey={s.clave} name={s.nombre}
               stroke={s.color} strokeWidth={s.ancho} strokeDasharray={s.discontinua ? "5 3" : undefined} fill={`url(#grad${s.clave})`}
-              dot={p => <PuntoSiHayValor key={p.key} {...p} clave={s.clave} />} activeDot={{ r: s.ancho === 2 ? 5 : 6, fill: s.color, stroke: "#fff", strokeWidth: 2 }} {...ANIMACION} />
+              dot={({ key, ...p }) => <PuntoSiHayValor key={key} {...p} clave={s.clave} />} activeDot={{ r: s.ancho === 2 ? 5 : 6, fill: s.color, stroke: "#fff", strokeWidth: 2 }} {...ANIMACION} />
           ))}
           {parcial >= 0 && SERIES.map(s => (
             <Area key={s.clave + PARCIAL} type="monotone" dataKey={s.clave + PARCIAL} name={`${s.nombre} (mes en curso)`} legendType="none"
               stroke={s.color} strokeWidth={s.ancho} strokeDasharray="2 5" strokeLinecap="round" fill="none"
-              dot={p => <PuntoSiHayValor key={p.key} {...p} clave={s.clave + PARCIAL} />} activeDot={{ r: 5, fill: s.color, stroke: "#fff", strokeWidth: 2 }} {...ANIMACION} />
+              dot={({ key, ...p }) => <PuntoSiHayValor key={key} {...p} clave={s.clave + PARCIAL} />} activeDot={{ r: 5, fill: s.color, stroke: "#fff", strokeWidth: 2 }} {...ANIMACION} />
           ))}
         </AreaChart>
       </ResponsiveContainer>

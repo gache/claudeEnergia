@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, act } from '@testing-library/react'
 import SyncStatusBanner from '@/components/SyncStatusBanner'
 
 const { mockSyncStatus } = vi.hoisted(() => ({
-  mockSyncStatus: { value: 'ok' as 'ok' | 'error' | 'loading' },
+  mockSyncStatus: { value: 'ok' as 'ok' | 'error' | 'loading' | 'pending' },
 }))
 
 vi.mock('@/lib/EnergyContext', () => ({
@@ -39,5 +39,23 @@ describe('SyncStatusBanner', () => {
     mockSyncStatus.value = 'error'
     render(<SyncStatusBanner />)
     expect(screen.getByText(/localmente/i)).toBeInTheDocument()
+  })
+
+  it('shows a discreet "pending" notice while changes are not yet in the cloud', () => {
+    mockSyncStatus.value = 'pending'
+    render(<SyncStatusBanner />)
+    expect(screen.getByRole('status')).toHaveTextContent(/guardando en la nube/i)
+  })
+
+  it('confirms "guardado" for a moment once the pending changes are uploaded, then disappears', () => {
+    vi.useFakeTimers()
+    mockSyncStatus.value = 'pending'
+    const { rerender, container } = render(<SyncStatusBanner />)
+    mockSyncStatus.value = 'ok'
+    rerender(<SyncStatusBanner />)
+    expect(screen.getByRole('status')).toHaveTextContent(/guardado en la nube/i)
+    act(() => { vi.advanceTimersByTime(3000) })
+    expect(container).toBeEmptyDOMElement()
+    vi.useRealTimers()
   })
 })

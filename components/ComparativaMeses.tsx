@@ -1,6 +1,7 @@
 import type { KPIMensual } from "@/lib/data";
 import { MESES, porMes } from "@/lib/data";
 import { variacionPct } from "@/lib/proyeccion";
+import Tarjeta from "@/components/ui/Tarjeta";
 import { conSigno, euros, flecha, numero } from "@/lib/formato";
 
 /** Única decisión de color para una variación: bajar es bueno. */
@@ -30,12 +31,12 @@ function MetricRow({ label, curr, prev, color }: { label: string; curr: number; 
       </div>
       <div className="space-y-1">
         <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
-          <div className="h-full rounded-full transition-all duration-700"
+          <div className="h-full rounded-full transition-all duration-700 animate-crecer"
             style={{ width: `${(curr / maxVal) * 100}%`, background: `linear-gradient(90deg, ${color}88, ${color})` }} />
         </div>
         {prev !== undefined && (
           <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-            <div className="h-full rounded-full bg-slate-300 transition-all duration-700" style={{ width: `${(prev / maxVal) * 100}%` }} />
+            <div className="h-full rounded-full bg-slate-300 transition-all duration-700 animate-crecer" style={{ width: `${(prev / maxVal) * 100}%` }} />
           </div>
         )}
       </div>
@@ -43,17 +44,18 @@ function MetricRow({ label, curr, prev, color }: { label: string; curr: number; 
   );
 }
 
+/** Verde si el mes consumió menos que el año pasado, rojo si más; neutro si está en curso o sin base. */
+const acentoMes = (enCurso: boolean, pct: number | undefined) =>
+  enCurso || pct === undefined || pct === 0 ? "brand" : pct < 0 ? "savings" : "hp";
+
 function TarjetaMes({ d, prev: anterior, año, seleccionado, enCurso }: {
   d: KPIMensual; prev?: KPIMensual; año: number; seleccionado: boolean; enCurso: boolean;
 }) {
   // Un mes a medias no se puede comparar con uno entero: sin variaciones, solo el aviso.
   const prev = enCurso ? undefined : anterior;
   return (
-    <div
-      className={`bg-white rounded-2xl border p-5 tarjeta-hover ${
-        seleccionado ? "border-indigo-300 shadow-md shadow-indigo-50" : "border-slate-100"
-      }`}
-    >
+    <Tarjeta acento={acentoMes(enCurso, variacionPct(d.total, prev?.total))} sombra="ninguna"
+      className={`p-5 tarjeta-hover ${seleccionado ? "ring-2 ring-indigo-300" : ""}`}>
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <h3 className="text-base font-black text-slate-900">{MESES[d.mes - 1]}</h3>
@@ -89,7 +91,7 @@ function TarjetaMes({ d, prev: anterior, año, seleccionado, enCurso }: {
         </div>
         <Variacion v={variacionPct(d.costoTotal, prev?.costoTotal)} className="text-sm font-black px-2.5 py-1 rounded-xl border" />
       </div>
-    </div>
+    </Tarjeta>
   );
 }
 

@@ -1,5 +1,6 @@
 import { SearchX } from "lucide-react";
 import PantallaEstado from "@/components/ui/PantallaEstado";
+import Link from "next/link";
 
 export default function NotFound() {
   return (
@@ -8,7 +9,7 @@ export default function NotFound() {
       titulo="Página no encontrada"
       texto="La dirección que buscas no existe o ha cambiado de sitio."
     >
-      <a href="/" className="btn-primary">Ir al Dashboard</a>
+      <Link href="/" className="btn-primary">Ir al Dashboard</Link>
     </PantallaEstado>
   );
 }

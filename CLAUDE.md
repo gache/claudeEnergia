@@ -6,7 +6,7 @@
 
 ## Stack
 
-Next.js 14 (App Router) · TypeScript · React Context + localStorage · Firebase Firestore/Auth (anónimo) · Tailwind CSS · Recharts · Lucide React
+Next.js 16 (App Router) · TypeScript · React Context + localStorage · Firebase Firestore/Auth (anónimo) · Tailwind CSS · Recharts · Lucide React
 
 ## Tipos (`lib/data.ts`)
 
@@ -15,7 +15,7 @@ RegistroMensual: { mes, año, hc, hp } (kWh)
 KPIMensual: extiende RegistroMensual + costos/porcentajes calculados
 TarifaMensual: { año, mes, hc, hp } (€/kWh)
 ```
-Funciones: `calcularKPI()`, `calcularTotales()`, `fmt()`, `fmtNum()`
+Funciones: `calcularKPI()`, `calcularTotales()`, `fmtNum()`. Formato de números/€/% en `lib/formato.ts`; fecha de hoy en `lib/fecha.ts` (`hoy()`)
 
 ## Arquitectura
 
@@ -45,7 +45,7 @@ const { registros, tarifas, addOrUpdate, getTarifa, kpiFor, getByYear } = useEne
 **Componentes**: Gráficos/tablas en `components/`. Cálculos en `lib/`.
 **Reutilizar antes de escribir**:
 - Gráficos: `components/chart/` (`ChartCard`, `Leyenda`, `TooltipCaja`/`FilaTooltip`, colores y ejes en `tema.ts`)
-- UI: `components/ui/` (`CabeceraPagina`/`Insignia`, `Chips`, `Th`/`Td`/`TarjetaTabla`)
+- UI: `components/ui/` (`Tarjeta`, `EstadoVacio`, `CabeceraPagina`/`Insignia`, `Chips`, `Th`/`Td`/`TarjetaTabla`)
 - Formularios: `SelectorMesAño`, `KwhInput` (+ `leerKwh`)
 - Variaciones: `variacion`/`variacionPct` (`lib/proyeccion.ts`); índice por mes: `porMes`; tarifa de un mes: `tarifaVigente`
 
@@ -62,16 +62,16 @@ NEXT_PUBLIC_FIREBASE_API_KEY / AUTH_DOMAIN / PROJECT_ID / STORAGE_BUCKET / MESSA
 
 ## Dependencias (npm audit)
 
-Corregido con `npm audit fix`. Quedan 6 avisos que **solo** se arreglan con saltos mayores y no afectan a esta app:
-- `next` 14.2.35 (última 14.x) y `postcss`: optimizador de imágenes / servidores propios; no se usa `next/image`. Se resuelven migrando a Next 15/16 (tarea aparte).
-- `firebase`/`@grpc/grpc-js`: fallos del servidor gRPC; el SDK web no lo ejecuta. `npm` propone *bajar* a firebase 9: no hacerlo.
+Next 16 + ESLint 9 (flat config en `eslint.config.mjs`; `npm run lint` = `eslint .`). Quedan 7 avisos, ninguno en código que se ejecute en producción:
+- `firebase`/`@grpc/grpc-js`/`@firebase/firestore`: fallos del servidor gRPC; el SDK web no lo ejecuta. `npm` propone *bajar* a firebase 9: no hacerlo.
+- `vitest`/`@vitest/coverage-v8`/`@vitest/mocker`: solo herramientas de test. El arreglo es vitest 5, que rompe los tipos de `jest-dom` (`toBeInTheDocument`): pendiente.
 
 ## Dev
 
 ```bash
 npm run dev    # localhost:3000
 npm run build
-npm run lint
+npm run lint   # eslint .
 ```
 
 ## Debug

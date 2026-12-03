@@ -8,7 +8,7 @@ const VARIANTES = {
   },
   /** Selector principal de página: táctil (40 px), color de marca. */
   grande: {
-    base: "min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-150 cursor-pointer",
+    base: "tactil [--tactil-sm:40px] px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-150 cursor-pointer",
     on: "bg-brand-600 text-white shadow-sm",
     off: "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300",
   },

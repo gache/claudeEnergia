@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, useRef, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode } from "react";
 import { doc, setDoc, getDoc, serverTimestamp, collection, getDocs } from "firebase/firestore";
 import {
   RegistroMensual, KPIMensual, TarifaMensual,
@@ -13,10 +13,13 @@ import { getDb } from "./firebase";
 const KEY_REGISTROS = "energia-registros-v1";
 const KEY_TARIFAS   = "energia-tarifas-v2";
 
+/** pending: hay cambios del usuario que aún no han llegado a la nube. */
+export type SyncStatus = "loading" | "ok" | "pending" | "error";
+
 export type EnergyContextType = {
   registros:  RegistroMensual[];
   tarifas:    TarifaMensual[];
-  syncStatus: "loading" | "ok" | "error";
+  syncStatus: SyncStatus;
   addOrUpdate:    (r: RegistroMensual) => void;
   removeRegistro: (mes: number, año: number) => void;
   setTarifa:   (año: number, mes: number, hc: number, hp: number) => void;
@@ -79,101 +82,127 @@ function leerLocal<T>(clave: string): T | null {
   }
 }
 
-export function EnergyProvider({ children }: { children: ReactNode }) {
-  useAuth();
+/** Registros y tarifas en memoria, cacheados en localStorage. `hidratado` indica que ya se leyó la caché. */
+function useDatosLocales() {
   const [registros, setRegistros] = useState<RegistroMensual[]>(datosIniciales);
-  const [tarifas,   setTarifas]   = useState<TarifaMensual[]>(TARIFAS_INICIALES);
-  const [hydrated,  setHydrated]  = useState(false);
-  const [syncStatus, setSyncStatus] = useState<"loading" | "ok" | "error">("loading");
-  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [tarifas, setTarifas] = useState<TarifaMensual[]>(TARIFAS_INICIALES);
+  const [hidratado, setHidratado] = useState(false);
 
-  // 1. Caché local
   useEffect(() => {
     const r = leerLocal<RegistroMensual[]>(KEY_REGISTROS);
     const t = leerLocal<TarifaMensual[]>(KEY_TARIFAS);
     if (r) setRegistros(r);
     if (t) setTarifas(t);
-    setHydrated(true);
+    setHidratado(true);
   }, []);
 
-  // 2. Firestore: una sola lectura al arrancar (no listener continuo)
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hidratado) return;
+    localStorage.setItem(KEY_REGISTROS, JSON.stringify(registros));
+    localStorage.setItem(KEY_TARIFAS, JSON.stringify(tarifas));
+  }, [registros, tarifas, hidratado]);
+
+  /** Sustituye el estado por el perfil leído de Firestore (referencia estable). */
+  const reemplazar = useCallback((p: Perfil) => { setRegistros(p.registros); setTarifas(p.tarifas); }, []);
+
+  return { registros, setRegistros, tarifas, setTarifas, hidratado, reemplazar };
+}
+
+/**
+ * Una lectura de Firestore al arrancar y, después, guardado con debounce de 60 s (minimiza la cuota).
+ * `marcarPendiente` avisa de un cambio del usuario; al ocultar la pestaña se sube sin esperar.
+ */
+function useSincronizacionFirestore(
+  { registros, tarifas, hidratado, alCargar }: Perfil & { hidratado: boolean; alCargar: (p: Perfil) => void },
+): { syncStatus: SyncStatus; marcarPendiente: () => void } {
+  const [estado, setEstado] = useState<"loading" | "ok" | "error">("loading");
+  const [pendiente, setPendiente] = useState(false);
+  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const datos = useRef<Perfil>({ registros, tarifas });
+  const hayPendiente = useRef(false);
+  useEffect(() => { datos.current = { registros, tarifas }; }, [registros, tarifas]);
+  useEffect(() => { hayPendiente.current = pendiente; }, [pendiente]);
+
+  useEffect(() => {
+    if (!hidratado) return;
     const db = getDb();
-    if (!db) { setSyncStatus("error"); return; }
+    if (!db) { setEstado("error"); return; }
     cargarPerfil(db)
       .then(perfil => {
-        if (perfil) { setRegistros(perfil.registros); setTarifas(perfil.tarifas); }
-        setSyncStatus("ok");
+        if (perfil) alCargar(perfil);
+        setEstado("ok");
       })
       .catch(error => {
         console.error("Error initializing Firestore:", error);
-        setSyncStatus("error");
+        setEstado("error");
       });
-  }, [hydrated]);
+  }, [hidratado, alCargar]);
 
-  // 3. Guardar en Firestore con debounce de 60 s (minimiza la cuota)
+  const subir = useCallback(async () => {
+    const db = getDb();
+    if (!db) return;
+    try {
+      await guardarPerfil(refPerfil(db), datos.current);
+      console.log("💾 Datos guardados en Firestore");
+      setPendiente(false);
+      setEstado("ok");
+    } catch (error) {
+      console.error("Error saving to Firestore:", error);
+      setEstado("error");
+    }
+  }, []);
+
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hidratado) return;
     if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-    saveTimeoutRef.current = setTimeout(async () => {
-      const db = getDb();
-      if (!db) return;
-      try {
-        await guardarPerfil(refPerfil(db), { registros, tarifas });
-        console.log("💾 Datos guardados en Firestore");
-        setSyncStatus("ok");
-      } catch (error) {
-        console.error("Error saving to Firestore:", error);
-        setSyncStatus("error");
-      }
-    }, 60000);
+    saveTimeoutRef.current = setTimeout(subir, 60000);
     return () => {
       if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
     };
-  }, [registros, tarifas, hydrated]);
+  }, [registros, tarifas, hidratado, subir]);
 
-  // 4. Guardar en localStorage siempre (caché local)
+  // Al ocultar la pestaña (cambio de app, cierre) ya no se puede esperar al debounce.
   useEffect(() => {
-    if (!hydrated) return;
-    localStorage.setItem(KEY_REGISTROS, JSON.stringify(registros));
-    localStorage.setItem(KEY_TARIFAS, JSON.stringify(tarifas));
-  }, [registros, tarifas, hydrated]);
+    const alOcultar = () => {
+      if (document.visibilityState !== "hidden" || !hayPendiente.current) return;
+      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+      subir();
+    };
+    document.addEventListener("visibilitychange", alOcultar);
+    return () => document.removeEventListener("visibilitychange", alOcultar);
+  }, [subir]);
 
-  function addOrUpdate(r: RegistroMensual) {
-    setRegistros(prev => reemplazarOAñadir(prev, r));
-  }
+  const marcarPendiente = useCallback(() => setPendiente(true), []);
+  // Un error pesa más que un cambio pendiente: el usuario debe saber que no se está subiendo.
+  return { syncStatus: estado === "ok" && pendiente ? "pending" : estado, marcarPendiente };
+}
 
-  function removeRegistro(mes: number, año: number) {
-    setRegistros(prev => prev.filter(x => !(x.mes === mes && x.año === año)));
-  }
+export function EnergyProvider({ children }: { children: ReactNode }) {
+  useAuth();
+  const { registros, setRegistros, tarifas, setTarifas, hidratado, reemplazar } = useDatosLocales();
+  const { syncStatus, marcarPendiente } = useSincronizacionFirestore({
+    registros, tarifas, hidratado,
+    alCargar: reemplazar,
+  });
+  /** Aplica un cambio del usuario y lo marca como pendiente de subir. */
+  const cambio = <A extends unknown[]>(f: (...a: A) => void) => (...a: A) => { f(...a); marcarPendiente(); };
 
-  function setTarifa(año: number, mes: number, hc: number, hp: number) {
-    setTarifas(prev => reemplazarOAñadir(prev, { año, mes, hc, hp }));
-  }
+  const getTarifa = (año: number, mes: number) => tarifaVigente(tarifas, año, mes);
+  const kpiDe = (r: RegistroMensual) => calcularKPI(r, getTarifa(r.año, r.mes));
 
-  function getTarifa(año: number, mes: number): { hc: number; hp: number } {
-    return tarifaVigente(tarifas, año, mes);
-  }
+  const value: EnergyContextType = {
+    registros, tarifas, syncStatus, getTarifa,
+    addOrUpdate: cambio(r => setRegistros(prev => reemplazarOAñadir(prev, r))),
+    removeRegistro: cambio((mes, año) => setRegistros(prev => prev.filter(x => !(x.mes === mes && x.año === año)))),
+    setTarifa: cambio((año, mes, hc, hp) => setTarifas(prev => reemplazarOAñadir(prev, { año, mes, hc, hp }))),
+    getByYear: año => registros.filter(r => r.año === año).sort((a, b) => a.mes - b.mes).map(kpiDe),
+    kpiFor: (mes, año) => {
+      const r = registros.find(x => x.mes === mes && x.año === año);
+      return r ? kpiDe(r) : null;
+    },
+  };
 
-  function getByYear(año: number): KPIMensual[] {
-    return registros
-      .filter(r => r.año === año)
-      .sort((a, b) => a.mes - b.mes)
-      .map(r => calcularKPI(r, getTarifa(r.año, r.mes)));
-  }
-
-  function kpiFor(mes: number, año: number): KPIMensual | null {
-    const r = registros.find(x => x.mes === mes && x.año === año);
-    if (!r) return null;
-    return calcularKPI(r, getTarifa(año, mes));
-  }
-
-  return (
-    <EnergyContext.Provider value={{ registros, tarifas, syncStatus, addOrUpdate, removeRegistro, setTarifa, getTarifa, getByYear, kpiFor }}>
-      {children}
-    </EnergyContext.Provider>
-  );
+  return <EnergyContext.Provider value={value}>{children}</EnergyContext.Provider>;
 }
 
 export function useEnergy() {

@@ -2,6 +2,7 @@ import { TrendingUp } from "lucide-react";
 import type { ProyeccionAnual as Proyeccion, TotalesEnergia } from "@/lib/proyeccion";
 
 import { numero } from "@/lib/formato";
+import Tarjeta from "@/components/ui/Tarjeta";
 type Celda = {
   label: string; labelCompleto: string; campo: keyof TotalesEnergia; decimales: number; unidad: string;
   caja: string; etiqueta: string; cifra: string; sufijo: string;
@@ -17,7 +18,7 @@ const CELDAS: Celda[] = [
 export default function ProyeccionAnual({ proyeccion: p, año }: { proyeccion: Proyeccion; año: number }) {
   const completo = p.mesesRestantes === 0;
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 p-5">
+    <Tarjeta acento="violet" sombra="ninguna" className="p-5">
       <div className="flex items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-violet-600" />
@@ -44,6 +45,6 @@ export default function ProyeccionAnual({ proyeccion: p, año }: { proyeccion: P
           </div>
         ))}
       </div>
-    </div>
+    </Tarjeta>
   );
 }

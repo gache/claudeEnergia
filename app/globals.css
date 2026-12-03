@@ -71,20 +71,13 @@ body {
 /* ── Component utilities ─────────────────────────────────────────── */
 @layer components {
 
-  /* Card base */
-  .card {
-    @apply bg-white rounded-2xl border border-slate-100 shadow-card transition-all duration-300;
+  /* Zona táctil: 44 px en móvil (mínimo recomendado); en escritorio, --tactil-sm (36 px por defecto). */
+  .tactil {
+    min-height: 44px;
   }
-  .card:hover {
-    @apply shadow-card-md;
+  @media (min-width: 640px) {
+    .tactil { min-height: var(--tactil-sm, 36px); }
   }
-  .card-md {
-    @apply bg-white rounded-2xl border border-slate-100 shadow-card-md transition-all duration-300;
-  }
-  .card-md:hover {
-    @apply shadow-card-lg;
-  }
-
 
   /* Section header */
   .section-title {
@@ -182,6 +175,13 @@ body {
 
 /* Aparición sin desplazamiento, para piezas que ya ocupan su sitio (celdas, contenido cambiante). */
 .animate-aparecer { animation: aparecer var(--dur-entra) var(--ease-out) both; }
+
+/* Barras de progreso: crecen desde cero hacia su valor al aparecer. */
+@keyframes crecer {
+  from { transform: scaleX(0); }
+  to   { transform: none; }
+}
+.animate-crecer { transform-origin: left; animation: crecer 700ms var(--ease-out) both; }
 
 /* Hover de tarjetas pequeñas de datos: se elevan. Solo transform y sombra (sin repintar el resto). */
 .tarjeta-hover {

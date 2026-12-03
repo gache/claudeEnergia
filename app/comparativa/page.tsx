@@ -13,6 +13,7 @@ import { Th, Td, TarjetaTabla, meses } from "@/components/ui/Tabla";
 import { compararAños, variacionConFlecha, type FilaComparativa, type ResumenComparativa } from "@/lib/comparativa";
 
 import { numero } from "@/lib/formato";
+import { hoy } from "@/lib/fecha";
 const ComparativaChart = diferido(() => import("@/components/ComparativaChart"), ChartSkeleton);
 const ComparativaHCHPChart = diferido(() => import("@/components/ComparativaHCHPChart"), ChartSkeleton);
 
@@ -46,7 +47,7 @@ function SelectorAño({ etiqueta, valor, excluir, onChange }: {
     <div className="flex items-center gap-2">
       <label htmlFor={id} className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{etiqueta}</label>
       <select id={id} value={valor} onChange={e => onChange(+e.target.value)}
-        className="px-3 py-1.5 border border-slate-200 rounded-xl text-base sm:text-sm font-semibold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-400/30 focus:border-brand-400 min-h-[44px] sm:min-h-[36px]">
+        className="px-3 py-1.5 border border-slate-200 rounded-xl text-base sm:text-sm font-semibold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-400/30 focus:border-brand-400 tactil">
         {ANOS_DISPONIBLES.filter(y => y !== excluir).map(y => <option key={y} value={y}>{y}</option>)}
       </select>
     </div>
@@ -143,7 +144,7 @@ export default function ComparativaPage() {
 
   const k1 = getByYear(year1);
   const k2 = getByYear(year2);
-  const { filas, resumen } = useMemo(() => { const hoy = new Date(); return compararAños(k1, k2, { año: hoy.getFullYear(), mes: hoy.getMonth() + 1 }); }, [k1, k2]);
+  const { filas, resumen } = useMemo(() => compararAños(k1, k2, hoy()), [k1, k2]);
 
   return (
     <div className="escalonado space-y-7">

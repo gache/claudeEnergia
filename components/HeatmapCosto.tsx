@@ -5,6 +5,7 @@ import ChartCard from "@/components/chart/ChartCard";
 import { esMesEnCurso } from "@/lib/dashboard";
 
 import { euros, kwhTexto, numero } from "@/lib/formato";
+import { hoy } from "@/lib/fecha";
 function lerp(a: number, b: number, t: number) {
   return Math.round(a + (b - a) * t);
 }
@@ -49,8 +50,7 @@ export default function HeatmapCosto() {
   if (filas.length === 0) return null;
 
   // El mes en curso es parcial: no fija los extremos de la escala (si fuera el único dato, sí).
-  const hoy = new Date();
-  const enCursoEn = (año: number, mes: number) => esMesEnCurso(año, mes, { año: hoy.getFullYear(), mes: hoy.getMonth() + 1 });
+  const enCursoEn = (año: number, mes: number) => esMesEnCurso(año, mes, hoy());
   const todos = filas.flatMap(f => [...f.meses.values()].map(k => ({ coste: k.costoTotal, abierto: enCursoEn(f.año, k.mes) })));
   const cerrados = todos.filter(c => !c.abierto);
   const costes = (cerrados.length > 0 ? cerrados : todos).map(c => c.coste);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import TablaConsumo from '@/components/TablaConsumo'
 import { calcularKPI } from '@/lib/data'
 
@@ -7,19 +7,9 @@ const makeKPI = (mes: number) =>
   calcularKPI({ mes, año: 2026, hc: 100, hp: 200 })
 
 describe('TablaConsumo', () => {
-  it('renders "0 meses" badge for empty data', () => {
-    render(<TablaConsumo data={[]} />)
-    expect(screen.getByText('0 meses')).toBeInTheDocument()
-  })
-
-  it('renders "1 mes" for single-row data (singular)', () => {
-    render(<TablaConsumo data={[makeKPI(1)]} />)
-    expect(screen.getByText('1 mes')).toBeInTheDocument()
-  })
-
-  it('renders "3 meses" for three-row data', () => {
+  it('no muestra la insignia de meses', () => {
     render(<TablaConsumo data={[makeKPI(1), makeKPI(2), makeKPI(3)]} />)
-    expect(screen.getByText('3 meses')).toBeInTheDocument()
+    expect(screen.queryByText(/\d+ mes/)).toBeNull()
   })
 
   it('renders accessible table with aria-label', () => {
@@ -47,5 +37,45 @@ describe('TablaConsumo contents', () => {
   it('the open month shows "en curso" in the variation column instead of a percentage', () => {
     render(<TablaConsumo data={[makeKPI(1), makeKPI(2), makeKPI(3)]} mesEnCurso={3} />)
     expect(screen.getAllByText('en curso')).toHaveLength(1)
+  })
+})
+
+describe('TablaConsumo con varios años', () => {
+  const kpi = (año: number, mes: number, hc: number) => calcularKPI({ mes, año, hc, hp: 100 })
+  const datos = [kpi(2025, 11, 100), kpi(2025, 12, 200), kpi(2026, 1, 300)]
+  const celdas = () => screen.getAllByRole('cell').map(c => c.textContent).join('|')
+
+  it('ofrece un botón por año y empieza en el año en curso', () => {
+    render(<TablaConsumo data={datos} añoEnCurso={2026} />)
+    expect(screen.getByRole('button', { name: '2026' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: '2025' })).toHaveAttribute('aria-pressed', 'false')
+    expect(celdas()).toContain('EneHC')
+  })
+
+  it('al pulsar un año muestra solo la tabla de ese año', () => {
+    render(<TablaConsumo data={datos} añoEnCurso={2026} />)
+    fireEvent.click(screen.getByRole('button', { name: '2025' }))
+    expect(celdas()).toContain('NovHC')
+    expect(celdas()).not.toContain('EneHC')
+  })
+
+  it('la variación de enero se calcula contra diciembre del año anterior', () => {
+    render(<TablaConsumo data={datos} añoEnCurso={2026} />)
+    expect(celdas()).toMatch(/▲\s*33,3%/)
+  })
+
+  it('con un solo año no muestra selector', () => {
+    render(<TablaConsumo data={[kpi(2026, 1, 1)]} />)
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('al cambiar de año las filas se renuevan con un fundido', () => {
+    render(<TablaConsumo data={datos} añoEnCurso={2026} />)
+    const antes = document.querySelector('tbody')!
+    expect(antes.className).toContain('animate-aparecer')
+    fireEvent.click(screen.getByRole('button', { name: '2025' }))
+    const despues = document.querySelector('tbody')!
+    expect(despues).not.toBe(antes)
+    expect(despues.className).toContain('animate-aparecer')
   })
 })

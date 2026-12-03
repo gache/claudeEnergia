@@ -22,7 +22,7 @@ function infracciones(prohibidas: RegExp, permitidos: RegExp[] = []): string[] {
 }
 
 // Superficies oscuras: ahí el gris claro SÍ contrasta.
-const SUPERFICIE_OSCURA = [/Navbar\.tsx$/, /ProtectedLayout\.tsx$/]
+const SUPERFICIE_OSCURA = [/Navbar\.tsx$/, /TarifasPanel\.tsx$/, /ProtectedLayout\.tsx$/]
 
 describe('paleta', () => {
   it('el texto sobre fondo claro tiene contraste suficiente (WCAG AA 4.5)', () => {

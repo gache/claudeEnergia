@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { escenarios, type Comparacion } from "@/lib/calculadora";
 import { euros, eurosConSigno, kwhTexto, porcentaje } from "@/lib/formato";
 import { Th, Td } from "@/components/ui/Tabla";
+import Tarjeta from "@/components/ui/Tarjeta";
 
 type Banda = "hc" | "hp";
 const NOMBRE: Record<Banda, string> = { hc: "HC", hp: "HP" };
@@ -90,7 +91,7 @@ export default function ComparacionFranjas({ comparacion: r, periodo }: { compar
   const bandas = (["hc", "hp"] as const).filter(b => r[b].kwh > 0);
   const mayor = principal(r);
   return (
-    <div className="bg-white rounded-2xl shadow-card-md border border-slate-100 overflow-hidden">
+    <Tarjeta className="overflow-hidden">
       <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
         <ArrowLeftRight className="w-4 h-4 text-brand-500" />
         <h2 className="section-title text-lg">{periodo ? `Tu ahorro en ${periodo}` : "¿Cuánto costaría en la otra franja?"}</h2>
@@ -129,6 +130,6 @@ export default function ComparacionFranjas({ comparacion: r, periodo }: { compar
       <p className="px-5 py-3 text-[11px] text-slate-500 border-t border-slate-50">
         «En la otra franja»: lo que costarían esos kWh si se cobraran al precio de la otra. Azul = HC, rojo = HP. Con signo + saldría más caro; con signo − más barato.
       </p>
-    </div>
+    </Tarjeta>
   );
 }
