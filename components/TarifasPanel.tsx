@@ -23,7 +23,7 @@ type Borrador = Record<"hc" | "hp", string>;
 function BotonPanel({ onClick, primario = false, children }: { onClick: () => void; primario?: boolean; children: React.ReactNode }) {
   return (
     <button onClick={onClick} className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[10px] font-semibold transition-colors tactil [--tactil-sm:32px] ${
-      primario ? "bg-brand-600 hover:bg-brand-500 text-white" : "bg-white/10 hover:bg-white/20 text-slate-300"
+      primario ? "bg-energia hover:brightness-110 text-slate-900" : "bg-white/10 hover:bg-white/20 text-slate-300"
     }`}>
       {children}
     </button>
@@ -79,7 +79,7 @@ function TarifasEnEdicion({ borrador, onCambiar, onGuardar, onCancelar }: {
           <input
             id={`tarifa-${b.clave}`} type="number" step="0.00001" min="0" value={borrador[b.clave]}
             onChange={e => onCambiar(b.clave, e.target.value)}
-            className={`w-full bg-white/10 border border-white/20 rounded-lg px-2.5 py-1.5 text-base sm:text-xs font-mono focus:outline-none ${b.input}`}
+            className={`w-full bg-white/10 border border-white/20 rounded-lg px-2.5 py-1.5 text-base lg:text-xs font-mono focus:outline-none ${b.input}`}
           />
         </div>
       ))}

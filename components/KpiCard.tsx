@@ -54,7 +54,7 @@ function Tendencia({ c }: { c: Comparacion }) {
     : "text-slate-500 bg-slate-50 border-slate-200";
 
   return (
-    <div className="mt-auto pt-3 border-t border-black/5">
+    <div className="pt-3 border-t border-black/5">
       <div className="flex items-center gap-1.5 flex-wrap">
         <span className="text-xs font-mono font-semibold text-slate-700">
           {numero(Math.abs(c.margen), 3)} {c.unidad}
@@ -103,7 +103,13 @@ export default function KpiCard({ label, value, unit, subLabel, comparacion, acc
         <p className="text-xs text-slate-600 mt-1 group-hover:text-slate-700 transition-colors">{subLabel}</p>
       )}
 
-      {comparacion && <Tendencia c={comparacion} />}
+      {comparacion && (
+        <>
+          {/* Empuja la comparación al fondo para alinear las tarjetas, pero nunca deja menos de 12 px. */}
+          <div data-separador aria-hidden className="flex-1 min-h-3" />
+          <Tendencia c={comparacion} />
+        </>
+      )}
     </Tarjeta>
   );
 }

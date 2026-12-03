@@ -47,7 +47,7 @@ function SelectorAño({ etiqueta, valor, excluir, onChange }: {
     <div className="flex items-center gap-2">
       <label htmlFor={id} className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{etiqueta}</label>
       <select id={id} value={valor} onChange={e => onChange(+e.target.value)}
-        className="px-3 py-1.5 border border-slate-200 rounded-xl text-base sm:text-sm font-semibold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-400/30 focus:border-brand-400 tactil">
+        className="px-3 py-1.5 border border-slate-200 rounded-xl text-base lg:text-sm font-semibold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-400/30 focus:border-brand-400 tactil">
         {ANOS_DISPONIBLES.filter(y => y !== excluir).map(y => <option key={y} value={y}>{y}</option>)}
       </select>
     </div>
@@ -58,7 +58,7 @@ function Resumen({ r, year1, year2 }: { r: ResumenComparativa | null; year1: num
   const mesDestacado = (clave: "mejorMes" | "peorMes") =>
     r ? { value: MESES[r[clave].mes - 1], subLabel: `${variacionConFlecha(r[clave].v)} vs ${year1}` } : { value: null, subLabel: "Sin datos" };
   return (
-    <div className="escalonado grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <div className="escalonado grid grid-cols-2 sm:grid-cols-4 gap-5">
       <TarjetaDato label="Var. media consumo" value={r && variacionConFlecha(r.varTotal)}
         subLabel={`${year2} vs ${year1} · ${r?.meses ?? 0}m`} tono={tonoDe(r?.varTotal)} />
       <TarjetaDato label="Var. media coste" value={r && variacionConFlecha(r.varCosto)}

@@ -20,4 +20,12 @@ describe('KpiCard: cada tarjeta lleva el color de su franja', () => {
     render(<KpiCard label="Diferencia" value={1} unit="kWh" accent="brand" />)
     expect(tarjeta('Diferencia').className).toContain('border-brand-200')
   })
+
+  it('reserves a minimum gap above the comparison row so the divider never touches the value', () => {
+    render(<KpiCard label="Consumo HC" value={1} unit="kWh" accent="hc" comparacion={{ pct: -10, margen: 5, unidad: 'kWh' }} />)
+    const separador = tarjeta('Consumo HC').querySelector('[data-separador]')
+    expect(separador).not.toBeNull()
+    expect(separador!.className).toContain('min-h-3')
+    expect(separador!.className).toContain('flex-1')
+  })
 })

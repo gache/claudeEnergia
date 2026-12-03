@@ -2,7 +2,7 @@
 const VARIANTES = {
   /** Cabecera del dashboard: compactos, negro al activarse. */
   suave: {
-    base: "px-2.5 py-1 max-sm:min-h-[44px] rounded-lg text-xs font-bold transition-all duration-150",
+    base: "px-2.5 py-1 max-lg:min-h-[44px] rounded-lg text-xs font-bold transition-all duration-150",
     on: "bg-slate-900 text-white shadow-sm",
     off: "bg-slate-100 text-slate-600 hover:bg-slate-200",
   },
@@ -14,7 +14,7 @@ const VARIANTES = {
   },
   /** Sobre fondo oscuro (panel de tarifas). */
   oscuro: {
-    base: "px-2 py-0.5 max-sm:min-h-[44px] rounded-md text-[10px] font-bold transition-colors",
+    base: "px-2 py-0.5 max-lg:min-h-[44px] rounded-md text-[10px] font-bold transition-colors",
     on: "bg-brand-600 text-white",
     off: "bg-white/10 text-slate-500 hover:bg-white/20 hover:text-slate-200",
   },
@@ -23,7 +23,7 @@ const VARIANTES = {
 export type Opcion<T> = { valor: T; texto: string };
 
 /** Grupo de botones de selección única. Cada botón expone aria-pressed. */
-export default function Chips<T extends string | number>({ opciones, valor, onChange, variante = "suave", etiqueta, className = "flex gap-1 flex-wrap" }: {
+export default function Chips<T extends string | number>({ opciones, valor, onChange, variante = "suave", etiqueta, className = "flex gap-2 flex-wrap" }: {
   opciones: Opcion<T>[];
   valor: T;
   onChange: (v: T) => void;

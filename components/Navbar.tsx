@@ -14,7 +14,7 @@ const nav = [
   { href: "/registro",    label: "Registrar",   icon: PenLine },
 ];
 
-const FONDO_OSCURO = { background: "linear-gradient(180deg, #0f1f45 0%, #0a1628 100%)" };
+const FONDO_OSCURO = { background: "linear-gradient(180deg, var(--nav-1) 0%, var(--nav-2) 100%)" };
 
 /** Cierra al hacer clic fuera del elemento al que se asigna `ref`. */
 function useCerrarAlClicFuera(abierto: boolean, cerrar: () => void) {
@@ -41,11 +41,11 @@ function SaltarAlContenido() {
 
 function Marca() {
   return (
-    <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 mr-auto sm:mr-2 max-sm:min-h-[44px]">
-      <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center shadow-lg shadow-brand-600/40">
-        <Zap className="w-4 h-4 text-white" />
+    <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 mr-auto lg:mr-2 max-lg:min-h-[44px]">
+      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-energia flex items-center justify-center shadow-lg shadow-energia/25">
+        <Zap className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-slate-900" />
       </div>
-      <span className="text-[15px] font-bold text-white leading-none tracking-tight">Energía</span>
+      <span className="text-xl sm:text-[22px] font-bold text-white leading-none tracking-tight">Energía</span>
     </Link>
   );
 }
@@ -56,12 +56,13 @@ function EnlaceNav({ href, label, icon: Icon, activo }: typeof nav[number] & { a
       href={href}
       aria-label={label}
       aria-current={activo ? "page" : undefined}
-      className={`flex max-sm:flex-col items-center justify-center gap-0.5 sm:gap-2 sm:px-3 sm:py-1.5 max-sm:py-2 rounded-xl text-sm font-medium transition-all duration-150 max-sm:min-h-[56px] sm:min-h-[36px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 ${
-        activo ? "bg-brand-600 text-white shadow-md" : "text-slate-400 hover:bg-white/10 hover:text-slate-100"
+      className={`relative flex max-lg:flex-col items-center justify-center gap-0.5 lg:gap-2 lg:px-3 lg:py-1.5 max-lg:py-2 rounded-xl text-sm lg:text-base font-medium transition-all duration-150 max-lg:min-h-[56px] lg:min-h-[40px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-energia focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 ${
+        activo ? "bg-white/10 text-white" : "text-slate-400 hover:bg-white/10 hover:text-slate-100"
       }`}
     >
-      <Icon className="w-4 h-4 flex-shrink-0" />
-      <span className="max-sm:text-[10px] max-sm:leading-none">{label}</span>
+      {activo && <span data-activo aria-hidden className="absolute inset-x-3 max-lg:top-0 lg:-bottom-1 h-0.5 rounded-full bg-energia" />}
+      <Icon className={`w-4 h-4 lg:w-[18px] lg:h-[18px] flex-shrink-0 ${activo ? "text-energia" : ""}`} />
+      <span className="max-lg:text-[11px] max-lg:leading-none">{label}</span>
     </Link>
   );
 }
@@ -70,7 +71,7 @@ function MenuPrincipal({ pathname }: { pathname: string }) {
   return (
     <nav
       aria-label="Principal"
-      className="max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-50 max-sm:grid max-sm:grid-cols-5 max-sm:border-t max-sm:border-white/10 max-sm:pb-[env(safe-area-inset-bottom)] max-sm:shadow-[0_-8px_24px_rgba(10,22,40,.25)] sm:flex sm:items-center sm:gap-1 sm:ml-auto"
+      className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-50 max-lg:grid max-lg:grid-cols-5 max-lg:border-t max-lg:border-white/10 max-lg:pb-[env(safe-area-inset-bottom)] max-lg:shadow-[0_-8px_24px_rgba(10,22,40,.25)] lg:flex lg:items-center lg:gap-1 lg:ml-auto"
       style={FONDO_OSCURO}
     >
       {nav.map(e => <EnlaceNav key={e.href} {...e} activo={pathname === e.href} />)}
@@ -82,15 +83,15 @@ function MenuTarifas() {
   const [abierto, setAbierto] = useState(false);
   const ref = useCerrarAlClicFuera(abierto, () => setAbierto(false));
   return (
-    <div className="relative sm:ml-2" ref={ref}>
+    <div className="relative lg:ml-2" ref={ref}>
       <button
         onClick={() => setAbierto(o => !o)}
-        className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium transition-all duration-150 tactil ${
-          abierto ? "bg-brand-600 text-white" : "text-slate-400 hover:bg-white/10 hover:text-slate-100"
+        className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm lg:text-base font-medium transition-all duration-150 tactil ${
+          abierto ? "bg-white/10 text-white" : "text-slate-400 hover:bg-white/10 hover:text-slate-100"
         }`}
       >
         <TrendingUp className="w-4 h-4" />
-        <span className="hidden sm:inline">Tarifas</span>
+        <span className="hidden lg:inline">Tarifas</span>
         <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${abierto ? "rotate-180" : ""}`} />
       </button>
 

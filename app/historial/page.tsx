@@ -140,7 +140,7 @@ export default function HistorialPage() {
       {mesesHP > datos.length / 2 && <AlertaHP mesesHP={mesesHP} total={datos.length} />}
 
       {cerrados.length > 1 && extremos && (
-        <div className="escalonado grid grid-cols-2 gap-4">
+        <div className="escalonado grid grid-cols-2 gap-5">
           <TarjetaMes titulo="Mejor mes" d={extremos.mejor} color="text-savings-600" />
           <TarjetaMes titulo="Peor mes" d={extremos.peor} color="text-hp-600" />
         </div>

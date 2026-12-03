@@ -30,7 +30,7 @@ export default function ProyeccionAnual({ proyeccion: p, año }: { proyeccion: P
           {completo ? "año completo" : <>{p.usaAñoAnterior ? `datos ${año - 1}` : "promedio"} · {p.mesesRestantes}m restantes</>}
         </span>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {CELDAS.map(c => (
           <div key={c.campo} className={`rounded-xl border p-4 ${c.caja}`}>
             <p className={`text-[10px] font-bold uppercase tracking-widest mb-1.5 ${c.etiqueta}`}>{completo ? c.labelCompleto : c.label}</p>

@@ -97,7 +97,7 @@ function Reparto({ d }: { d: KPIMensual }) {
 function TarjetasKpi({ d, p, parcial }: { d: KPIMensual; p: KPIMensual | null; parcial: boolean }) {
   const dif = Math.abs(d.difHCHP);
   return (
-    <div className="escalonado grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-4">
+    <div className="escalonado grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-5">
       <KpiCard label="Consumo HC" value={d.hc} unit="kWh"
         comparacion={comparar(d.hc, p?.hc, "kWh", parcial)} accent="hc" icon={Zap} />
       <KpiCard label="Consumo HP" value={d.hp} unit="kWh"

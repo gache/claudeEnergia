@@ -7,7 +7,7 @@ import { useEnergy } from "@/lib/EnergyContext";
 /** Pastilla discreta, abajo a la derecha, por encima de la barra inferior del móvil. */
 function Pastilla({ icono: Icono, texto, clase }: { icono: React.ElementType; texto: string; clase: string }) {
   return (
-    <div role="status" className={`fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] sm:bottom-4 z-40 flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-card-md animate-aparecer ${clase}`}>
+    <div role="status" className={`fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 z-40 flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-card-md animate-aparecer ${clase}`}>
       <Icono className="w-3.5 h-3.5" />
       {texto}
     </div>

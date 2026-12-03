@@ -30,6 +30,21 @@ describe('Navbar', () => {
     mockGetTarifa.mockReturnValue({ hc: 0.19008, hp: 0.27436 })
   })
 
+  it('only the current page carries the accent indicator bar', () => {
+    mockPathname.mockReturnValue('/historial')
+    render(<Navbar />)
+    const barra = (nombre: RegExp) => screen.getByRole('link', { name: nombre }).querySelector('[data-activo]')
+    expect(barra(/historial/i)).not.toBeNull()
+    expect(barra(/historial/i)!.className).toContain('bg-energia')
+    expect(barra(/dashboard/i)).toBeNull()
+    expect(barra(/registrar/i)).toBeNull()
+  })
+
+  it('the bar is dark graphite, driven by the --nav variables', () => {
+    const { container } = render(<Navbar />)
+    expect(container.querySelector('header')!.getAttribute('style') ?? '').toContain('var(--nav-1)')
+  })
+
   it('renders all 5 nav links, Calculadora included', () => {
     render(<Navbar />)
     expect(screen.getByRole('link', { name: /dashboard/i })).toBeInTheDocument()

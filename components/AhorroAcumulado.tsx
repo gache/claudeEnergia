@@ -32,7 +32,7 @@ export default function AhorroAcumulado({ kwh, eur, añoAnterior, nombreMes }: {
       <h2 className="section-title mb-4">
         Ahorro acumulado — Ene–{nombreMes}
       </h2>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-5">
         <TarjetaAhorro icono={Leaf} titulo={`Consumo vs ${añoAnterior}`} valor={kwh} decimales={0} unidad="kWh" nota={kwh >= 0 ? "menos consumo" : "más consumo"} />
         <TarjetaAhorro icono={DollarSign} titulo={`Ahorro en € vs ${añoAnterior}`} valor={eur} decimales={2} unidad="€" nota={eur >= 0 ? "gastado menos" : "gastado más"} />
       </div>

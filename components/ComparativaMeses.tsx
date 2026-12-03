@@ -111,7 +111,7 @@ export default function ComparativaMeses({ meses, anteriores, año, mesSeleccion
       <h2 className="section-title mb-4">
         {meses.length === 1 ? "Mes seleccionado" : `Últimos ${meses.length} meses`} — {año} vs {año - 1}
       </h2>
-      <div className={`grid gap-4 ${COLUMNAS[Math.min(meses.length, 3) - 1]}`}>
+      <div className={`grid gap-5 ${COLUMNAS[Math.min(meses.length, 3) - 1]}`}>
         {meses.map(d => (
           <TarjetaMes key={d.mes} d={d} prev={anteriorPorMes.get(d.mes)} año={año}
             seleccionado={d.mes === mesSeleccionado} enCurso={d.mes === mesEnCurso} />

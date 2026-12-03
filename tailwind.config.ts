@@ -8,6 +8,8 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Acento de la navbar: celeste de la propia marca (brand-300). No lleva datos (HC/HP/total/ahorro) ni avisos.
+        energia: "#7fc8ff",
         // Primary brand — professional deep blue
         brand: {
           50:  "#f0f7ff",

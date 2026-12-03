@@ -31,7 +31,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0a1628",
+  themeColor: "#0b1220",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <ProtectedLayout>
               <SyncStatusBanner />
               <Navbar />
-              <main id="main-content" className="flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pb-0">
+              <main id="main-content" className="flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
                 <div className="p-4 sm:p-6 lg:p-8 max-w-[1600px] mx-auto">
                   {children}
                 </div>

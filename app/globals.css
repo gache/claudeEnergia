@@ -8,7 +8,10 @@
   /* Surfaces */
   --bg-page:       #f8fafc;
   --bg-card:       #ffffff;
-  --bg-sidebar:    #0f1f45;
+  --bg-sidebar:    #0f172a;
+  /* Navbar: grafito neutro (no compite con HC azul / HP rojo / total violeta) y un solo acento eléctrico. */
+  --nav-1: #0f172a;
+  --nav-2: #0b1220;
 
   /* Typography */
   --text-primary:   #0f172a;
@@ -71,11 +74,11 @@ body {
 /* ── Component utilities ─────────────────────────────────────────── */
 @layer components {
 
-  /* Zona táctil: 44 px en móvil (mínimo recomendado); en escritorio, --tactil-sm (36 px por defecto). */
+  /* Zona táctil: 44 px en móvil y tablet (mínimo recomendado); en escritorio (≥1024 px), --tactil-sm (36 px por defecto). */
   .tactil {
     min-height: 44px;
   }
-  @media (min-width: 640px) {
+  @media (min-width: 1024px) {
     .tactil { min-height: var(--tactil-sm, 36px); }
   }
 
@@ -113,7 +116,7 @@ body {
 
   /* Form inputs */
   .input-base {
-    @apply w-full px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-base sm:text-sm
+    @apply w-full px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-base lg:text-sm
            bg-white transition-all duration-150
            focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-400
            placeholder:text-slate-500;
@@ -128,7 +131,7 @@ body {
   /* Buttons */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl
-           font-semibold text-sm text-white bg-brand-600 cursor-pointer max-sm:min-h-[48px]
+           font-semibold text-sm text-white bg-brand-600 cursor-pointer max-lg:min-h-[48px]
            hover:bg-brand-700 active:bg-brand-800
            transition-all duration-150 shadow-sm hover:shadow-md
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2
@@ -136,7 +139,7 @@ body {
   }
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl
-           font-semibold text-sm text-slate-600 bg-white cursor-pointer max-sm:min-h-[44px]
+           font-semibold text-sm text-slate-600 bg-white cursor-pointer max-lg:min-h-[44px]
            border border-slate-200 hover:bg-slate-50 hover:border-slate-300 hover:shadow-sm
            transition-all duration-150
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2;
